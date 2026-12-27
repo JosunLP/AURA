@@ -875,4 +875,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get coverUnusable => 'Nur unbeschädigte JPEG- und PNG-Bilder bis 5 MB lassen sich verwenden.';
+
+  @override
+  String get layoutCompact => 'Kompakt mit Warteschlange';
+
+  @override
+  String get layoutWaveform => 'Wellenform';
+
+  @override
+  String get layoutAudiophile => 'Audiophil: Signal und Spektrum';
+
+  @override
+  String get layoutRetro => 'Retro: Kassette';
+
+  @override
+  String get visualizer => 'Visualizer';
+
+  @override
+  String get visualizerHint => 'Bewegte Balken in den Ansichten „Audiophil“ und „Retro“';
+
+  @override
+  String get analyze => 'Klang analysieren';
+
+  @override
+  String get analyzeHint =>
+      'Ermittelt Tempo und ähnliche Titel. Alles bleibt auf diesem Gerät; lass die App dabei geöffnet.';
+
+  @override
+  String analyzeProgress(int done, int total) {
+    return '$done von $total · zum Anhalten antippen';
+  }
+
+  @override
+  String get similarSongs => 'Ähnliche Titel';
+
+  @override
+  String get similarNone => 'Analysiere zuerst in den Einstellungen den Klang deiner Bibliothek.';
+
+  @override
+  String get tempo => 'Tempo';
+
+  @override
+  String bpm(int count) {
+    return '$count BPM';
+  }
+
+  @override
+  String get upNext => 'Als Nächstes';
 }

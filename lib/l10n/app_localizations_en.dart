@@ -873,4 +873,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coverUnusable => 'Only intact JPEG and PNG images up to 5 MB can be used.';
+
+  @override
+  String get layoutCompact => 'Compact, with queue';
+
+  @override
+  String get layoutWaveform => 'Waveform';
+
+  @override
+  String get layoutAudiophile => 'Audiophile: signal and spectrum';
+
+  @override
+  String get layoutRetro => 'Retro: cassette';
+
+  @override
+  String get visualizer => 'Visualizer';
+
+  @override
+  String get visualizerHint => 'Moving bars in the layouts “Audiophile” and “Retro”';
+
+  @override
+  String get analyze => 'Analyse sound';
+
+  @override
+  String get analyzeHint =>
+      'Finds tempo and similar songs. Everything stays on this device; keep the app open meanwhile.';
+
+  @override
+  String analyzeProgress(int done, int total) {
+    return '$done of $total · tap to stop';
+  }
+
+  @override
+  String get similarSongs => 'Similar songs';
+
+  @override
+  String get similarNone => 'Analyse the sound of your library in the settings first.';
+
+  @override
+  String get tempo => 'Tempo';
+
+  @override
+  String bpm(int count) {
+    return '$count BPM';
+  }
+
+  @override
+  String get upNext => 'Up next';
 }

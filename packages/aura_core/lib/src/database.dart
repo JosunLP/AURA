@@ -99,18 +99,36 @@ class Settings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [MediaItems, MediaStatsTable, Bookmarks, Playlists, PlaylistItems, SmartPlaylists, Settings])
+/// What was heard in a file; can be found out again at any time.
+@DataClassName('AnalysisRow')
+class Analyses extends Table {
+  IntColumn get mediaId => integer().references(MediaItems, #id)();
+
+  /// The state of the file this is about.
+  IntColumn get modifiedAtMs => integer()();
+  RealColumn get bpm => real().nullable()();
+  BlobColumn get waveform => blob()();
+  BlobColumn get features => blob()();
+
+  @override
+  Set<Column> get primaryKey => {mediaId};
+}
+
+@DriftDatabase(
+  tables: [MediaItems, MediaStatsTable, Bookmarks, Playlists, PlaylistItems, SmartPlaylists, Settings, Analyses],
+)
 class AuraDatabase extends _$AuraDatabase {
   AuraDatabase(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, _) async {
       if (from < 2) await m.createTable(bookmarks);
       if (from < 3) await m.addColumn(mediaItems, mediaItems.startMs);
+      if (from < 4) await m.createTable(analyses);
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

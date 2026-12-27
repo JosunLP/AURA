@@ -265,5 +265,19 @@
   "coverChoose": "Välj omslag",
   "coverRemove": "Ta bort omslag",
   "coverUndo": "Behåll nuvarande omslag",
-  "coverUnusable": "Endast oskadade JPEG- och PNG-bilder upp till 5 MB kan användas."
+  "coverUnusable": "Endast oskadade JPEG- och PNG-bilder upp till 5 MB kan användas.",
+  "layoutCompact": "Kompakt med kö",
+  "layoutWaveform": "Vågform",
+  "layoutAudiophile": "Audiofil: signal och spektrum",
+  "layoutRetro": "Retro: kassett",
+  "visualizer": "Visualiserare",
+  "visualizerHint": "Rörliga staplar i vyerna ”Audiofil” och ”Retro”",
+  "analyze": "Analysera ljudet",
+  "analyzeHint": "Tar reda på tempo och liknande låtar. Allt stannar på enheten; håll appen öppen under tiden.",
+  "analyzeProgress": "{done} av {total} · tryck för att stoppa",
+  "similarSongs": "Liknande låtar",
+  "similarNone": "Analysera först ljudet i ditt bibliotek i inställningarna.",
+  "tempo": "Tempo",
+  "bpm": "{count} BPM",
+  "upNext": "Härnäst"
 }

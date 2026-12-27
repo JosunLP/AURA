@@ -265,5 +265,19 @@
   "coverChoose": "Cover wählen",
   "coverRemove": "Cover entfernen",
   "coverUndo": "Bisheriges Cover behalten",
-  "coverUnusable": "Nur unbeschädigte JPEG- und PNG-Bilder bis 5 MB lassen sich verwenden."
+  "coverUnusable": "Nur unbeschädigte JPEG- und PNG-Bilder bis 5 MB lassen sich verwenden.",
+  "layoutCompact": "Kompakt mit Warteschlange",
+  "layoutWaveform": "Wellenform",
+  "layoutAudiophile": "Audiophil: Signal und Spektrum",
+  "layoutRetro": "Retro: Kassette",
+  "visualizer": "Visualizer",
+  "visualizerHint": "Bewegte Balken in den Ansichten „Audiophil“ und „Retro“",
+  "analyze": "Klang analysieren",
+  "analyzeHint": "Ermittelt Tempo und ähnliche Titel. Alles bleibt auf diesem Gerät; lass die App dabei geöffnet.",
+  "analyzeProgress": "{done} von {total} · zum Anhalten antippen",
+  "similarSongs": "Ähnliche Titel",
+  "similarNone": "Analysiere zuerst in den Einstellungen den Klang deiner Bibliothek.",
+  "tempo": "Tempo",
+  "bpm": "{count} BPM",
+  "upNext": "Als Nächstes"
 }

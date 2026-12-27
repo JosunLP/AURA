@@ -9,5 +9,6 @@ import 'sound_checks.dart';
 void main() {
   setUpAll(MediaKit.ensureInitialized);
   test('sound settings change the sound exactly as shown', checkSoundSettings);
+  test('a file can be listened to without a sound', checkAnalysis);
   test('tracks of a cue sheet join without a gap', checkPassages);
 }

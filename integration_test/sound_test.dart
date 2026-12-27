@@ -23,6 +23,7 @@ void main() {
     (_) async {
       await checkSoundSettings();
       await checkPassages();
+      await checkAnalysis();
     },
     timeout: const Timeout(Duration(minutes: 5)), // there is none by default
   );

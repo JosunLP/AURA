@@ -16,6 +16,7 @@ export 'src/search_index.dart';
 export 'src/settings.dart';
 export 'src/shuffle.dart';
 export 'src/smart_playlist.dart';
+export 'src/sound_analysis.dart';
 export 'src/tag_editor.dart'
     show
         Cover,

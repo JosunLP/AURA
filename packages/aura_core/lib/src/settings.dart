@@ -12,7 +12,7 @@ enum AppLanguage { system, en, de, sv }
 enum UiMode { simple, standard, expert }
 
 /// How the player looks. [driving] has nothing but large buttons.
-enum PlayerLayout { classic, artwork, minimal, driving }
+enum PlayerLayout { classic, artwork, compact, waveform, audiophile, retro, minimal, driving }
 
 enum ReplayGainMode { off, track, album }
 
@@ -55,6 +55,7 @@ final class AppSettings {
     this.accentHue = 180,
     this.coverColors = true,
     this.playerLayout = PlayerLayout.classic,
+    this.visualizer = true,
     this.highContrast = false,
     this.uiMode = UiMode.standard,
     this.privateMode = false,
@@ -85,6 +86,7 @@ final class AppSettings {
       accentHue: read('accentHue', defaults.accentHue, (int value) => value.clamp(0, 360)),
       coverColors: read('coverColors', defaults.coverColors, (bool value) => value),
       playerLayout: read('playerLayout', defaults.playerLayout, PlayerLayout.values.byName),
+      visualizer: read('visualizer', defaults.visualizer, (bool value) => value),
       highContrast: read('highContrast', defaults.highContrast, (bool value) => value),
       uiMode: read('uiMode', defaults.uiMode, UiMode.values.byName),
       privateMode: read('privateMode', defaults.privateMode, (bool value) => value),
@@ -116,6 +118,9 @@ final class AppSettings {
   /// Whether the player takes on the colour of the cover.
   final bool coverColors;
   final PlayerLayout playerLayout;
+
+  /// Whether players that have moving parts may move them.
+  final bool visualizer;
   final bool highContrast;
   final UiMode uiMode;
 
@@ -157,6 +162,7 @@ final class AppSettings {
     int? accentHue,
     bool? coverColors,
     PlayerLayout? playerLayout,
+    bool? visualizer,
     bool? highContrast,
     UiMode? uiMode,
     bool? privateMode,
@@ -175,6 +181,7 @@ final class AppSettings {
     accentHue: accentHue ?? this.accentHue,
     coverColors: coverColors ?? this.coverColors,
     playerLayout: playerLayout ?? this.playerLayout,
+    visualizer: visualizer ?? this.visualizer,
     highContrast: highContrast ?? this.highContrast,
     uiMode: uiMode ?? this.uiMode,
     privateMode: privateMode ?? this.privateMode,
@@ -195,6 +202,7 @@ final class AppSettings {
     'accentHue': accentHue,
     'coverColors': coverColors,
     'playerLayout': playerLayout.name,
+    'visualizer': visualizer,
     'highContrast': highContrast,
     'uiMode': uiMode.name,
     'privateMode': privateMode,

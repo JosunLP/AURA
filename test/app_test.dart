@@ -8,6 +8,7 @@ import 'package:aura/providers.dart';
 import 'package:aura/ui/app.dart';
 import 'package:aura/ui/artwork.dart';
 import 'package:aura/ui/now_playing_page.dart';
+import 'package:aura/ui/sound_pictures.dart';
 import 'package:aura/ui/theme.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -600,6 +601,45 @@ void main() {
       semantics.dispose();
     });
   }
+
+  testWidgets('waveform and bars show the song, and the song can be entered anywhere', (tester) async {
+    await launch(tester);
+    app.analyses['Blaue Stunde'] = SoundAnalysis(
+      waveform: Uint8List.fromList([for (var i = 0; i < SoundAnalysis.waveformLength; i++) i % 256]),
+      spectrum: Uint8List(SoundAnalysis.bands * 4000)..fillRange(0, SoundAnalysis.bands * 4000, 255),
+      bpm: 120,
+      features: Float32List(3),
+    );
+    final items = app.container.read(libraryProvider).items;
+    final song = items.firstWhere((item) => item.title == 'Blaue Stunde');
+    app.shortcuts.add(AppShortcut.shuffle);
+    await settle(tester);
+    await app.container.read(playbackProvider.notifier).playItems([song]);
+    Future<void> set(AppSettings Function(AppSettings) change) async {
+      await tester.runAsync(() => app.repository.updateSettings(change));
+      await settle(tester);
+    }
+
+    await set((s) => s.copyWith(playerLayout: PlayerLayout.waveform));
+    expect(app.listened, contains('Blaue Stunde'));
+    await tester.tapAt(tester.getCenter(find.byType(WaveformBar)) - const Offset(0, 20));
+    await settle(tester);
+    expect(app.engine.log.last, startsWith('seek'));
+
+    await set((s) => s.copyWith(playerLayout: PlayerLayout.audiophile));
+    await settle(tester);
+    double bar() => tester
+        .widget<AnimatedFractionallySizedBox>(
+          find.descendant(of: find.byType(Visualizer), matching: find.byType(AnimatedFractionallySizedBox)).first,
+        )
+        .heightFactor!;
+    expect(bar(), 1);
+    await set((s) => s.copyWith(visualizer: false));
+    expect(
+      find.descendant(of: find.byType(Visualizer), matching: find.byType(AnimatedFractionallySizedBox)),
+      findsNothing,
+    );
+  });
 
   testWidgets('the player layout is chosen in the player, and the large buttons work', (tester) async {
     await launch(tester);

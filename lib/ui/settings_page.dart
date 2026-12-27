@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
 
 import '../l10n/app_localizations.dart';
+import '../library/analysis.dart';
 import '../providers.dart';
 import 'dialogs.dart';
 import 'duplicates_page.dart';
@@ -82,6 +83,12 @@ final class SettingsPage extends ConsumerWidget {
             onChanged: settings.highContrast ? null : (value) => update((s) => s.copyWith(coverColors: value)),
           ),
           SwitchListTile(
+            title: Text(l10n.visualizer),
+            subtitle: Text(l10n.visualizerHint),
+            value: settings.visualizer,
+            onChanged: (value) => update((s) => s.copyWith(visualizer: value)),
+          ),
+          SwitchListTile(
             title: Text(l10n.highContrast),
             value: settings.highContrast,
             onChanged: (value) => update((s) => s.copyWith(highContrast: value)),
@@ -130,6 +137,7 @@ final class SettingsPage extends ConsumerWidget {
               subtitle: Text(l10n.duplicatesSubtitle),
               onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const DuplicatesPage())),
             ),
+            const _Analyze(),
           ],
           _Header(l10n.privacy),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), child: Text(l10n.privacyText)),
@@ -304,6 +312,23 @@ final class _Rainbow extends CustomPainter {
 
   @override
   bool shouldRepaint(_Rainbow oldDelegate) => false;
+}
+
+final class _Analyze extends ConsumerWidget {
+  const _Analyze();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final progress = ref.watch(libraryAnalyzerProvider);
+    final analyzer = ref.read(libraryAnalyzerProvider.notifier);
+    return ListTile(
+      leading: const Icon(Icons.graphic_eq),
+      title: Text(l10n.analyze),
+      subtitle: Text(progress == null ? l10n.analyzeHint : l10n.analyzeProgress(progress.done, progress.total)),
+      onTap: progress == null ? analyzer.start : analyzer.stop,
+    );
+  }
 }
 
 final class _StoredData extends ConsumerWidget {

@@ -868,4 +868,51 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get coverUnusable => 'Endast oskadade JPEG- och PNG-bilder upp till 5 MB kan användas.';
+
+  @override
+  String get layoutCompact => 'Kompakt med kö';
+
+  @override
+  String get layoutWaveform => 'Vågform';
+
+  @override
+  String get layoutAudiophile => 'Audiofil: signal och spektrum';
+
+  @override
+  String get layoutRetro => 'Retro: kassett';
+
+  @override
+  String get visualizer => 'Visualiserare';
+
+  @override
+  String get visualizerHint => 'Rörliga staplar i vyerna ”Audiofil” och ”Retro”';
+
+  @override
+  String get analyze => 'Analysera ljudet';
+
+  @override
+  String get analyzeHint =>
+      'Tar reda på tempo och liknande låtar. Allt stannar på enheten; håll appen öppen under tiden.';
+
+  @override
+  String analyzeProgress(int done, int total) {
+    return '$done av $total · tryck för att stoppa';
+  }
+
+  @override
+  String get similarSongs => 'Liknande låtar';
+
+  @override
+  String get similarNone => 'Analysera först ljudet i ditt bibliotek i inställningarna.';
+
+  @override
+  String get tempo => 'Tempo';
+
+  @override
+  String bpm(int count) {
+    return '$count BPM';
+  }
+
+  @override
+  String get upNext => 'Härnäst';
 }

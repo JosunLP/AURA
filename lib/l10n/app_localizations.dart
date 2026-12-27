@@ -1685,6 +1685,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only intact JPEG and PNG images up to 5 MB can be used.'**
   String get coverUnusable;
+
+  /// No description provided for @layoutCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact, with queue'**
+  String get layoutCompact;
+
+  /// No description provided for @layoutWaveform.
+  ///
+  /// In en, this message translates to:
+  /// **'Waveform'**
+  String get layoutWaveform;
+
+  /// No description provided for @layoutAudiophile.
+  ///
+  /// In en, this message translates to:
+  /// **'Audiophile: signal and spectrum'**
+  String get layoutAudiophile;
+
+  /// No description provided for @layoutRetro.
+  ///
+  /// In en, this message translates to:
+  /// **'Retro: cassette'**
+  String get layoutRetro;
+
+  /// No description provided for @visualizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Visualizer'**
+  String get visualizer;
+
+  /// No description provided for @visualizerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving bars in the layouts “Audiophile” and “Retro”'**
+  String get visualizerHint;
+
+  /// No description provided for @analyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse sound'**
+  String get analyze;
+
+  /// No description provided for @analyzeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finds tempo and similar songs. Everything stays on this device; keep the app open meanwhile.'**
+  String get analyzeHint;
+
+  /// No description provided for @analyzeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} · tap to stop'**
+  String analyzeProgress(int done, int total);
+
+  /// No description provided for @similarSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar songs'**
+  String get similarSongs;
+
+  /// No description provided for @similarNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse the sound of your library in the settings first.'**
+  String get similarNone;
+
+  /// No description provided for @tempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo'**
+  String get tempo;
+
+  /// No description provided for @bpm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} BPM'**
+  String bpm(int count);
+
+  /// No description provided for @upNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get upNext;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

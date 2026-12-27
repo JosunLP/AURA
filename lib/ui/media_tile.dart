@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../library/analysis.dart';
 import '../playback/playback_controller.dart';
 import '../providers.dart';
 import 'artwork.dart';
+import 'collection_page.dart';
 import 'dialogs.dart';
 import 'format.dart';
 import 'tag_editor_page.dart';
@@ -62,6 +64,7 @@ final class _ItemMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final stats = ref.watch(libraryProvider).statsOf(item.id);
+    final hasSimilar = ref.watch(similarProvider(item.id)).isNotEmpty;
     final repository = ref.read(repositoryProvider);
     final player = ref.read(playbackProvider.notifier);
     final actions = <ItemAction>[
@@ -69,6 +72,22 @@ final class _ItemMenu extends ConsumerWidget {
       (icon: Icons.add_to_queue, label: l10n.addToQueue, run: () => player.addToQueue([item])),
       (icon: Icons.playlist_add, label: l10n.addToPlaylist, run: () => showAddToPlaylist(pageContext, [item.id])),
       ...extraActions,
+      if (item.file.kind == MediaKind.music)
+        (
+          icon: Icons.graphic_eq,
+          label: l10n.similarSongs,
+          run: () {
+            if (!hasSimilar) return showMessage(pageContext, l10n.similarNone);
+            openCollection(
+              pageContext,
+              CollectionPage(
+                title: l10n.similarSongs,
+                subtitle: item.title,
+                items: (ref) => ref.watch(similarProvider(item.id)),
+              ),
+            );
+          },
+        ),
       if (canEditTags(item.file.path))
         (icon: Icons.edit_outlined, label: l10n.tagEdit, run: () => openTagEditor(pageContext, [item])),
     ];

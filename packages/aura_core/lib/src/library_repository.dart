@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
@@ -10,6 +11,7 @@ import 'play_queue.dart';
 import 'scan_planner.dart';
 import 'settings.dart';
 import 'smart_playlist.dart';
+import 'sound_analysis.dart';
 
 final class Playlist {
   const Playlist({required this.id, required this.name, required this.mediaIds});
@@ -19,6 +21,15 @@ final class Playlist {
 
   /// May contain ids of files that are currently missing.
   final List<int> mediaIds;
+}
+
+/// What is remembered of a [SoundAnalysis].
+final class SoundFacts {
+  const SoundFacts({required this.modifiedAtMs, required this.bpm, required this.features});
+
+  final int modifiedAtMs;
+  final double? bpm;
+  final Float32List features;
 }
 
 final class InvalidBackupException implements Exception {
@@ -105,6 +116,44 @@ final class LibraryRepository {
     });
     return plan;
   });
+
+  // ---- What the files sound like
+
+  Stream<Map<int, SoundFacts>> watchSoundFacts() {
+    final a = _db.analyses;
+    final query = _db.selectOnly(a)..addColumns([a.mediaId, a.modifiedAtMs, a.bpm, a.features]);
+    return query.watch().map(
+      (rows) => {
+        for (final row in rows)
+          row.read(a.mediaId)!: SoundFacts(
+            modifiedAtMs: row.read(a.modifiedAtMs)!,
+            bpm: row.read(a.bpm),
+            // A copy, because the bytes need not begin where numbers may.
+            features: Uint8List.fromList(row.read(a.features)!).buffer.asFloat32List(),
+          ),
+      },
+    );
+  }
+
+  /// `null` if there is none, or if the file has changed since.
+  Future<Uint8List?> loadWaveform(MediaItem item) async {
+    final row = await (_db.select(
+      _db.analyses,
+    )..where((t) => t.mediaId.equals(item.id) & t.modifiedAtMs.equals(item.file.modifiedAtMs))).getSingleOrNull();
+    return row?.waveform;
+  }
+
+  Future<void> saveAnalysis(MediaItem item, SoundAnalysis analysis) => _db
+      .into(_db.analyses)
+      .insertOnConflictUpdate(
+        AnalysisRow(
+          mediaId: item.id,
+          modifiedAtMs: item.file.modifiedAtMs,
+          bpm: analysis.bpm,
+          waveform: analysis.waveform,
+          features: analysis.features.buffer.asUint8List(),
+        ),
+      );
 
   Future<void> setFavorite(int id, bool favorite) =>
       _updateStats(id, MediaStatsTableCompanion(favorite: Value(favorite)));

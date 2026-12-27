@@ -55,6 +55,12 @@ und kehrt nach einem Abbruch zurück.
 Tags in WAV- und AIFF-Dateien liest AURA selbst (`readRiffTags`), auch unter Android: Auf den Medienindex ist dafür kein
 Verlass, und eine Änderung wäre sonst in der Bibliothek nicht zu sehen.
 
+**Klanganalyse mit einem zweiten, stummen Player.** libmpv schreibt den Titel mono mit 11 kHz in eine temporäre Datei; so
+klappt es auf jeder Plattform mit jedem Format. `analyzeSound` leitet daraus Wellenform, Tempo, Merkmale für die
+Ähnlichkeit und die Balken des Visualizers ab. Der Visualizer zeigt also den Titel selbst und braucht kein Mikrofon;
+Equalizer und Lautstärke sind darin nicht enthalten. Für den laufenden Titel geschieht das nur, wenn eine Ansicht es
+zeigt, für die ganze Bibliothek nur auf Wunsch. Titel über 20 Minuten bleiben außen vor.
+
 ## Datenschutz
 
 - Release-Versionen haben unter Android **keine Internetberechtigung**; das Manifest entfernt sie auch dann, wenn eine
