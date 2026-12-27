@@ -12,6 +12,8 @@ import '../test/sound_checks.dart';
 /// a file.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // The system may ask for semantics while the test runs, which would then be taken for something left behind.
+  binding.platformDispatcher.semanticsEnabledTestValue = false;
   setUpAll(MediaKit.ensureInitialized);
   tearDownAll(() => File('${Directory.systemTemp.path}/sound_result.txt').writeAsStringSync('${binding.results}'));
   testWidgets(
