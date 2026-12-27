@@ -13,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import 'dialogs.dart';
 import 'duplicates_page.dart';
+import 'theme.dart';
 
 final class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -63,7 +64,10 @@ final class SettingsPage extends ConsumerWidget {
             AccentColor.green: l10n.accentGreen,
             AccentColor.orange: l10n.accentOrange,
             AccentColor.pink: l10n.accentPink,
+            AccentColor.custom: l10n.accentCustom,
           }, (accent) => update((s) => s.copyWith(accent: accent))),
+          if (settings.accent == AccentColor.custom)
+            _HueSlider(settings.accentHue, onChanged: (hue) => update((s) => s.copyWith(accentHue: hue))),
           SwitchListTile(
             title: Text(l10n.coverColors),
             subtitle: Text(l10n.coverColorsHint),
@@ -225,6 +229,74 @@ final class _Header extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The whole app shows the colour while it is being chosen.
+final class _HueSlider extends StatelessWidget {
+  const _HueSlider(this.hue, {required this.onChanged});
+
+  final int hue;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        const SizedBox(
+          height: 16,
+          width: double.infinity,
+          child: CustomPaint(painter: _Rainbow()),
+        ),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            activeTrackColor: Colors.transparent,
+            inactiveTrackColor: Colors.transparent,
+            activeTickMarkColor: Colors.transparent,
+            inactiveTickMarkColor: Colors.transparent,
+            thumbColor: Theme.of(context).colorScheme.onSurface,
+          ),
+          child: Semantics(
+            label: AppLocalizations.of(context).accentCustom,
+            child: Slider(
+              value: hue.toDouble(),
+              max: 360,
+              divisions: 36,
+              semanticFormatterCallback: (value) => '${value.round()}°',
+              onChanged: (value) => onChanged(value.round()),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+final class _Rainbow extends CustomPainter {
+  const _Rainbow();
+
+  /// How far the thumb of a slider stays away from its ends.
+  static const _inset = 24.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.clipRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.height / 2)));
+    final step = (size.width - 2 * _inset) / 6;
+    // Flutter's OpenGL renderer can draw a gradient of all the colours wrong, but not one of two. Each one reaches to
+    // the end and is painted over by the next, as there would be fine lines between them otherwise.
+    for (var i = 0; i < 6; i++) {
+      final start = _inset + i * step;
+      final colors = [accentSeed(AccentColor.custom, i * 60), accentSeed(AccentColor.custom, (i + 1) * 60)];
+      canvas.drawRect(
+        Rect.fromLTRB(i == 0 ? 0 : start, 0, size.width, size.height),
+        Paint()..shader = LinearGradient(colors: colors).createShader(Rect.fromLTWH(start, 0, step, size.height)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Rainbow oldDelegate) => false;
 }
 
 final class _StoredData extends ConsumerWidget {

@@ -485,6 +485,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('any accent colour can be chosen', (tester) async {
+    await launch(tester);
+    await tester.tap(find.byTooltip('Einstellungen'));
+    await settle(tester);
+    expect(find.bySemanticsLabel('Eigene Farbe'), findsNothing);
+    await tester.tap(find.text('Violett'));
+    await settle(tester);
+    await tester.tap(find.text('Eigene Farbe').last);
+    await settle(tester);
+    final slider = tester.getRect(find.byType(Slider));
+    await tester.tapAt(Offset(slider.left + 26, slider.center.dy));
+    await settle(tester);
+    final settings = app.container.read(currentSettingsProvider);
+    expect((settings.accent, settings.accentHue), (AccentColor.custom, 0));
+    final shown = Theme.of(tester.element(find.byType(Slider))).colorScheme.primary;
+    expect(HSLColor.fromColor(shown).hue, anyOf(lessThan(25), greaterThan(335)));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('duplicates are listed with their location and can be played', (tester) async {
     final song = testFile('Blaue Stunde', artist: 'Müller');
     await launch(

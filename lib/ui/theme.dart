@@ -61,17 +61,19 @@ const _light = ColorScheme(
 );
 
 /// The colours a theme is derived from; the brand colour has its own hand-picked schemes above.
-Color accentSeed(AccentColor accent) => switch (accent) {
+Color accentSeed(AccentColor accent, int hue) => switch (accent) {
   AccentColor.violet => AuraColors.primary,
   AccentColor.blue => const Color(0xFF2F80ED),
   AccentColor.green => const Color(0xFF2E9E5B),
   AccentColor.orange => const Color(0xFFE0701A),
   AccentColor.pink => const Color(0xFFD6408A),
+  AccentColor.custom => HSLColor.fromAHSL(1, hue.toDouble(), 0.8, 0.5).toColor(),
 };
 
 ThemeData auraTheme(
   Brightness brightness, {
   AccentColor accent = AccentColor.violet,
+  int accentHue = 0,
   bool amoled = false,
   bool highContrast = false,
 }) {
@@ -80,7 +82,7 @@ ThemeData auraTheme(
     final plain = dark ? Colors.black : Colors.white;
     return _theme(
       ColorScheme.fromSeed(
-        seedColor: accentSeed(accent),
+        seedColor: accentSeed(accent, accentHue),
         brightness: brightness,
         contrastLevel: 1,
         surface: plain,
@@ -90,7 +92,7 @@ ThemeData auraTheme(
     );
   }
   var colors = dark ? _dark : _light;
-  if (accent != AccentColor.violet) colors = _recolored(colors, accentSeed(accent));
+  if (accent != AccentColor.violet) colors = _recolored(colors, accentSeed(accent, accentHue));
   if (dark && amoled) {
     // True black switches pixels off on OLED displays.
     colors = colors.copyWith(

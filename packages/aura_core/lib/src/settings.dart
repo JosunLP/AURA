@@ -3,7 +3,8 @@ import 'shuffle.dart';
 
 enum AppTheme { system, light, dark, amoled }
 
-enum AccentColor { violet, blue, green, orange, pink }
+/// [custom] stands for [AppSettings.accentHue].
+enum AccentColor { violet, blue, green, orange, pink, custom }
 
 /// [system] follows the device, with English for languages AURA does not speak.
 enum AppLanguage { system, en, de, sv }
@@ -19,6 +20,7 @@ final class AppSettings {
     this.language = AppLanguage.system,
     this.theme = AppTheme.system,
     this.accent = AccentColor.violet,
+    this.accentHue = 180,
     this.coverColors = true,
     this.highContrast = false,
     this.uiMode = UiMode.standard,
@@ -46,6 +48,7 @@ final class AppSettings {
       language: read('language', defaults.language, AppLanguage.values.byName),
       theme: read('theme', defaults.theme, AppTheme.values.byName),
       accent: read('accent', defaults.accent, AccentColor.values.byName),
+      accentHue: read('accentHue', defaults.accentHue, (int value) => value.clamp(0, 360)),
       coverColors: read('coverColors', defaults.coverColors, (bool value) => value),
       highContrast: read('highContrast', defaults.highContrast, (bool value) => value),
       uiMode: read('uiMode', defaults.uiMode, UiMode.values.byName),
@@ -63,6 +66,9 @@ final class AppSettings {
   final AppLanguage language;
   final AppTheme theme;
   final AccentColor accent;
+
+  /// In degrees on the colour wheel. Lightness follows from the theme, so that every hue stays readable.
+  final int accentHue;
 
   /// Whether the player takes on the colour of the cover.
   final bool coverColors;
@@ -92,6 +98,7 @@ final class AppSettings {
     AppLanguage? language,
     AppTheme? theme,
     AccentColor? accent,
+    int? accentHue,
     bool? coverColors,
     bool? highContrast,
     UiMode? uiMode,
@@ -107,6 +114,7 @@ final class AppSettings {
     language: language ?? this.language,
     theme: theme ?? this.theme,
     accent: accent ?? this.accent,
+    accentHue: accentHue ?? this.accentHue,
     coverColors: coverColors ?? this.coverColors,
     highContrast: highContrast ?? this.highContrast,
     uiMode: uiMode ?? this.uiMode,
@@ -124,6 +132,7 @@ final class AppSettings {
     'language': language.name,
     'theme': theme.name,
     'accent': accent.name,
+    'accentHue': accentHue,
     'coverColors': coverColors,
     'highContrast': highContrast,
     'uiMode': uiMode.name,
