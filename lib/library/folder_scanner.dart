@@ -21,19 +21,38 @@ const audioTypes = {
   '.aiff': 'audio/aiff',
 };
 
+const videoTypes = {
+  '.mp4': 'video/mp4',
+  '.m4v': 'video/mp4',
+  '.mov': 'video/quicktime',
+  '.mkv': 'video/x-matroska',
+  '.webm': 'video/webm',
+  '.avi': 'video/x-msvideo',
+  '.mpg': 'video/mpeg',
+  '.mpeg': 'video/mpeg',
+  '.ts': 'video/mp2t',
+  '.flv': 'video/x-flv',
+};
+
+/// The type of a file as far as its name tells.
+String? mediaTypeOf(String path) {
+  final extension = p.extension(path).toLowerCase();
+  return audioTypes[extension] ?? videoTypes[extension];
+}
+
 final _audiobookFolder = RegExp(r'(^|/)(audiobooks?|hörbuch|hörbücher|ljudbok|ljudböcker)/', caseSensitive: false);
 final _podcastFolder = RegExp(r'(^|/)(podcasts?|poddar)/', caseSensitive: false);
 
 const _maxArtworkBytes = 20 * 1024 * 1024;
 
-/// Lists all audio files below [root]. Files in [known] with unchanged size and date are not opened again.
-/// Blocking; run it in an isolate.
-List<ScannedFile> scanFolder(Directory root, Map<String, ScannedFile> known) {
+/// Lists all audio and video files below [root]. Files in [known] with unchanged size and date are not opened again.
+/// Every path begins with [prefix]. Blocking; run it in an isolate.
+List<ScannedFile> scanFolder(Directory root, Map<String, ScannedFile> known, {String prefix = ''}) {
   final result = <ScannedFile>[];
   for (final entity in _listFiles(root)) {
-    final type = audioTypes[p.extension(entity.path).toLowerCase()];
+    final type = mediaTypeOf(entity.path);
     if (type == null) continue;
-    final path = p.posix.joinAll(p.split(p.relative(entity.path, from: root.path)));
+    final path = prefix + p.posix.joinAll(p.split(p.relative(entity.path, from: root.path)));
     final stat = entity.statSync();
     if (stat.type != FileSystemEntityType.file) continue; // vanished while scanning
     final modified = stat.modified.millisecondsSinceEpoch;
@@ -62,11 +81,12 @@ Iterable<File> _listFiles(Directory directory) sync* {
 }
 
 /// Describes a file that is not part of the library. Blocking; run it in an isolate.
-ScannedFile describeFile(File file) =>
-    _describe(file, file.path, audioTypes[p.extension(file.path).toLowerCase()] ?? '', 0, 0);
+ScannedFile describeFile(File file) => _describe(file, file.path, mediaTypeOf(file.path) ?? '', 0, 0);
 
 ScannedFile _describe(File file, String path, String type, int size, int modified) {
-  final tags = _readTags(file);
+  final isVideo = type.startsWith('video/');
+  // Only this container is one the library for tags knows as well.
+  final tags = !isVideo || type == 'video/mp4' ? _readTags(file) : null;
   final genre = _text(tags?.genres.firstOrNull);
   return withRiffTags(
     file,
@@ -89,6 +109,7 @@ ScannedFile _describe(File file, String path, String type, int size, int modifie
       modifiedAtMs: modified,
       mimeType: type,
       kind: switch (path) {
+        _ when isVideo => MediaKind.video,
         _ when _podcastFolder.hasMatch(path) || genre?.toLowerCase() == 'podcast' => MediaKind.podcast,
         _
             when path.toLowerCase().endsWith('.m4b') ||

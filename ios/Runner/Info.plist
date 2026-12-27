@@ -28,7 +28,7 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Audio</string>
+			<string>Audio and video</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -36,6 +36,7 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>public.audio</string>
+				<string>public.movie</string>
 				<string>org.xiph.ogg-audio</string>
 				<string>org.xiph.opus</string>
 			</array>
@@ -85,6 +86,10 @@
 	</array>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>AURA connects to the servers you add, such as a NAS at home.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>AURA uses Face ID to unlock the app and the vault, if you turn that on.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
@@ -116,8 +121,17 @@
 					<string>flutter</string>
 					<key>UISceneDelegateClassName</key>
 					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
-					<key>UISceneStoryboardFile</key>
-					<string>Main</string>
+				</dict>
+			</array>
+			<key>CPTemplateApplicationSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>CPTemplateApplicationScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>car</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).CarSceneDelegate</string>
 				</dict>
 			</array>
 		</dict>
@@ -126,8 +140,6 @@
 	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
-	<key>UIMainStoryboardFile</key>
-	<string>Main</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

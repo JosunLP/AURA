@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.RecoverableSecurityException
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
@@ -14,10 +15,12 @@ import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
 import android.provider.MediaStore.Audio.Media
+import android.provider.MediaStore.Video.Media as Video
 import android.util.Size
 import androidx.annotation.RequiresApi
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -41,6 +44,7 @@ import java.util.concurrent.TimeUnit
 class MediaLibrary : FlutterPlugin, ActivityAware {
     private lateinit var context: Context
     private lateinit var channel: MethodChannel
+    private lateinit var widget: MethodChannel
     private val resolver get() = context.contentResolver
     private var activity: ActivityPluginBinding? = null
 
@@ -48,30 +52,58 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
     private lateinit var scanner: ExecutorService
     private lateinit var artwork: ExecutorService
     private val main = Handler(Looper.getMainLooper())
-    private var pendingRequest: MethodChannel.Result? = null
+    private var pendingRequest: Pair<MethodChannel.Result, String>? = null
     private var pendingEdit: Pair<MethodChannel.Result, List<Uri>>? = null
+
+    /** What to delete once [pendingEdit] is allowed. */
+    private var pendingDeletion = emptyList<Uri>()
 
     private val permission =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_AUDIO
+        else Manifest.permission.READ_EXTERNAL_STORAGE
+
+    /** Before Android 13 there was only one for everything. */
+    private val videoPermission =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_VIDEO
         else Manifest.permission.READ_EXTERNAL_STORAGE
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         scanner = Executors.newSingleThreadExecutor()
         artwork = Executors.newFixedThreadPool(2)
+        widget = MethodChannel(binding.binaryMessenger, "app.aura/widget")
+        widget.setMethodCallHandler { call, result ->
+            PlayerWidget.show(context, call)
+            result.success(null)
+        }
         channel = MethodChannel(binding.binaryMessenger, "app.aura/media")
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "hasAccess" -> result.success(hasAccess())
-                "requestAccess" -> requestAccess(result)
-                "scan" -> scanner.execute { answer(result) { scan() } }
+                "requestAccess" -> requestAccess(result, permission)
+                "hasVideoAccess" -> result.success(has(videoPermission))
+                "requestVideoAccess" -> requestAccess(result, videoPermission)
+                "scan" -> scanner.execute { answer(result) { scan() + if (has(videoPermission)) scanVideos() else emptyList() } }
                 "artwork" -> artwork.execute {
                     answer(result) { artworkOf(context, Uri.parse(call.arguments as String)) }
                 }
                 "requestEdit" -> requestEdit(result, call.arguments<List<String>>()!!.map(Uri::parse))
+                "delete" -> requestDeletion(result, call.arguments<List<String>>()!!.map(Uri::parse))
                 "copyOut" -> scanner.execute {
                     answer(result) {
                         copyOut(Uri.parse(call.argument("uri")!!), File(call.argument<String>("target")!!))
+                    }
+                }
+                "requestAdd" ->
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) result.success(true)
+                    else requestEdit(result, emptyList())
+                "add" -> scanner.execute {
+                    answer(result) {
+                        add(
+                            File(call.argument<String>("path")!!),
+                            call.argument<String>("name")!!,
+                            call.argument<String>("mime")!!,
+                        )
                     }
                 }
                 "replace" -> scanner.execute {
@@ -90,6 +122,7 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel.setMethodCallHandler(null)
+        widget.setMethodCallHandler(null)
         scanner.shutdown()
         artwork.shutdown()
     }
@@ -118,18 +151,21 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
         }
     }
 
-    private fun hasAccess() = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+    private fun has(permission: String) =
+        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
-    private fun requestAccess(result: MethodChannel.Result) {
-        if (hasAccess()) return result.success(true)
+    private fun hasAccess() = has(permission)
+
+    private fun requestAccess(result: MethodChannel.Result, permission: String) {
+        if (has(permission)) return result.success(true)
         val activity = activity?.activity ?: return result.success(false)
         finishAccessRequest()
-        pendingRequest = result
+        pendingRequest = result to permission
         activity.requestPermissions(arrayOf(permission), REQUEST_CODE)
     }
 
     private fun finishAccessRequest() {
-        pendingRequest?.success(hasAccess())
+        pendingRequest?.let { (result, permission) -> result.success(has(permission)) }
         pendingRequest = null
     }
 
@@ -148,8 +184,8 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
     private fun mayWriteStorage() =
         context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
-    private fun requestEdit(result: MethodChannel.Result, uris: List<Uri>) {
-        finishEditRequest(false)
+    private fun requestEdit(result: MethodChannel.Result, uris: List<Uri>, deletion: Boolean = false) {
+        if (!deletion) finishEditRequest(false)
         pendingEdit = result to uris
         try {
             when {
@@ -204,8 +240,32 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
     }
 
     private fun finishEditRequest(granted: Boolean) {
-        pendingEdit?.first?.success(granted)
+        val result = pendingEdit?.first
+        val deletion = pendingDeletion
         pendingEdit = null
+        pendingDeletion = emptyList()
+        if (granted && deletion.isNotEmpty()) {
+            scanner.execute { result?.let { answer(it) { deletion.all { uri -> resolver.delete(uri, null, null) > 0 } } } }
+        } else {
+            result?.success(granted)
+        }
+    }
+
+    /** Since Android 11 the system asks and deletes in one step; before, it takes permission to change the files. */
+    private fun requestDeletion(result: MethodChannel.Result, uris: List<Uri>) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            finishEditRequest(false)
+            pendingEdit = result to uris
+            try {
+                ask(MediaStore.createDeleteRequest(resolver, uris).intentSender)
+            } catch (_: Exception) {
+                finishEditRequest(false)
+            }
+        } else {
+            finishEditRequest(false)
+            pendingDeletion = uris
+            requestEdit(result, uris, deletion = true)
+        }
     }
 
     private fun copyOut(uri: Uri, target: File): Any? {
@@ -228,12 +288,59 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
                 output.fd.sync()
             }
         }
+        index(path)
+        return null
+    }
+
+    /** Copies a file to where other apps find it as well, and waits until the media index knows it. */
+    private fun add(file: File, name: String, mime: String): Any? {
+        val isVideo = mime.startsWith("video/")
+        val folder = if (isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_MUSIC
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return addDirectly(file, folder, name)
+        val index = if (isVideo) Video.EXTERNAL_CONTENT_URI else Media.EXTERNAL_CONTENT_URI
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, mime)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "$folder/AURA")
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(index, values) ?: throw IOException("The file cannot be created")
+        try {
+            val output = resolver.openOutputStream(uri) ?: throw IOException("The file cannot be written")
+            output.use { to -> FileInputStream(file).use { it.copyTo(to) } }
+            resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+        } catch (failure: Exception) {
+            resolver.delete(uri, null, null)
+            throw failure
+        }
+        return null
+    }
+
+    @Suppress("DEPRECATION") // The only way there was then.
+    private fun addDirectly(file: File, folder: String, name: String): Any? {
+        val target = File(Environment.getExternalStoragePublicDirectory(folder), "AURA")
+        target.mkdirs()
+        val stem = name.substringBeforeLast('.')
+        val extension = name.substringAfterLast('.')
+        val copy = generateSequence(1) { it + 1 }
+            .map { File(target, if (it == 1) name else "$stem ($it).$extension") }
+            .first { !it.exists() }
+        try {
+            file.copyTo(copy)
+        } catch (failure: IOException) {
+            copy.delete()
+            throw failure
+        }
+        index(copy.path)
+        return null
+    }
+
+    private fun index(path: String) {
         val indexed = CountDownLatch(1)
         MediaScannerConnection.scanFile(context, arrayOf(path), null) { _, _ ->
             indexed.countDown()
         }
         indexed.await(10, TimeUnit.SECONDS)
-        return null
     }
 
     @Suppress("DEPRECATION") // DATA is the only column that identifies a file across re-indexing.
@@ -290,6 +397,34 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
                 )
             }
             files
+        }
+    }
+
+    @Suppress("DEPRECATION") // As above.
+    private fun scanVideos(): List<Map<String, Any?>> {
+        val columns = arrayOf(
+            Video._ID, Video.DATA, Video.TITLE, Video.DURATION, Video.SIZE, Video.DATE_MODIFIED, Video.MIME_TYPE,
+        )
+        val cursor = resolver.query(Video.EXTERNAL_CONTENT_URI, columns, null, null, null) ?: return emptyList()
+        return cursor.use {
+            buildList {
+                while (it.moveToNext()) {
+                    val path = it.text(Video.DATA) ?: continue
+                    val uri = ContentUris.withAppendedId(Video.EXTERNAL_CONTENT_URI, it.number(Video._ID)!!)
+                    add(
+                        mapOf(
+                            "path" to path,
+                            "uri" to uri.toString(),
+                            "title" to (it.text(Video.TITLE) ?: path.substringAfterLast('/').substringBeforeLast('.')),
+                            "duration" to (it.number(Video.DURATION) ?: 0),
+                            "size" to (it.number(Video.SIZE) ?: 0),
+                            "modified" to (it.number(Video.DATE_MODIFIED) ?: 0) * 1000,
+                            "mime" to (it.text(Video.MIME_TYPE) ?: ""),
+                            "kind" to "video",
+                        ),
+                    )
+                }
+            }
         }
     }
 

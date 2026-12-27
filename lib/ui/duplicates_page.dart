@@ -13,7 +13,7 @@ final duplicatesProvider = Provider.autoDispose<List<List<MediaItem>>>(
   (ref) => findDuplicates(ref.watch(itemsProvider).value ?? const []),
 );
 
-/// Shows what is there twice and where. Deciding what to delete stays with the user and their file manager.
+/// Shows what is there twice and where. Deciding what to delete stays with the user.
 final class DuplicatesPage extends ConsumerWidget {
   const DuplicatesPage({super.key});
 
@@ -71,10 +71,21 @@ final class _Copy extends ConsumerWidget {
       title: Text([format, if (!file.isPassage) '$megabytes MB', formatDuration(file.duration)].join(' · ')),
       // In full, since the location is what tells copies apart.
       subtitle: Text(file.audioPath),
-      trailing: IconButton(
-        icon: const Icon(Icons.more_vert),
-        tooltip: l10n.more,
-        onPressed: () => showItemMenu(context, item),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!file.isPassage)
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: l10n.deleteFile,
+              onPressed: () => deleteFromDevice(context, item),
+            ),
+          IconButton(
+            icon: const Icon(Icons.more_vert),
+            tooltip: l10n.more,
+            onPressed: () => showItemMenu(context, item),
+          ),
+        ],
       ),
       onTap: () => ref.read(playbackProvider.notifier).playItems([item]),
     );

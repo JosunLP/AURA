@@ -1,12 +1,19 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:aura/app_shortcuts.dart';
+import 'package:aura/library/analysis.dart';
 import 'package:aura/library/media_source.dart';
 import 'package:aura/library/opened_files.dart';
 import 'package:aura/library/tag_edit.dart';
+import 'package:aura/network/remote_folder.dart';
+import 'package:aura/network/servers.dart';
 import 'package:aura/playback/audio_output.dart';
 import 'package:aura/playback/player_engine.dart';
 import 'package:aura/providers.dart';
+import 'package:aura/security/device_lock.dart';
+import 'package:aura/security/secrets.dart';
+import 'package:aura/security/vault.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
@@ -143,6 +150,11 @@ final class FakeSource implements MediaSource {
   Future<bool> hasAccess() async => access;
   @override
   Future<bool> requestAccess() async => access = true;
+  bool videoAccess = true;
+  @override
+  Future<bool> hasVideoAccess() async => videoAccess;
+  @override
+  Future<bool> requestVideoAccess() async => videoAccess = true;
   @override
   Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) async {
     scans++;
@@ -165,6 +177,20 @@ final class FakeSource implements MediaSource {
   final edits = <(String, Map<TagKey, String>)>[];
   bool allowsEdit = true;
 
+  final deleted = <String>[];
+  bool allowsDelete = true;
+
+  @override
+  Future<File> copyTo(ScannedFile file, Directory folder) =>
+      File('${folder.path}/${file.title}').writeAsString('content of ${file.title}');
+  @override
+  Future<bool> delete(List<ScannedFile> files) async {
+    if (!allowsDelete) return false;
+    deleted.addAll([for (final file in files) file.title]);
+    this.files = [...this.files]..removeWhere(files.contains);
+    return true;
+  }
+
   @override
   Future<bool> requestEdit(List<ScannedFile> files) async => allowsEdit;
   @override
@@ -174,8 +200,94 @@ final class FakeSource implements MediaSource {
   }
 
   final coverEdits = <CoverChange?>[];
+  final imported = <String, String>{};
   @override
-  Future<void> import(List<ImportFile> files) async {}
+  Future<void> import(List<ImportFile> files) async {
+    for (final file in files) {
+      imported[file.name] = await File(file.path).readAsString();
+    }
+  }
+}
+
+final class FakeLock implements DeviceLock {
+  bool setUp = true;
+  bool opens = true;
+  int asked = 0;
+
+  @override
+  Future<bool> isSetUp() async => setUp;
+  @override
+  Future<bool> unlock(String reason) async {
+    asked++;
+    return opens;
+  }
+}
+
+final class FakeSecrets implements Secrets {
+  final values = <String, String>{};
+
+  @override
+  Future<String?> read(String name) async => values[name];
+  @override
+  Future<void> write(String name, String value) async => values[name] = value;
+  @override
+  Future<void> delete(String name) async => values.remove(name);
+}
+
+/// A server with [files], by path.
+final class FakeFolder implements RemoteFolder {
+  final files = <String, List<int>>{};
+
+  /// What goes wrong from now on.
+  RemoteProblem? problem;
+
+  /// Called before something is stored, as another device might get in between.
+  void Function()? beforeStore;
+
+  void _check() {
+    if (problem case final problem?) throw RemoteException(problem, 'abcd1234');
+  }
+
+  static String _version(List<int> content) => '${Object.hashAll(content)}';
+
+  @override
+  Future<List<RemoteEntry>> list(String path) async {
+    _check();
+    final start = path.isEmpty ? '' : '$path/';
+    return [
+      for (final name in {
+        for (final file in files.keys)
+          if (file.startsWith(start)) file.substring(start.length).split('/').first,
+      })
+        (
+          name: name,
+          path: '$start$name',
+          isFolder: !files.containsKey('$start$name'),
+          size: files['$start$name']?.length ?? 0,
+        ),
+    ];
+  }
+
+  @override
+  Stream<List<int>> read(String path, int start, int end) => Stream.value(files[path]!.sublist(start, end));
+
+  @override
+  Future<({Uint8List content, String version})?> load(String path) async {
+    _check();
+    final content = files[path];
+    return content == null ? null : (content: Uint8List.fromList(content), version: _version(content));
+  }
+
+  @override
+  Future<void> store(String path, Uint8List content, {required String? version}) async {
+    beforeStore?.call();
+    final old = files[path];
+    if ((old == null ? null : _version(old)) != version) throw const RemoteException(RemoteProblem.conflict);
+    files[path] = content;
+  }
+
+  @override
+  Future<void> close() async {}
 }
 
 final class TestApp {
@@ -190,12 +302,30 @@ final class TestApp {
         openedFilesProvider.overrideWithValue(opened.stream),
         shortcutsProvider.overrideWithValue((used: shortcuts.stream, show: (titles) => shortcutTitles = titles)),
         outputProvider.overrideWith((ref) => outputs.stream),
+        listenProvider.overrideWithValue((uri) async {
+          listened.add(uri);
+          return analyses[uri];
+        }),
         clockProvider.overrideWithValue(() => now),
+        openFolderProvider.overrideWithValue((server, password) {
+          connections.add((server, password));
+          return folder;
+        }),
+        deviceLockProvider.overrideWithValue(lock),
+        secretsProvider.overrideWithValue(secrets),
+        vaultFolderProvider.overrideWith((ref) async => vault),
         imagePickerProvider.overrideWithValue(() async => pickedImage),
       ],
     );
   }
 
+  final connections = <(Server, String)>[];
+  FakeFolder folder = FakeFolder();
+  final lock = FakeLock();
+  final secrets = FakeSecrets();
+  Directory vault = Directory('/does/not/exist');
+  final listened = <String>[];
+  final analyses = <String, SoundAnalysis>{};
   Uint8List? pickedImage;
   DateTime now = DateTime(2026, 5, 1, 9);
   final engine = FakeEngine();

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:aura/library/cue_tracks.dart';
+import 'package:aura/library/sound_decoder.dart';
 import 'package:aura/playback/mpv_engine.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,9 +97,9 @@ Future<void> checkPassages() async {
   }
 }
 
-/// Half a second at a quarter of full scale.
-Uint8List _tone({required int rate, required int channels, required bool rightOnly}) {
-  final frames = rate ~/ 2;
+/// A quarter of full scale.
+Uint8List _tone({required int rate, required int channels, required bool rightOnly, double seconds = 0.5}) {
+  final frames = (rate * seconds).round();
   final size = frames * channels * 2;
   final data = ByteData(44 + size);
   void text(int at, String value) => data.buffer.asUint8List().setAll(at, value.codeUnits);
@@ -122,6 +123,28 @@ Uint8List _tone({required int rate, required int channels, required bool rightOn
     }
   }
   return data.buffer.asUint8List();
+}
+
+/// Listening without a sound, which shows waveform and tempo.
+Future<void> checkAnalysis() async {
+  final dir = Directory.systemTemp.createTempSync('aura_analysis');
+  try {
+    const rate = 44100;
+    final clicks = _tone(rate: rate, channels: 2, rightOnly: false, seconds: 20);
+    final data = ByteData.sublistView(clicks);
+    // Leaves a tenth of every half second: 120 beats a minute.
+    for (var i = 0; i < (clicks.length - 44) ~/ 4; i++) {
+      if (i % (rate ~/ 2) > rate ~/ 10) data.setUint32(44 + i * 4, 0);
+    }
+    final source = File('${dir.path}/clicks.wav')..writeAsBytesSync(clicks);
+    final samples = File('${dir.path}/samples');
+    await decode(source.path, samples);
+    final bytes = samples.readAsBytesSync();
+    expect(bytes.length / 2 / analysisRate, closeTo(20, 0.3), reason: 'the last buffer may be missing');
+    expect(analyzeSound(bytes.buffer.asInt16List(0, bytes.length ~/ 2)).bpm, closeTo(120, 1));
+  } finally {
+    dir.deleteSync(recursive: true);
+  }
 }
 
 /// mpv may still be writing the last of a recording when it has already reported the end.

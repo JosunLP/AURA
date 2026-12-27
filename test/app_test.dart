@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -8,9 +9,11 @@ import 'package:aura/providers.dart';
 import 'package:aura/ui/app.dart';
 import 'package:aura/ui/artwork.dart';
 import 'package:aura/ui/now_playing_page.dart';
+import 'package:aura/ui/sound_pictures.dart';
 import 'package:aura/ui/theme.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -601,6 +604,45 @@ void main() {
     });
   }
 
+  testWidgets('waveform and bars show the song, and the song can be entered anywhere', (tester) async {
+    await launch(tester);
+    app.analyses['Blaue Stunde'] = SoundAnalysis(
+      waveform: Uint8List.fromList([for (var i = 0; i < SoundAnalysis.waveformLength; i++) i % 256]),
+      spectrum: Uint8List(SoundAnalysis.bands * 4000)..fillRange(0, SoundAnalysis.bands * 4000, 255),
+      bpm: 120,
+      features: Float32List(3),
+    );
+    final items = app.container.read(libraryProvider).items;
+    final song = items.firstWhere((item) => item.title == 'Blaue Stunde');
+    app.shortcuts.add(AppShortcut.shuffle);
+    await settle(tester);
+    await app.container.read(playbackProvider.notifier).playItems([song]);
+    Future<void> set(AppSettings Function(AppSettings) change) async {
+      await tester.runAsync(() => app.repository.updateSettings(change));
+      await settle(tester);
+    }
+
+    await set((s) => s.copyWith(playerLayout: PlayerLayout.waveform));
+    expect(app.listened, contains('Blaue Stunde'));
+    await tester.tapAt(tester.getCenter(find.byType(WaveformBar)) - const Offset(0, 20));
+    await settle(tester);
+    expect(app.engine.log.last, startsWith('seek'));
+
+    await set((s) => s.copyWith(playerLayout: PlayerLayout.audiophile));
+    await settle(tester);
+    double bar() => tester
+        .widget<AnimatedFractionallySizedBox>(
+          find.descendant(of: find.byType(Visualizer), matching: find.byType(AnimatedFractionallySizedBox)).first,
+        )
+        .heightFactor!;
+    expect(bar(), 1);
+    await set((s) => s.copyWith(visualizer: false));
+    expect(
+      find.descendant(of: find.byType(Visualizer), matching: find.byType(AnimatedFractionallySizedBox)),
+      findsNothing,
+    );
+  });
+
   testWidgets('the player layout is chosen in the player, and the large buttons work', (tester) async {
     await launch(tester);
     app.shortcuts.add(AppShortcut.shuffle);
@@ -628,6 +670,172 @@ void main() {
     expect(find.byTooltip('Player-Ansicht'), findsNothing);
     expect(find.byType(Slider), findsOneWidget);
   });
+
+  testWidgets('the app lock hides everything until the owner is there', (tester) async {
+    await launch(tester);
+    await tester.runAsync(() => app.repository.updateSettings((s) => s.copyWith(appLock: true, appLockMinutes: 1)));
+    await settle(tester);
+    expect(find.text('Home'), findsWidgets, reason: 'turning it on does not lock the owner out');
+    Future<void> away(Duration time) async {
+      for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      app.now = app.now.add(time);
+      for (final state in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await settle(tester);
+    }
+
+    app.lock.opens = false;
+    await away(const Duration(seconds: 30));
+    expect(find.text('AURA ist gesperrt'), findsNothing);
+    final semantics = tester.ensureSemantics();
+    await away(const Duration(minutes: 2));
+    expect(app.lock.asked, 1);
+    expect(find.text('AURA ist gesperrt'), findsOneWidget);
+    expect(find.text('Home'), findsNothing);
+    expect(find.bySemanticsLabel('Home'), findsNothing);
+    semantics.dispose();
+    app.lock.opens = true;
+    await tester.tap(find.text('Entsperren'));
+    await settle(tester);
+    expect(find.text('AURA ist gesperrt'), findsNothing);
+    expect(find.text('Home'), findsWidgets);
+  });
+
+  testWidgets('files in the vault are shown to the owner only and play without a name on the lock screen', (
+    tester,
+  ) async {
+    final folder = Directory.systemTemp.createTempSync('aura_vault_page');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
+    await launch(tester);
+    app.vault = Directory('${folder.path}/vault');
+    app.lock.opens = false;
+    await tester.tap(find.byTooltip('Einstellungen'));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text('Tresor'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.text('Tresor'));
+    await settle(tester);
+    await tester.tap(find.text('Tresor'));
+    await settle(tester);
+    expect(find.text('Der Tresor ist gesperrt'), findsOneWidget);
+    expect(find.byTooltip('Dateien hinzufügen'), findsNothing);
+    app.lock.opens = true;
+    await tester.tap(find.text('Entsperren'));
+    await settle(tester);
+    expect(find.byTooltip('Dateien hinzufügen'), findsOneWidget);
+    expect(app.secrets.values, contains('vault_key'));
+  });
+
+  testWidgets('a copy is deleted after asking, and only then', (tester) async {
+    await launch(tester);
+    Future<void> delete(String answer) async {
+      await tester.tap(find.text('Bibliothek').last);
+      await settle(tester);
+      await tester.tap(find.text('Titel'));
+      await settle(tester);
+      await tester.longPress(find.text('Blaue Stunde').last);
+      await settle(tester);
+      await tester.ensureVisible(find.text('Vom Gerät löschen'));
+      await tester.tap(find.text('Vom Gerät löschen'));
+      await settle(tester);
+      await tester.tap(find.text(answer));
+      await settle(tester);
+    }
+
+    await delete('Abbrechen');
+    expect(app.source.deleted, isEmpty);
+    app.source.allowsDelete = false;
+    await delete('Löschen');
+    expect(find.text('Die Datei wurde nicht gelöscht.'), findsOneWidget);
+    app.source.allowsDelete = true;
+    await delete('Löschen');
+    expect(app.source.deleted, ['Blaue Stunde']);
+    await settle(tester);
+    expect(app.container.read(libraryProvider).items.map((item) => item.title), isNot(contains('Blaue Stunde')));
+  });
+
+  testWidgets('a video has a player of its own, whose gestures can be switched off', (tester) async {
+    const film = 'Urlaub';
+    await launch(
+      tester,
+      library: [
+        ...files,
+        testFile(film, kind: MediaKind.video),
+      ],
+      size: const Size(740, 360),
+    );
+    await tester.tap(find.text('Bibliothek').last);
+    await settle(tester);
+    await tester.ensureVisible(find.text('Videos'));
+    await tester.tap(find.text('Videos'));
+    await settle(tester);
+    await tester.tap(find.text(film));
+    await settle(tester);
+    expect(find.byTooltip('Bildschirm sperren'), findsOneWidget);
+    for (final mix in Mix.values) {
+      expect(app.container.read(mixProvider(mix)).map((item) => item.title), isNot(contains(film)));
+    }
+
+    Future<void> doubleTap() async {
+      for (var i = 0; i < 2; i++) {
+        await tester.tapAt(const Offset(700, 120));
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      await settle(tester);
+    }
+
+    await doubleTap();
+    expect(app.engine.log.last, 'seek 10');
+    await tester.dragFrom(const Offset(200, 120), const Offset(370, 0));
+    await settle(tester);
+    expect(app.engine.log.last, startsWith('seek 5'));
+    await tester.runAsync(() => app.repository.updateSettings((s) => s.copyWith(videoGestures: false)));
+    await settle(tester);
+    final before = app.engine.log.length;
+    await doubleTap();
+    expect(app.engine.log, hasLength(before));
+
+    await tester.pump(const Duration(seconds: 1));
+    if (find.byTooltip('Bildschirm sperren').evaluate().isEmpty) await tester.tapAt(const Offset(700, 120));
+    await settle(tester);
+    await tester.ensureVisible(find.byTooltip('Bildschirm sperren'));
+    await tester.tap(find.byTooltip('Bildschirm sperren'));
+    await settle(tester);
+    expect(find.byTooltip('Bildschirm sperren'), findsNothing);
+    await tester.tap(find.text('Bildschirm entsperren'));
+    await settle(tester);
+    expect(find.byTooltip('Bildschirm sperren'), findsOneWidget);
+    await tester.tap(find.byTooltip('Schließen'));
+    await settle(tester);
+  });
+
+  for (final (size, textScale) in [
+    (const Size(320, 568), 1.0),
+    (const Size(320, 568), 2.0),
+    (const Size(740, 360), 2.0),
+  ]) {
+    testWidgets('the video player fits $size at text scale $textScale', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final film = testFile('Ein Film mit einem besonders langen Titel', kind: MediaKind.video);
+      await launch(tester, library: [film], size: size, textScale: textScale);
+      await app.container.read(playbackProvider.notifier).playItems(app.container.read(videosProvider));
+      app.shortcuts.add(AppShortcut.resume);
+      await settle(tester);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await tester.ensureVisible(find.byTooltip('Ton und Untertitel'));
+      await tester.tap(find.byTooltip('Ton und Untertitel'));
+      await settle(tester);
+      expect(find.text('Tonspur'), findsOneWidget);
+      semantics.dispose();
+    });
+  }
 
   testWidgets('duplicates are listed with their location and can be played', (tester) async {
     final song = testFile('Blaue Stunde', artist: 'Müller');

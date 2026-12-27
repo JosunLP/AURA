@@ -42,15 +42,19 @@ final libraryProvider = Provider<LibrarySnapshot>(
   ),
 );
 
-/// The last file opened from another app that is not in the library.
-final guestProvider = NotifierProvider<GuestNotifier, MediaItem?>(GuestNotifier.new);
+/// What can be played without being in the library, by id. Forgotten when the app ends.
+final guestProvider = NotifierProvider<GuestNotifier, Map<int, MediaItem>>(GuestNotifier.new);
 
-final class GuestNotifier extends Notifier<MediaItem?> {
+final class GuestNotifier extends Notifier<Map<int, MediaItem>> {
   @override
-  MediaItem? build() => null;
+  Map<int, MediaItem> build() => const {};
 
   /// Every guest gets its own id, so that it is not taken for the one before.
-  MediaItem welcome(ScannedFile file) => state = MediaItem(id: (state?.id ?? 0) - 1, file: file);
+  List<MediaItem> welcome(List<ScannedFile> files) {
+    final items = [for (final (i, file) in files.indexed) MediaItem(id: -state.length - i - 1, file: file)];
+    state = {...state, for (final item in items) item.id: item};
+    return items;
+  }
 }
 
 final playlistsProvider = StreamProvider<List<Playlist>>((ref) => ref.watch(repositoryProvider).watchPlaylists());
@@ -65,9 +69,19 @@ final songsProvider = Provider<List<MediaItem>>(
 );
 
 final spokenProvider = Provider<List<MediaGroup>>((ref) {
-  final items = (ref.watch(itemsProvider).value ?? const []).where((item) => item.file.kind != MediaKind.music);
+  final items = (ref.watch(itemsProvider).value ?? const []).where(
+    (item) => item.file.kind == MediaKind.audiobook || item.file.kind == MediaKind.podcast,
+  );
   return groupItems(items, GroupKind.album);
 });
+
+final videosProvider = Provider<List<MediaItem>>(
+  (ref) =>
+      sortedByTitle((ref.watch(itemsProvider).value ?? const []).where((item) => item.file.kind == MediaKind.video)),
+);
+
+/// Whether videos on the device can be found. Asked for apart from music, as not everybody wants that.
+final videoAccessProvider = FutureProvider<bool>((ref) => ref.watch(mediaSourceProvider).hasVideoAccess());
 
 final groupsProvider = Provider.family<List<MediaGroup>, GroupKind>((ref, kind) {
   final items = ref.watch(itemsProvider).value ?? const <MediaItem>[];

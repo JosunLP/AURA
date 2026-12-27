@@ -44,3 +44,12 @@ String passageUri(String path, ScannedFile track) {
   // The length in bytes makes every character in the path harmless.
   return 'edl://%${utf8.encode(path).length}%$path,${seconds(track.startMs!)}$length';
 }
+
+/// The file a [passageUri] is about; `null` for any other address.
+String? passageSource(String uri) {
+  final match = RegExp(r'^edl://%(\d+)%').firstMatch(uri);
+  if (match == null) return null;
+  final rest = utf8.encode(uri.substring(match.end));
+  final length = int.parse(match[1]!);
+  return length > rest.length ? null : utf8.decode(rest.sublist(0, length), allowMalformed: true);
+}

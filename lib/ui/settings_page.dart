@@ -7,14 +7,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
 
 import '../l10n/app_localizations.dart';
+import '../library/analysis.dart';
+import '../library/music_folders.dart';
+import '../version.dart';
+import 'about_page.dart';
 import '../providers.dart';
+import '../security/device_lock.dart';
 import 'dialogs.dart';
 import 'duplicates_page.dart';
 import 'now_playing_page.dart';
+import 'servers_page.dart';
+import 'share.dart';
 import 'theme.dart';
+import 'vault_page.dart';
 
 final class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -82,6 +89,12 @@ final class SettingsPage extends ConsumerWidget {
             onChanged: settings.highContrast ? null : (value) => update((s) => s.copyWith(coverColors: value)),
           ),
           SwitchListTile(
+            title: Text(l10n.visualizer),
+            subtitle: Text(l10n.visualizerHint),
+            value: settings.visualizer,
+            onChanged: (value) => update((s) => s.copyWith(visualizer: value)),
+          ),
+          SwitchListTile(
             title: Text(l10n.highContrast),
             value: settings.highContrast,
             onChanged: (value) => update((s) => s.copyWith(highContrast: value)),
@@ -116,21 +129,36 @@ final class SettingsPage extends ConsumerWidget {
             onChanged: (value) => update((s) => s.copyWith(rewindAfterPause: value)),
           ),
           SwitchListTile(
+            title: Text(l10n.videoGestures),
+            subtitle: Text(l10n.videoGesturesHint),
+            value: settings.videoGestures,
+            onChanged: (value) => update((s) => s.copyWith(videoGestures: value)),
+          ),
+          SwitchListTile(
             title: Text(l10n.mono),
             subtitle: Text(l10n.monoHint),
             value: ref.watch(soundProvider.select((s) => s.mono)),
             onChanged: (value) => updateSound(ref, (s) => s.copyWith(mono: value)),
           ),
           if (settings.uiMode == UiMode.expert) ...[_Header(l10n.smartShuffle), _Weights(settings.shuffleWeights)],
+          if (settings.uiMode != UiMode.simple || ref.watch(musicFoldersProvider) != null) _Header(l10n.library),
+          if (ref.watch(musicFoldersProvider) case final folders?) _Folders(folders),
           if (settings.uiMode != UiMode.simple) ...[
-            _Header(l10n.library),
             ListTile(
               leading: const Icon(Icons.copy_all),
               title: Text(l10n.duplicates),
               subtitle: Text(l10n.duplicatesSubtitle),
               onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const DuplicatesPage())),
             ),
+            const _Analyze(),
           ],
+          _Header(l10n.network),
+          ListTile(
+            leading: const Icon(Icons.dns_outlined),
+            title: Text(l10n.servers),
+            subtitle: Text(l10n.serversHint),
+            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ServersPage())),
+          ),
           _Header(l10n.privacy),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), child: Text(l10n.privacyText)),
           SwitchListTile(
@@ -150,6 +178,13 @@ final class SettingsPage extends ConsumerWidget {
               }
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.policy_outlined),
+            title: Text(l10n.privacyPolicy),
+            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PrivacyPage())),
+          ),
+          _Header(l10n.security),
+          const _Security(),
           _Header(l10n.backup),
           ListTile(
             leading: const Icon(Icons.upload_file),
@@ -167,7 +202,8 @@ final class SettingsPage extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(l10n.about),
-            onTap: () => showLicensePage(context: context, applicationName: 'AURA'),
+            subtitle: const Text(appVersion),
+            onTap: () => showLicenses(context),
           ),
         ],
       ),
@@ -175,27 +211,14 @@ final class SettingsPage extends ConsumerWidget {
   }
 
   Future<void> _export(BuildContext context, WidgetRef ref) async {
-    const name = 'aura-backup.json';
-    final box = context.findRenderObject() as RenderBox?;
     final content = await ref.read(repositoryProvider).exportBackup();
-    if (Platform.isAndroid || Platform.isIOS) {
-      final file = File(p.join((await getTemporaryDirectory()).path, name));
-      await file.writeAsString(content);
-      try {
-        await SharePlus.instance.share(
-          ShareParams(
-            files: [XFile(file.path, mimeType: 'application/json')],
-            // iPads anchor the share sheet here.
-            sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & const Size(1, 1),
-          ),
-        );
-      } finally {
-        // On Android the receiving app may still be reading; the system clears the cache there.
-        if (Platform.isIOS) await file.delete();
-      }
-    } else {
-      final location = await getSaveLocation(suggestedName: name);
-      if (location != null) await File(location.path).writeAsString(content);
+    final file = File(p.join((await getTemporaryDirectory()).path, 'aura-backup.json'));
+    await file.writeAsString(content);
+    try {
+      if (context.mounted) await shareFile(context, file, mimeType: 'application/json');
+    } finally {
+      // On Android the receiving app may still be reading; the system clears the cache there.
+      if (!Platform.isAndroid) await file.delete();
     }
   }
 
@@ -304,6 +327,126 @@ final class _Rainbow extends CustomPainter {
 
   @override
   bool shouldRepaint(_Rainbow oldDelegate) => false;
+}
+
+final class _Folders extends ConsumerStatefulWidget {
+  const _Folders(this.folders);
+
+  final MusicFolders folders;
+
+  @override
+  ConsumerState<_Folders> createState() => _FoldersState();
+}
+
+final class _FoldersState extends ConsumerState<_Folders> {
+  Future<void> _change(Future<void> change) async {
+    await change;
+    if (!mounted) return;
+    setState(() {});
+    await ref.read(scanProvider.notifier).refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      children: [
+        for (final folder in widget.folders.current)
+          ListTile(
+            leading: const Icon(Icons.folder_outlined),
+            title: Text(folder.name),
+            subtitle: folder.path == null ? Text(l10n.folderUnavailable) : null,
+            trailing: IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: l10n.folderRemove,
+              onPressed: () => _change(widget.folders.remove(folder.id)),
+            ),
+          ),
+        ListTile(
+          leading: const Icon(Icons.create_new_folder_outlined),
+          title: Text(l10n.folderAdd),
+          subtitle: Text(l10n.folderAddHint),
+          onTap: () => _change(widget.folders.add()),
+        ),
+      ],
+    );
+  }
+}
+
+final class _Analyze extends ConsumerWidget {
+  const _Analyze();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final progress = ref.watch(libraryAnalyzerProvider);
+    final analyzer = ref.read(libraryAnalyzerProvider.notifier);
+    return ListTile(
+      leading: const Icon(Icons.graphic_eq),
+      title: Text(l10n.analyze),
+      subtitle: Text(progress == null ? l10n.analyzeHint : l10n.analyzeProgress(progress.done, progress.total)),
+      onTap: progress == null ? analyzer.start : analyzer.stop,
+    );
+  }
+}
+
+final class _Security extends ConsumerWidget {
+  const _Security();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final settings = ref.watch(currentSettingsProvider);
+    final repository = ref.read(repositoryProvider);
+    Future<void> setLock(bool on) async {
+      final lock = ref.read(deviceLockProvider);
+      if (on && !await lock.isSetUp()) {
+        if (context.mounted) showMessage(context, l10n.appLockUnavailable);
+      } else if (await lock.unlock(l10n.unlockReason)) {
+        await repository.updateSettings((s) => s.copyWith(appLock: on));
+      }
+    }
+
+    String after(int minutes) => minutes == 0 ? l10n.immediately : l10n.minutes(minutes);
+    return Column(
+      children: [
+        SwitchListTile(
+          title: Text(l10n.appLock),
+          subtitle: Text(l10n.appLockHint),
+          value: settings.appLock,
+          onChanged: setLock,
+        ),
+        if (settings.appLock)
+          ListTile(
+            title: Text(l10n.appLockAfter),
+            subtitle: Text(after(settings.appLockMinutes)),
+            onTap: () async {
+              final minutes = await showDialog<int>(
+                context: context,
+                builder: (context) => SimpleDialog(
+                  title: Text(l10n.appLockAfter),
+                  children: [
+                    for (final minutes in const [0, 1, 5, 15])
+                      SimpleDialogOption(
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                        onPressed: () => Navigator.pop(context, minutes),
+                        child: Text(after(minutes)),
+                      ),
+                  ],
+                ),
+              );
+              if (minutes != null) await repository.updateSettings((s) => s.copyWith(appLockMinutes: minutes));
+            },
+          ),
+        ListTile(
+          leading: const Icon(Icons.enhanced_encryption_outlined),
+          title: Text(l10n.vault),
+          subtitle: Text(l10n.vaultHint),
+          onTap: () => openVault(context, ref),
+        ),
+      ],
+    );
+  }
 }
 
 final class _StoredData extends ConsumerWidget {

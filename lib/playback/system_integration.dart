@@ -15,6 +15,9 @@ import 'playback_controller.dart';
 /// Leads to CarLibrary.kt.
 const _car = MethodChannel('app.aura/car');
 
+/// Leads to PlayerWidget.kt.
+const _widget = MethodChannel('app.aura/widget');
+
 /// Connects playback to lock screen, notification, headset buttons and other apps' audio.
 Future<void> connectToSystem(
   ProviderContainer container, {
@@ -50,6 +53,12 @@ Future<void> connectToSystem(
       artDownscaleHeight: 512,
     ),
   );
+  if (Platform.isIOS) {
+    _car.setMethodCallHandler((call) => handler.onCarPlay(call.method, call.arguments));
+    _widget.setMethodCallHandler((call) => handler.onWidget(call.method));
+    _car.invokeMethod<void>('ready').ignore();
+  }
+  // Tells the widget that somebody listens now.
   handler.follow(container, CoverFile(cache));
   // Lets those in who have been waiting for the library.
   if (Platform.isAndroid) _car.setMethodCallHandler((_) async => null);
@@ -91,7 +100,30 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
 
   void follow(ProviderContainer container, CoverFile coverFile) {
     Uri? cover;
+    Object? onWidget;
+    void publishWidget() {
+      final item = container.read(currentItemProvider);
+      final private = container.read(currentSettingsProvider).privateMode || (item?.file.isSecret ?? false);
+      final state = (
+        title: private && item != null ? 'AURA' : item?.title,
+        artist: private ? null : item?.artist,
+        playing: container.read(playbackProvider).playing,
+        spoken: (item?.file.kind ?? MediaKind.music) != MediaKind.music,
+        cover: cover?.toFilePath(),
+      );
+      if (state == onWidget) return;
+      onWidget = state;
+      _widget.invokeMethod<void>('show', {
+        'title': state.title,
+        'artist': state.artist,
+        'playing': state.playing,
+        'spoken': state.spoken,
+        'cover': state.cover,
+      }).ignore();
+    }
+
     void publishState() {
+      publishWidget();
       final state = container.read(playbackProvider);
       final spoken = (container.read(currentItemProvider)?.file.kind ?? MediaKind.music) != MediaKind.music;
       playbackState.add(
@@ -114,9 +146,10 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
     }
 
     void publishItem() {
+      publishWidget();
       final item = container.read(currentItemProvider);
       // Anyone can read a lock screen, so private mode shows that something plays, but not what.
-      final private = container.read(currentSettingsProvider).privateMode;
+      final private = container.read(currentSettingsProvider).privateMode || (item?.file.isSecret ?? false);
       mediaItem.add(
         item == null
             ? null
@@ -136,7 +169,7 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
       cover = null;
       publishItem();
       final item = container.read(currentItemProvider);
-      final private = container.read(currentSettingsProvider).privateMode;
+      final private = container.read(currentSettingsProvider).privateMode || (item?.file.isSecret ?? false);
       try {
         final uri = await coverFile.replace(
           private ? null : item?.id,
@@ -164,6 +197,28 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
       });
   }
 
+  /// See CarLibrary.swift.
+  Future<Object?> onCarPlay(String method, Object? id) async => switch (method) {
+    'children' => [
+      for (final item in await getChildren(id! as String))
+        {'id': item.id, 'title': item.title, 'subtitle': item.artist, 'folder': !(item.playable ?? true)},
+    ],
+    'cover' => await _library.cover(id! as String),
+    'play' => await playFromMediaId(id! as String).then((_) => null),
+    _ => null,
+  };
+
+  /// What the buttons of the widget for iOS say; see PlayerState.swift.
+  Future<void> onWidget(String command) => switch (command) {
+    'play' => playFromSearch(''),
+    'pause' => pause(),
+    'previous' => skipToPrevious(),
+    'next' => skipToNext(),
+    'back' => rewind(),
+    'forward' => fastForward(),
+    _ => Future.value(),
+  };
+
   // An error would not reach whoever asks, but end the app.
   @override
   Future<List<system.MediaItem>> getChildren(String parentMediaId, [Map<String, dynamic>? options]) =>
@@ -176,7 +231,7 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
   @override
   Future<void> playFromSearch(String query, [Map<String, dynamic>? extras]) => _library.playSearch(query);
   @override
-  Future<void> play() => _controller.play();
+  Future<void> play() => _controller.resume();
   @override
   Future<void> pause() => _controller.pause();
   @override
@@ -188,11 +243,26 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
   @override
   Future<void> seek(Duration position) => _controller.seek(position);
   @override
-  Future<void> skipToNext() => _controller.nextChapter();
+  Future<void> skipToNext() async {
+    await _controller.restored;
+    await _controller.nextChapter();
+  }
+
   @override
-  Future<void> skipToPrevious() => _controller.previousChapter();
+  Future<void> skipToPrevious() async {
+    await _controller.restored;
+    await _controller.previousChapter();
+  }
+
   @override
-  Future<void> rewind() => _controller.seekBy(const Duration(seconds: -15));
+  Future<void> rewind() async {
+    await _controller.restored;
+    await _controller.seekBy(const Duration(seconds: -15));
+  }
+
   @override
-  Future<void> fastForward() => _controller.seekBy(const Duration(seconds: 30));
+  Future<void> fastForward() async {
+    await _controller.restored;
+    await _controller.seekBy(const Duration(seconds: 30));
+  }
 }

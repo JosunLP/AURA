@@ -1,0 +1,44 @@
+# Datenschutzerklärung von AURA
+
+Stand: Dezember 2026, für Version 1.0
+
+## Kurz gesagt
+
+AURA erhebt keine Daten. Es gibt kein Konto, keine Werbung, kein Tracking und keinen Server von uns. Was die App weiß,
+bleibt auf deinem Gerät, solange du nichts anderes entscheidest.
+
+## Was die App auf deinem Gerät speichert
+
+AURA liest die Musik, Hörbücher und Videos, die du freigibst, und legt daraus eine Bibliothek an. Außerdem speichert die
+App deine Playlists, Favoriten, Bewertungen, Lesezeichen, den Verlauf, Positionen und Einstellungen. Im privaten Modus
+kommt nichts zum Verlauf hinzu. Den Verlauf kannst du in den Einstellungen löschen; mit der App verschwindet alles, was
+sie gespeichert hat.
+
+## Berechtigungen
+
+Der Zugriff auf Audio- und Videodateien ist nötig, um sie zu finden und abzuspielen. Auf Fotos oder andere Dateien
+bittet die App nicht um Zugriff. App-Sperre und Tresor können Fingerabdruck oder Gesichtserkennung deines Geräts nutzen;
+die Prüfung übernimmt das Gerät, AURA erfährt nur, ob sie erfolgreich war. Die Wiedergabe läuft mit einer
+Benachrichtigung im Hintergrund weiter.
+
+## Verbindungen
+
+AURA verbindet sich nur mit Servern, die du selbst einrichtest, über WebDAV oder SMB, etwa mit einem NAS zu Hause. Deine
+Zugangsdaten liegen verschlüsselt auf dem Gerät, mit einem Schlüssel aus dem sicheren Speicher des Systems. Schaltest du die
+Synchronisation ein, legt AURA auf diesem Server eine Datei mit deinen Playlists, Favoriten, Bewertungen, Lesezeichen,
+Verlauf, Positionen und Einstellungen ab. Für das, was dort liegt, ist verantwortlich, wer den Server betreibt. Ohne
+eigenen Server baut die App keine Verbindungen auf.
+
+## Weitergabe
+
+Dateien und Sicherungen verlassen die App nur, wenn du sie exportierst oder teilst.
+
+## App-Stores
+
+Beziehst du die App aus einem Store, verarbeitet dessen Betreiber Daten nach seinen eigenen Regeln, etwa deine Käufe und,
+falls du dem auf deinem Gerät zugestimmt hast, Absturzberichte. AURA selbst sendet keine.
+
+## Kontakt
+
+Verantwortlich für AURA ist Jonas Pfalzgraf. Fragen und Anregungen sind willkommen unter
+https://github.com/JosunLP/AURA/issues.

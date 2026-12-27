@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// See docs/release.md. Without a key of its own, the app is only good for testing.
+val signing = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
@@ -27,11 +35,26 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (!signing.isEmpty) {
+            create("release") {
+                storeFile = rootProject.file(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("storePassword")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("keyPassword")
+            }
+        }
+    }
+
+    // Only Google could read that.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (signing.isEmpty) "debug" else "release")
         }
     }
 }
@@ -45,6 +68,8 @@ kotlin {
 dependencies {
     // The version audio_service uses.
     implementation("androidx.media:media:1.7.0")
+    // The question for a fingerprint crashes with other themes on Android 8 and before.
+    implementation("androidx.appcompat:appcompat:1.7.0")
     // Flutter's integration_test puts old versions of these into debug builds, which tests may not exceed.
     for (library in listOf("androidx.test:runner:1.6.2", "androidx.test:rules:1.6.1", "androidx.test.ext:junit:1.2.1")) {
         debugImplementation(library)

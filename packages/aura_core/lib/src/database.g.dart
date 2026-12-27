@@ -2370,6 +2370,309 @@ class SettingsCompanion extends UpdateCompanion<SettingRow> {
   }
 }
 
+class $AnalysesTable extends Analyses with TableInfo<$AnalysesTable, AnalysisRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AnalysesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _mediaIdMeta = const VerificationMeta('mediaId');
+  @override
+  late final GeneratedColumn<int> mediaId = GeneratedColumn<int>(
+    'media_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES media_items (id)'),
+  );
+  static const VerificationMeta _modifiedAtMsMeta = const VerificationMeta('modifiedAtMs');
+  @override
+  late final GeneratedColumn<int> modifiedAtMs = GeneratedColumn<int>(
+    'modified_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bpmMeta = const VerificationMeta('bpm');
+  @override
+  late final GeneratedColumn<double> bpm = GeneratedColumn<double>(
+    'bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _waveformMeta = const VerificationMeta('waveform');
+  @override
+  late final GeneratedColumn<Uint8List> waveform = GeneratedColumn<Uint8List>(
+    'waveform',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _featuresMeta = const VerificationMeta('features');
+  @override
+  late final GeneratedColumn<Uint8List> features = GeneratedColumn<Uint8List>(
+    'features',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [mediaId, modifiedAtMs, bpm, waveform, features];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'analyses';
+  @override
+  VerificationContext validateIntegrity(Insertable<AnalysisRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('media_id')) {
+      context.handle(_mediaIdMeta, mediaId.isAcceptableOrUnknown(data['media_id']!, _mediaIdMeta));
+    }
+    if (data.containsKey('modified_at_ms')) {
+      context.handle(_modifiedAtMsMeta, modifiedAtMs.isAcceptableOrUnknown(data['modified_at_ms']!, _modifiedAtMsMeta));
+    } else if (isInserting) {
+      context.missing(_modifiedAtMsMeta);
+    }
+    if (data.containsKey('bpm')) {
+      context.handle(_bpmMeta, bpm.isAcceptableOrUnknown(data['bpm']!, _bpmMeta));
+    }
+    if (data.containsKey('waveform')) {
+      context.handle(_waveformMeta, waveform.isAcceptableOrUnknown(data['waveform']!, _waveformMeta));
+    } else if (isInserting) {
+      context.missing(_waveformMeta);
+    }
+    if (data.containsKey('features')) {
+      context.handle(_featuresMeta, features.isAcceptableOrUnknown(data['features']!, _featuresMeta));
+    } else if (isInserting) {
+      context.missing(_featuresMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {mediaId};
+  @override
+  AnalysisRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AnalysisRow(
+      mediaId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}media_id'])!,
+      modifiedAtMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}modified_at_ms'])!,
+      bpm: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}bpm']),
+      waveform: attachedDatabase.typeMapping.read(DriftSqlType.blob, data['${effectivePrefix}waveform'])!,
+      features: attachedDatabase.typeMapping.read(DriftSqlType.blob, data['${effectivePrefix}features'])!,
+    );
+  }
+
+  @override
+  $AnalysesTable createAlias(String alias) {
+    return $AnalysesTable(attachedDatabase, alias);
+  }
+}
+
+class AnalysisRow extends DataClass implements Insertable<AnalysisRow> {
+  final int mediaId;
+
+  /// The state of the file this is about.
+  final int modifiedAtMs;
+  final double? bpm;
+  final Uint8List waveform;
+  final Uint8List features;
+  const AnalysisRow({
+    required this.mediaId,
+    required this.modifiedAtMs,
+    this.bpm,
+    required this.waveform,
+    required this.features,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['media_id'] = Variable<int>(mediaId);
+    map['modified_at_ms'] = Variable<int>(modifiedAtMs);
+    if (!nullToAbsent || bpm != null) {
+      map['bpm'] = Variable<double>(bpm);
+    }
+    map['waveform'] = Variable<Uint8List>(waveform);
+    map['features'] = Variable<Uint8List>(features);
+    return map;
+  }
+
+  AnalysesCompanion toCompanion(bool nullToAbsent) {
+    return AnalysesCompanion(
+      mediaId: Value(mediaId),
+      modifiedAtMs: Value(modifiedAtMs),
+      bpm: bpm == null && nullToAbsent ? const Value.absent() : Value(bpm),
+      waveform: Value(waveform),
+      features: Value(features),
+    );
+  }
+
+  factory AnalysisRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AnalysisRow(
+      mediaId: serializer.fromJson<int>(json['mediaId']),
+      modifiedAtMs: serializer.fromJson<int>(json['modifiedAtMs']),
+      bpm: serializer.fromJson<double?>(json['bpm']),
+      waveform: serializer.fromJson<Uint8List>(json['waveform']),
+      features: serializer.fromJson<Uint8List>(json['features']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'mediaId': serializer.toJson<int>(mediaId),
+      'modifiedAtMs': serializer.toJson<int>(modifiedAtMs),
+      'bpm': serializer.toJson<double?>(bpm),
+      'waveform': serializer.toJson<Uint8List>(waveform),
+      'features': serializer.toJson<Uint8List>(features),
+    };
+  }
+
+  AnalysisRow copyWith({
+    int? mediaId,
+    int? modifiedAtMs,
+    Value<double?> bpm = const Value.absent(),
+    Uint8List? waveform,
+    Uint8List? features,
+  }) => AnalysisRow(
+    mediaId: mediaId ?? this.mediaId,
+    modifiedAtMs: modifiedAtMs ?? this.modifiedAtMs,
+    bpm: bpm.present ? bpm.value : this.bpm,
+    waveform: waveform ?? this.waveform,
+    features: features ?? this.features,
+  );
+  AnalysisRow copyWithCompanion(AnalysesCompanion data) {
+    return AnalysisRow(
+      mediaId: data.mediaId.present ? data.mediaId.value : this.mediaId,
+      modifiedAtMs: data.modifiedAtMs.present ? data.modifiedAtMs.value : this.modifiedAtMs,
+      bpm: data.bpm.present ? data.bpm.value : this.bpm,
+      waveform: data.waveform.present ? data.waveform.value : this.waveform,
+      features: data.features.present ? data.features.value : this.features,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisRow(')
+          ..write('mediaId: $mediaId, ')
+          ..write('modifiedAtMs: $modifiedAtMs, ')
+          ..write('bpm: $bpm, ')
+          ..write('waveform: $waveform, ')
+          ..write('features: $features')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(mediaId, modifiedAtMs, bpm, $driftBlobEquality.hash(waveform), $driftBlobEquality.hash(features));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AnalysisRow &&
+          other.mediaId == this.mediaId &&
+          other.modifiedAtMs == this.modifiedAtMs &&
+          other.bpm == this.bpm &&
+          $driftBlobEquality.equals(other.waveform, this.waveform) &&
+          $driftBlobEquality.equals(other.features, this.features));
+}
+
+class AnalysesCompanion extends UpdateCompanion<AnalysisRow> {
+  final Value<int> mediaId;
+  final Value<int> modifiedAtMs;
+  final Value<double?> bpm;
+  final Value<Uint8List> waveform;
+  final Value<Uint8List> features;
+  const AnalysesCompanion({
+    this.mediaId = const Value.absent(),
+    this.modifiedAtMs = const Value.absent(),
+    this.bpm = const Value.absent(),
+    this.waveform = const Value.absent(),
+    this.features = const Value.absent(),
+  });
+  AnalysesCompanion.insert({
+    this.mediaId = const Value.absent(),
+    required int modifiedAtMs,
+    this.bpm = const Value.absent(),
+    required Uint8List waveform,
+    required Uint8List features,
+  }) : modifiedAtMs = Value(modifiedAtMs),
+       waveform = Value(waveform),
+       features = Value(features);
+  static Insertable<AnalysisRow> custom({
+    Expression<int>? mediaId,
+    Expression<int>? modifiedAtMs,
+    Expression<double>? bpm,
+    Expression<Uint8List>? waveform,
+    Expression<Uint8List>? features,
+  }) {
+    return RawValuesInsertable({
+      if (mediaId != null) 'media_id': mediaId,
+      if (modifiedAtMs != null) 'modified_at_ms': modifiedAtMs,
+      if (bpm != null) 'bpm': bpm,
+      if (waveform != null) 'waveform': waveform,
+      if (features != null) 'features': features,
+    });
+  }
+
+  AnalysesCompanion copyWith({
+    Value<int>? mediaId,
+    Value<int>? modifiedAtMs,
+    Value<double?>? bpm,
+    Value<Uint8List>? waveform,
+    Value<Uint8List>? features,
+  }) {
+    return AnalysesCompanion(
+      mediaId: mediaId ?? this.mediaId,
+      modifiedAtMs: modifiedAtMs ?? this.modifiedAtMs,
+      bpm: bpm ?? this.bpm,
+      waveform: waveform ?? this.waveform,
+      features: features ?? this.features,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (mediaId.present) {
+      map['media_id'] = Variable<int>(mediaId.value);
+    }
+    if (modifiedAtMs.present) {
+      map['modified_at_ms'] = Variable<int>(modifiedAtMs.value);
+    }
+    if (bpm.present) {
+      map['bpm'] = Variable<double>(bpm.value);
+    }
+    if (waveform.present) {
+      map['waveform'] = Variable<Uint8List>(waveform.value);
+    }
+    if (features.present) {
+      map['features'] = Variable<Uint8List>(features.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysesCompanion(')
+          ..write('mediaId: $mediaId, ')
+          ..write('modifiedAtMs: $modifiedAtMs, ')
+          ..write('bpm: $bpm, ')
+          ..write('waveform: $waveform, ')
+          ..write('features: $features')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AuraDatabase extends GeneratedDatabase {
   _$AuraDatabase(QueryExecutor e) : super(e);
   $AuraDatabaseManager get managers => $AuraDatabaseManager(this);
@@ -2380,6 +2683,7 @@ abstract class _$AuraDatabase extends GeneratedDatabase {
   late final $PlaylistItemsTable playlistItems = $PlaylistItemsTable(this);
   late final $SmartPlaylistsTable smartPlaylists = $SmartPlaylistsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $AnalysesTable analyses = $AnalysesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -2391,6 +2695,7 @@ abstract class _$AuraDatabase extends GeneratedDatabase {
     playlistItems,
     smartPlaylists,
     settings,
+    analyses,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2485,6 +2790,19 @@ final class $$MediaItemsTableReferences extends BaseReferences<_$AuraDatabase, $
     ).filter((f) => f.mediaId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_playlistItemsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$AnalysesTable, List<AnalysisRow>> _analysesRefsTable(_$AuraDatabase db) =>
+      MultiTypedResultKey.fromTable(db.analyses, aliasName: 'media_items__id__analyses__media_id');
+
+  $$AnalysesTableProcessedTableManager get analysesRefs {
+    final manager = $$AnalysesTableTableManager(
+      $_db,
+      $_db.analyses,
+    ).filter((f) => f.mediaId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_analysesRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
@@ -2599,6 +2917,24 @@ class $$MediaItemsTableFilterComposer extends Composer<_$AuraDatabase, $MediaIte
           $$PlaylistItemsTableFilterComposer(
             $db: $db,
             $table: $db.playlistItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> analysesRefs(Expression<bool> Function($$AnalysesTableFilterComposer f) f) {
+    final $$AnalysesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.analyses,
+      getReferencedColumn: (t) => t.mediaId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AnalysesTableFilterComposer(
+            $db: $db,
+            $table: $db.analyses,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -2783,6 +3119,24 @@ class $$MediaItemsTableAnnotationComposer extends Composer<_$AuraDatabase, $Medi
     );
     return f(composer);
   }
+
+  Expression<T> analysesRefs<T extends Object>(Expression<T> Function($$AnalysesTableAnnotationComposer a) f) {
+    final $$AnalysesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.analyses,
+      getReferencedColumn: (t) => t.mediaId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AnalysesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.analyses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MediaItemsTableTableManager
@@ -2798,7 +3152,12 @@ class $$MediaItemsTableTableManager
           $$MediaItemsTableUpdateCompanionBuilder,
           (MediaItemRow, $$MediaItemsTableReferences),
           MediaItemRow,
-          PrefetchHooks Function({bool mediaStatsTableRefs, bool bookmarksRefs, bool playlistItemsRefs})
+          PrefetchHooks Function({
+            bool mediaStatsTableRefs,
+            bool bookmarksRefs,
+            bool playlistItemsRefs,
+            bool analysesRefs,
+          })
         > {
   $$MediaItemsTableTableManager(_$AuraDatabase db, $MediaItemsTable table)
     : super(
@@ -2901,58 +3260,75 @@ class $$MediaItemsTableTableManager
                 (e) => (e.readTable<$MediaItemsTable, MediaItemRow>(table), $$MediaItemsTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({mediaStatsTableRefs = false, bookmarksRefs = false, playlistItemsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (mediaStatsTableRefs) db.mediaStatsTable,
-                if (bookmarksRefs) db.bookmarks,
-                if (playlistItemsRefs) db.playlistItems,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (mediaStatsTableRefs)
-                    await $_getPrefetchedDataByColumns<
-                      MediaItemRow,
-                      $MediaItemsTable,
-                      MediaStatsRow,
-                      $MediaStatsTableTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$MediaItemsTableReferences._mediaStatsTableRefsTable(db),
-                      managerFromTypedResult: (p0) => $$MediaItemsTableReferences(db, table, p0).mediaStatsTableRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'media_id',
-                      typedResults: items,
-                    ),
-                  if (bookmarksRefs)
-                    await $_getPrefetchedDataByColumns<MediaItemRow, $MediaItemsTable, BookmarkRow, $BookmarksTable>(
-                      currentTable: table,
-                      referencedTable: $$MediaItemsTableReferences._bookmarksRefsTable(db),
-                      managerFromTypedResult: (p0) => $$MediaItemsTableReferences(db, table, p0).bookmarksRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'media_id',
-                      typedResults: items,
-                    ),
-                  if (playlistItemsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      MediaItemRow,
-                      $MediaItemsTable,
-                      PlaylistItemRow,
-                      $PlaylistItemsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$MediaItemsTableReferences._playlistItemsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$MediaItemsTableReferences(db, table, p0).playlistItemsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'media_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({mediaStatsTableRefs = false, bookmarksRefs = false, playlistItemsRefs = false, analysesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (mediaStatsTableRefs) db.mediaStatsTable,
+                    if (bookmarksRefs) db.bookmarks,
+                    if (playlistItemsRefs) db.playlistItems,
+                    if (analysesRefs) db.analyses,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (mediaStatsTableRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MediaItemRow,
+                          $MediaItemsTable,
+                          MediaStatsRow,
+                          $MediaStatsTableTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MediaItemsTableReferences._mediaStatsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MediaItemsTableReferences(db, table, p0).mediaStatsTableRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'media_id',
+                          typedResults: items,
+                        ),
+                      if (bookmarksRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MediaItemRow,
+                          $MediaItemsTable,
+                          BookmarkRow,
+                          $BookmarksTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MediaItemsTableReferences._bookmarksRefsTable(db),
+                          managerFromTypedResult: (p0) => $$MediaItemsTableReferences(db, table, p0).bookmarksRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'media_id',
+                          typedResults: items,
+                        ),
+                      if (playlistItemsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MediaItemRow,
+                          $MediaItemsTable,
+                          PlaylistItemRow,
+                          $PlaylistItemsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MediaItemsTableReferences._playlistItemsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$MediaItemsTableReferences(db, table, p0).playlistItemsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'media_id',
+                          typedResults: items,
+                        ),
+                      if (analysesRefs)
+                        await $_getPrefetchedDataByColumns<MediaItemRow, $MediaItemsTable, AnalysisRow, $AnalysesTable>(
+                          currentTable: table,
+                          referencedTable: $$MediaItemsTableReferences._analysesRefsTable(db),
+                          managerFromTypedResult: (p0) => $$MediaItemsTableReferences(db, table, p0).analysesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'media_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2969,7 +3345,7 @@ typedef $$MediaItemsTableProcessedTableManager =
       $$MediaItemsTableUpdateCompanionBuilder,
       (MediaItemRow, $$MediaItemsTableReferences),
       MediaItemRow,
-      PrefetchHooks Function({bool mediaStatsTableRefs, bool bookmarksRefs, bool playlistItemsRefs})
+      PrefetchHooks Function({bool mediaStatsTableRefs, bool bookmarksRefs, bool playlistItemsRefs, bool analysesRefs})
     >;
 typedef $$MediaStatsTableTableCreateCompanionBuilder = MediaStatsTableCompanion Function({
   Value<int> mediaId,
@@ -4217,6 +4593,257 @@ typedef $$SettingsTableProcessedTableManager =
       SettingRow,
       PrefetchHooks Function()
     >;
+typedef $$AnalysesTableCreateCompanionBuilder = AnalysesCompanion Function({
+  Value<int> mediaId,
+  required int modifiedAtMs,
+  Value<double?> bpm,
+  required Uint8List waveform,
+  required Uint8List features,
+});
+typedef $$AnalysesTableUpdateCompanionBuilder = AnalysesCompanion Function({
+  Value<int> mediaId,
+  Value<int> modifiedAtMs,
+  Value<double?> bpm,
+  Value<Uint8List> waveform,
+  Value<Uint8List> features,
+});
+
+final class $$AnalysesTableReferences extends BaseReferences<_$AuraDatabase, $AnalysesTable, AnalysisRow> {
+  $$AnalysesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $MediaItemsTable _mediaIdTable(_$AuraDatabase db) =>
+      db.mediaItems.createAlias('analyses__media_id__media_items__id');
+
+  $$MediaItemsTableProcessedTableManager get mediaId {
+    final $_column = $_itemColumn<int>('media_id')!;
+
+    final manager = $$MediaItemsTableTableManager($_db, $_db.mediaItems).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_mediaIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$AnalysesTableFilterComposer extends Composer<_$AuraDatabase, $AnalysesTable> {
+  $$AnalysesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get modifiedAtMs =>
+      $composableBuilder(column: $table.modifiedAtMs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get bpm => $composableBuilder(column: $table.bpm, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<Uint8List> get waveform =>
+      $composableBuilder(column: $table.waveform, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<Uint8List> get features =>
+      $composableBuilder(column: $table.features, builder: (column) => ColumnFilters(column));
+
+  $$MediaItemsTableFilterComposer get mediaId {
+    final $$MediaItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mediaId,
+      referencedTable: $db.mediaItems,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MediaItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.mediaItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysesTableOrderingComposer extends Composer<_$AuraDatabase, $AnalysesTable> {
+  $$AnalysesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get modifiedAtMs =>
+      $composableBuilder(column: $table.modifiedAtMs, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get bpm =>
+      $composableBuilder(column: $table.bpm, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<Uint8List> get waveform =>
+      $composableBuilder(column: $table.waveform, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<Uint8List> get features =>
+      $composableBuilder(column: $table.features, builder: (column) => ColumnOrderings(column));
+
+  $$MediaItemsTableOrderingComposer get mediaId {
+    final $$MediaItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mediaId,
+      referencedTable: $db.mediaItems,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MediaItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.mediaItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysesTableAnnotationComposer extends Composer<_$AuraDatabase, $AnalysesTable> {
+  $$AnalysesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get modifiedAtMs => $composableBuilder(column: $table.modifiedAtMs, builder: (column) => column);
+
+  GeneratedColumn<double> get bpm => $composableBuilder(column: $table.bpm, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get waveform => $composableBuilder(column: $table.waveform, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get features => $composableBuilder(column: $table.features, builder: (column) => column);
+
+  $$MediaItemsTableAnnotationComposer get mediaId {
+    final $$MediaItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mediaId,
+      referencedTable: $db.mediaItems,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MediaItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.mediaItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysesTableTableManager
+    extends
+        RootTableManager<
+          _$AuraDatabase,
+          $AnalysesTable,
+          AnalysisRow,
+          $$AnalysesTableFilterComposer,
+          $$AnalysesTableOrderingComposer,
+          $$AnalysesTableAnnotationComposer,
+          $$AnalysesTableCreateCompanionBuilder,
+          $$AnalysesTableUpdateCompanionBuilder,
+          (AnalysisRow, $$AnalysesTableReferences),
+          AnalysisRow,
+          PrefetchHooks Function({bool mediaId})
+        > {
+  $$AnalysesTableTableManager(_$AuraDatabase db, $AnalysesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$AnalysesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$AnalysesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$AnalysesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> mediaId = const Value.absent(),
+                Value<int> modifiedAtMs = const Value.absent(),
+                Value<double?> bpm = const Value.absent(),
+                Value<Uint8List> waveform = const Value.absent(),
+                Value<Uint8List> features = const Value.absent(),
+              }) => AnalysesCompanion(
+                mediaId: mediaId,
+                modifiedAtMs: modifiedAtMs,
+                bpm: bpm,
+                waveform: waveform,
+                features: features,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> mediaId = const Value.absent(),
+                required int modifiedAtMs,
+                Value<double?> bpm = const Value.absent(),
+                required Uint8List waveform,
+                required Uint8List features,
+              }) => AnalysesCompanion.insert(
+                mediaId: mediaId,
+                modifiedAtMs: modifiedAtMs,
+                bpm: bpm,
+                waveform: waveform,
+                features: features,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable<$AnalysesTable, AnalysisRow>(table), $$AnalysesTableReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: ({mediaId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (mediaId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.mediaId,
+                        referencedTable: $$AnalysesTableReferences._mediaIdTable(db),
+                        referencedColumn: $$AnalysesTableReferences._mediaIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AnalysesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AuraDatabase,
+      $AnalysesTable,
+      AnalysisRow,
+      $$AnalysesTableFilterComposer,
+      $$AnalysesTableOrderingComposer,
+      $$AnalysesTableAnnotationComposer,
+      $$AnalysesTableCreateCompanionBuilder,
+      $$AnalysesTableUpdateCompanionBuilder,
+      (AnalysisRow, $$AnalysesTableReferences),
+      AnalysisRow,
+      PrefetchHooks Function({bool mediaId})
+    >;
 
 class $AuraDatabaseManager {
   final _$AuraDatabase _db;
@@ -4229,4 +4856,5 @@ class $AuraDatabaseManager {
   $$PlaylistItemsTableTableManager get playlistItems => $$PlaylistItemsTableTableManager(_db, _db.playlistItems);
   $$SmartPlaylistsTableTableManager get smartPlaylists => $$SmartPlaylistsTableTableManager(_db, _db.smartPlaylists);
   $$SettingsTableTableManager get settings => $$SettingsTableTableManager(_db, _db.settings);
+  $$AnalysesTableTableManager get analyses => $$AnalysesTableTableManager(_db, _db.analyses);
 }

@@ -165,7 +165,7 @@ abstract class AppLocalizations {
   /// No description provided for @promiseOffline.
   ///
   /// In en, this message translates to:
-  /// **'Works entirely offline'**
+  /// **'Works offline'**
   String get promiseOffline;
 
   /// No description provided for @chooseMedia.
@@ -1023,7 +1023,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyText.
   ///
   /// In en, this message translates to:
-  /// **'Everything AURA knows stays on this device. The app contains no ads, no trackers and no account.'**
+  /// **'Everything AURA knows stays on this device, unless you synchronise it through a server of your own. The app contains no ads, no trackers and no account.'**
   String get privacyText;
 
   /// No description provided for @privateMode.
@@ -1179,7 +1179,7 @@ abstract class AppLocalizations {
   /// No description provided for @minutes.
   ///
   /// In en, this message translates to:
-  /// **'{count} minutes'**
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
   String minutes(int count);
 
   /// No description provided for @deleteQuestion.
@@ -1641,7 +1641,7 @@ abstract class AppLocalizations {
   /// No description provided for @duplicatesHint.
   ///
   /// In en, this message translates to:
-  /// **'These files probably hold the same recording. The best quality comes first. AURA deletes nothing; to remove a copy, use your file manager.'**
+  /// **'These files probably hold the same recording. The best quality comes first. AURA deletes nothing by itself; every copy has its own delete button.'**
   String get duplicatesHint;
 
   /// No description provided for @duplicatesNone.
@@ -1685,6 +1685,672 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only intact JPEG and PNG images up to 5 MB can be used.'**
   String get coverUnusable;
+
+  /// No description provided for @layoutCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact, with queue'**
+  String get layoutCompact;
+
+  /// No description provided for @layoutWaveform.
+  ///
+  /// In en, this message translates to:
+  /// **'Waveform'**
+  String get layoutWaveform;
+
+  /// No description provided for @layoutAudiophile.
+  ///
+  /// In en, this message translates to:
+  /// **'Audiophile: signal and spectrum'**
+  String get layoutAudiophile;
+
+  /// No description provided for @layoutRetro.
+  ///
+  /// In en, this message translates to:
+  /// **'Retro: cassette'**
+  String get layoutRetro;
+
+  /// No description provided for @visualizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Visualizer'**
+  String get visualizer;
+
+  /// No description provided for @visualizerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving bars in the layouts “Audiophile” and “Retro”'**
+  String get visualizerHint;
+
+  /// No description provided for @analyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse sound'**
+  String get analyze;
+
+  /// No description provided for @analyzeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finds tempo and similar songs. Everything stays on this device; keep the app open meanwhile.'**
+  String get analyzeHint;
+
+  /// No description provided for @analyzeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} · tap to stop'**
+  String analyzeProgress(int done, int total);
+
+  /// No description provided for @similarSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar songs'**
+  String get similarSongs;
+
+  /// No description provided for @similarNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse the sound of your library in the settings first.'**
+  String get similarNone;
+
+  /// No description provided for @tempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo'**
+  String get tempo;
+
+  /// No description provided for @bpm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} BPM'**
+  String bpm(int count);
+
+  /// No description provided for @upNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get upNext;
+
+  /// No description provided for @security.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get security;
+
+  /// No description provided for @appLock.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLock;
+
+  /// No description provided for @appLockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens AURA only with your face, fingerprint or device code, and hides it in the app switcher. Your files themselves stay readable for other apps.'**
+  String get appLockHint;
+
+  /// No description provided for @appLockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a screen lock on this device first.'**
+  String get appLockUnavailable;
+
+  /// No description provided for @appLockAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after leaving the app'**
+  String get appLockAfter;
+
+  /// No description provided for @immediately.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get immediately;
+
+  /// No description provided for @locked.
+  ///
+  /// In en, this message translates to:
+  /// **'AURA is locked'**
+  String get locked;
+
+  /// No description provided for @unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlock;
+
+  /// No description provided for @unlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock to continue'**
+  String get unlockReason;
+
+  /// No description provided for @vault.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get vault;
+
+  /// No description provided for @vaultHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted copies of files, only readable in AURA on this device'**
+  String get vaultHint;
+
+  /// No description provided for @vaultExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Files in the vault can only be opened here. If AURA is uninstalled or the device is reset, they are gone for good: export what you want to keep.'**
+  String get vaultExplanation;
+
+  /// No description provided for @vaultEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault is empty. Add files with the plus button or from the menu of a song.'**
+  String get vaultEmpty;
+
+  /// No description provided for @vaultBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'The key to the vault is missing or cannot be read. Its files have not been touched.'**
+  String get vaultBroken;
+
+  /// No description provided for @vaultAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add files'**
+  String get vaultAdd;
+
+  /// No description provided for @vaultCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to vault'**
+  String get vaultCopy;
+
+  /// No description provided for @vaultCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to the vault. The original file is still in its place.'**
+  String get vaultCopied;
+
+  /// No description provided for @vaultFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Nothing has been changed.'**
+  String get vaultFailed;
+
+  /// No description provided for @export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get export;
+
+  /// No description provided for @deleteFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from device'**
+  String get deleteFile;
+
+  /// No description provided for @deleteFileText.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be deleted from this device for good.'**
+  String deleteFileText(String name);
+
+  /// No description provided for @deleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file was not deleted.'**
+  String get deleteFailed;
+
+  /// No description provided for @vaultLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault is locked'**
+  String get vaultLocked;
+
+  /// No description provided for @videos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get videos;
+
+  /// No description provided for @videoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show videos'**
+  String get videoAccess;
+
+  /// No description provided for @videoAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To find videos on this device, AURA needs access to them. It is asked for separately and is not needed for music.'**
+  String get videoAccessHint;
+
+  /// No description provided for @videosNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No videos found'**
+  String get videosNone;
+
+  /// No description provided for @videoGestures.
+  ///
+  /// In en, this message translates to:
+  /// **'Gestures in videos'**
+  String get videoGestures;
+
+  /// No description provided for @videoGesturesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Double tap: 10 seconds back or forward · swipe sideways: seek · swipe up or down: brightness on the left, volume on the right · two fingers: zoom · hold: double speed'**
+  String get videoGesturesHint;
+
+  /// No description provided for @videoLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock screen'**
+  String get videoLock;
+
+  /// No description provided for @videoUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock screen'**
+  String get videoUnlock;
+
+  /// No description provided for @videoFloat.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture in picture'**
+  String get videoFloat;
+
+  /// No description provided for @videoRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get videoRotate;
+
+  /// No description provided for @videoFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill screen'**
+  String get videoFill;
+
+  /// No description provided for @videoFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Show whole picture'**
+  String get videoFit;
+
+  /// No description provided for @videoStretch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch'**
+  String get videoStretch;
+
+  /// No description provided for @videoControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide controls'**
+  String get videoControls;
+
+  /// No description provided for @tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio and subtitles'**
+  String get tracks;
+
+  /// No description provided for @audioTracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio track'**
+  String get audioTracks;
+
+  /// No description provided for @subtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get subtitles;
+
+  /// No description provided for @subtitlesFile.
+  ///
+  /// In en, this message translates to:
+  /// **'From a file'**
+  String get subtitlesFile;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
+
+  /// No description provided for @track.
+  ///
+  /// In en, this message translates to:
+  /// **'Track {number}'**
+  String track(String number);
+
+  /// No description provided for @audioDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio delay'**
+  String get audioDelay;
+
+  /// No description provided for @subtitleDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle delay'**
+  String get subtitleDelay;
+
+  /// No description provided for @secondsPrecise.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String secondsPrecise(String seconds);
+
+  /// No description provided for @earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get earlier;
+
+  /// No description provided for @later.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get later;
+
+  /// No description provided for @brightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get brightness;
+
+  /// No description provided for @volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volume;
+
+  /// No description provided for @network.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get network;
+
+  /// No description provided for @servers.
+  ///
+  /// In en, this message translates to:
+  /// **'Own servers'**
+  String get servers;
+
+  /// No description provided for @serversHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Play, download and synchronise from a NAS or your own cloud'**
+  String get serversHint;
+
+  /// No description provided for @serversExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'AURA only connects to the servers you add here. Without one, the app never goes online.'**
+  String get serversExplanation;
+
+  /// No description provided for @serverAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add server'**
+  String get serverAdd;
+
+  /// No description provided for @serverEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit server'**
+  String get serverEdit;
+
+  /// No description provided for @serverAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get serverAddress;
+
+  /// No description provided for @serverAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'WebDAV: https://cloud.example.org/remote.php/dav/files/name — Windows share: \\\\nas\\Music'**
+  String get serverAddressHint;
+
+  /// No description provided for @serverAddressInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a complete address'**
+  String get serverAddressInvalid;
+
+  /// No description provided for @serverUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User name'**
+  String get serverUser;
+
+  /// No description provided for @serverUserHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty if none is needed'**
+  String get serverUserHint;
+
+  /// No description provided for @serverPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get serverPassword;
+
+  /// No description provided for @serverPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept encrypted on this device. Many clouds offer app passwords for this.'**
+  String get serverPasswordHint;
+
+  /// No description provided for @serverPasswordKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to keep the current one'**
+  String get serverPasswordKept;
+
+  /// No description provided for @serverName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in AURA'**
+  String get serverName;
+
+  /// No description provided for @serverConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get serverConnect;
+
+  /// No description provided for @connectAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect anyway'**
+  String get connectAnyway;
+
+  /// No description provided for @serverOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Unencrypted connection'**
+  String get serverOpen;
+
+  /// No description provided for @serverOpenText.
+  ///
+  /// In en, this message translates to:
+  /// **'With http, everyone in the same network can read along, including your password. Use https if the server supports it.'**
+  String get serverOpenText;
+
+  /// No description provided for @serverUntrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'The certificate of the server is not known'**
+  String get serverUntrusted;
+
+  /// No description provided for @serverUntrustedText.
+  ///
+  /// In en, this message translates to:
+  /// **'This is normal for a server at home, but could also be somebody else pretending to be it. Compare this SHA-256 fingerprint with the one the server shows:\n\n{fingerprint}'**
+  String serverUntrustedText(String fingerprint);
+
+  /// No description provided for @serverUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached.'**
+  String get serverUnreachable;
+
+  /// No description provided for @serverRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not accept user name and password, or does not allow this.'**
+  String get serverRefused;
+
+  /// No description provided for @serverNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder does not exist on the server.'**
+  String get serverNotFound;
+
+  /// No description provided for @serverUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered in a way AURA does not understand.'**
+  String get serverUnexpected;
+
+  /// No description provided for @serverDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'AURA forgets the address and the password. Nothing changes on the server.'**
+  String get serverDeleteText;
+
+  /// No description provided for @serverFolderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No music or videos here'**
+  String get serverFolderEmpty;
+
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download to this device'**
+  String get download;
+
+  /// No description provided for @downloadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all'**
+  String get downloadAll;
+
+  /// No description provided for @downloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {number} of {total}'**
+  String downloading(int number, int total);
+
+  /// No description provided for @downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One file is now on this device} other{{count} files are now on this device}}'**
+  String downloaded(int count);
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved on this device'**
+  String get downloadFailed;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise devices'**
+  String get sync;
+
+  /// No description provided for @syncWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise through'**
+  String get syncWith;
+
+  /// No description provided for @syncOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise through {server}'**
+  String syncOn(String server);
+
+  /// No description provided for @syncHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites, ratings, playlists, bookmarks, history, positions and settings are kept in one file on your server, AURA/sync.json. Music files are not copied.'**
+  String get syncHint;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise now'**
+  String get syncNow;
+
+  /// No description provided for @syncRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronising …'**
+  String get syncRunning;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronising failed.'**
+  String get syncFailed;
+
+  /// No description provided for @syncLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last on {date}'**
+  String syncLast(DateTime date);
+
+  /// No description provided for @folderAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add folder'**
+  String get folderAdd;
+
+  /// No description provided for @folderAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays music from other places, such as a USB stick, without copying it'**
+  String get folderAddHint;
+
+  /// No description provided for @folderRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the library'**
+  String get folderRemove;
+
+  /// No description provided for @folderUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reachable at the moment'**
+  String get folderUnavailable;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

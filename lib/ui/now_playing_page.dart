@@ -1,12 +1,19 @@
+import 'dart:async';
+
 import 'package:aura_core/aura_core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:media_kit_video/media_kit_video.dart';
 
 import '../l10n/app_localizations.dart';
 import '../playback/playback_controller.dart';
+import '../playback/player_engine.dart';
+import '../playback/video.dart';
 import '../providers.dart';
 import 'artwork.dart';
 import 'audio_info_sheet.dart';
+import 'cassette.dart';
 import 'cover_theme.dart';
 import 'equalizer_page.dart';
 import 'format.dart';
@@ -14,6 +21,11 @@ import 'lyrics_page.dart';
 import 'marks_sheet.dart';
 import 'media_tile.dart';
 import 'queue_sheet.dart';
+import 'sound_pictures.dart';
+import 'theme.dart';
+import 'tracks_sheet.dart';
+
+part 'video_view.dart';
 
 const _playerRoute = 'player';
 
@@ -51,6 +63,7 @@ final class NowPlayingPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final item = ref.watch(currentItemProvider);
+    if (item != null && item.file.kind == MediaKind.video) return _VideoView(item, key: ValueKey(item.id));
     final (layout, mode) = ref.watch(currentSettingsProvider.select((s) => (s.playerLayout, s.uiMode)));
     final overCover = layout == PlayerLayout.artwork && item != null;
     // On a cover of any colour, only a background of their own keeps the buttons visible.
@@ -102,6 +115,13 @@ final class NowPlayingPage extends ConsumerWidget {
           : switch (layout) {
               PlayerLayout.classic => _WithCover(item),
               PlayerLayout.artwork => _WithCover(item, large: true),
+              PlayerLayout.compact => _Compact(item),
+              PlayerLayout.waveform => _WithPicture(item, picture: WaveformBar(item), seekBar: false),
+              PlayerLayout.audiophile => _WithPicture(
+                item,
+                picture: Column(children: [const _SignalPath(), const SizedBox(height: 16), Visualizer(item)]),
+              ),
+              PlayerLayout.retro => _WithPicture(item, picture: Cassette(item), cover: false),
               PlayerLayout.minimal => _Minimal(item),
               PlayerLayout.driving => _Driving(item),
             },
@@ -174,6 +194,152 @@ final class _WithCover extends StatelessWidget {
         : SafeArea(
             child: Padding(padding: _margin, child: content),
           );
+  }
+}
+
+/// Something of its own between the cover and the buttons.
+final class _WithPicture extends StatelessWidget {
+  const _WithPicture(this.item, {required this.picture, this.cover = true, this.seekBar = true});
+
+  final MediaItem item;
+  final Widget picture;
+  final bool cover;
+  final bool seekBar;
+
+  @override
+  Widget build(BuildContext context) {
+    final controls = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Title(item),
+        const SizedBox(height: 16),
+        picture,
+        const SizedBox(height: 8),
+        const _ChapterName(),
+        if (seekBar) const _SeekBar(),
+        _Transport(item),
+        const SizedBox(height: 8),
+        _Extras(item),
+      ],
+    );
+    return SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth > constraints.maxHeight;
+          final scrolling = SingleChildScrollView(padding: _margin, child: controls);
+          final image = ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 320, maxWidth: 320),
+            child: AspectRatio(aspectRatio: 1, child: Artwork(item, radius: 20)),
+          );
+          if (!cover) return Center(child: scrolling);
+          return wide
+              ? Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: _margin,
+                        child: Center(child: image),
+                      ),
+                    ),
+                    Expanded(child: Center(child: scrolling)),
+                  ],
+                )
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Padding(padding: _margin, child: image),
+                    ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.85),
+                      child: scrolling,
+                    ),
+                  ],
+                );
+        },
+      ),
+    );
+  }
+}
+
+/// What the file holds and what reaches the device, in one glance.
+final class _SignalPath extends ConsumerWidget {
+  const _SignalPath();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final path = ref.watch(audioPathProvider).value;
+    final style = Theme.of(context).textTheme.titleMedium;
+    String? khz(int? rate) => rate == null ? null : '${(rate / 1000).toStringAsFixed(rate % 1000 == 0 ? 0 : 1)} kHz';
+    final source = [?path?.codec?.toUpperCase(), ?path?.sourceFormat, ?khz(path?.sourceRate)].join(' · ');
+    final output = [?khz(path?.outputRate), ?path?.outputFormat].join(' · ');
+    return Column(
+      children: [
+        Text(source.isEmpty ? '–' : source, style: style, textAlign: TextAlign.center),
+        const ExcludeSemantics(child: Icon(Icons.arrow_downward, size: 20)),
+        Text(output.isEmpty ? '–' : output, style: style, textAlign: TextAlign.center),
+      ],
+    );
+  }
+}
+
+/// Everything small, so that what comes next has room.
+final class _Compact extends ConsumerWidget {
+  const _Compact(this.item);
+
+  final MediaItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final queue = ref.watch(playbackProvider.select((state) => state.queue));
+    final library = ref.watch(libraryProvider);
+    final player = ref.read(playbackProvider.notifier);
+    final first = queue.index + 1;
+    return SafeArea(
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: _margin,
+            sliver: SliverList.list(
+              children: [
+                Row(
+                  children: [
+                    Artwork(item, size: 72, radius: 12),
+                    const SizedBox(width: 16),
+                    Expanded(child: _Title(item)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const _ChapterName(),
+                const _SeekBar(),
+                _Transport(item),
+                _Extras(item),
+                if (first < queue.entries.length) ...[
+                  const SizedBox(height: 16),
+                  Semantics(header: true, child: Text(l10n.upNext, style: Theme.of(context).textTheme.titleMedium)),
+                ],
+              ],
+            ),
+          ),
+          SliverFixedExtentList.builder(
+            itemExtent: tileExtent(context),
+            itemCount: queue.entries.length - first,
+            itemBuilder: (_, i) {
+              final next = library[queue.entries[first + i].mediaId];
+              return ListTile(
+                leading: Artwork(next, size: 48),
+                title: Text(next?.title ?? l10n.unknown, maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: next == null
+                    ? null
+                    : Text(artistOf(next, l10n), maxLines: 1, overflow: TextOverflow.ellipsis),
+                onTap: () => player.skipTo(first + i),
+              );
+            },
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -448,9 +614,10 @@ final class _Transport extends ConsumerWidget {
 }
 
 final class _Extras extends ConsumerWidget {
-  const _Extras(this.item);
+  const _Extras(this.item, {this.more = const []});
 
   final MediaItem item;
+  final List<Widget> more;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -459,42 +626,49 @@ final class _Extras extends ConsumerWidget {
     final mode = ref.watch(currentSettingsProvider.select((s) => s.uiMode));
     final spoken = item.file.kind != MediaKind.music;
     final activeColor = Theme.of(context).colorScheme.primary;
-    return _FittedRow(
-      children: [
-        if (mode != UiMode.simple || spoken)
-          TextButton(
-            onPressed: () => _chooseSpeed(context, ref),
-            child: Text('${state.speed}×', semanticsLabel: '${l10n.speed} ${state.speed}'),
-          ),
-        IconButton(
-          icon: const Icon(Icons.bedtime_outlined),
-          color: state.hasSleepTimer ? activeColor : null,
-          isSelected: state.hasSleepTimer,
-          tooltip: l10n.sleepTimer,
-          onPressed: () => _chooseSleep(context, ref),
-        ),
-        if (mode != UiMode.simple || spoken)
+    // Goes on in a second row rather than shrinking the buttons.
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          ...more,
+          if (mode != UiMode.simple || spoken)
+            TextButton(
+              onPressed: () => _chooseSpeed(context, ref),
+              child: Text('${state.speed}×', semanticsLabel: '${l10n.speed} ${state.speed}'),
+            ),
           IconButton(
-            icon: Icon(state.loop == null ? Icons.bookmark_border : Icons.repeat_on),
-            color: state.loop == null ? null : activeColor,
-            isSelected: state.loop != null,
-            tooltip: l10n.marks,
-            onPressed: () => showMarks(context),
+            icon: const Icon(Icons.bedtime_outlined),
+            color: state.hasSleepTimer ? activeColor : null,
+            isSelected: state.hasSleepTimer,
+            tooltip: l10n.sleepTimer,
+            onPressed: () => _chooseSleep(context, ref),
           ),
-        if (mode != UiMode.simple)
-          IconButton(
-            icon: const Icon(Icons.equalizer),
-            tooltip: l10n.equalizer,
-            onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const EqualizerPage())),
-          ),
-        if (mode == UiMode.expert)
-          IconButton(
-            icon: const Icon(Icons.info_outline),
-            tooltip: l10n.audioInfo,
-            onPressed: () => showAudioInfo(context),
-          ),
-        IconButton(icon: const Icon(Icons.queue_music), tooltip: l10n.queue, onPressed: () => showQueue(context)),
-      ],
+          if (mode != UiMode.simple || spoken)
+            IconButton(
+              icon: Icon(state.loop == null ? Icons.bookmark_border : Icons.repeat_on),
+              color: state.loop == null ? null : activeColor,
+              isSelected: state.loop != null,
+              tooltip: l10n.marks,
+              onPressed: () => showMarks(context),
+            ),
+          if (mode != UiMode.simple)
+            IconButton(
+              icon: const Icon(Icons.equalizer),
+              tooltip: l10n.equalizer,
+              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const EqualizerPage())),
+            ),
+          if (mode == UiMode.expert)
+            IconButton(
+              icon: const Icon(Icons.info_outline),
+              tooltip: l10n.audioInfo,
+              onPressed: () => showAudioInfo(context),
+            ),
+          IconButton(icon: const Icon(Icons.queue_music), tooltip: l10n.queue, onPressed: () => showQueue(context)),
+        ],
+      ),
     );
   }
 }
@@ -597,6 +771,10 @@ final class _SeekBarState extends ConsumerState<_SeekBar> {
 Map<PlayerLayout, String> playerLayouts(AppLocalizations l10n) => {
   PlayerLayout.classic: l10n.layoutClassic,
   PlayerLayout.artwork: l10n.layoutArtwork,
+  PlayerLayout.compact: l10n.layoutCompact,
+  PlayerLayout.waveform: l10n.layoutWaveform,
+  PlayerLayout.audiophile: l10n.layoutAudiophile,
+  PlayerLayout.retro: l10n.layoutRetro,
   PlayerLayout.minimal: l10n.layoutMinimal,
   PlayerLayout.driving: l10n.layoutDriving,
 };

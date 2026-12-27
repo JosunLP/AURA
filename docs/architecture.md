@@ -55,10 +55,52 @@ und kehrt nach einem Abbruch zurück.
 Tags in WAV- und AIFF-Dateien liest AURA selbst (`readRiffTags`), auch unter Android: Auf den Medienindex ist dafür kein
 Verlass, und eine Änderung wäre sonst in der Bibliothek nicht zu sehen.
 
+**Klanganalyse mit einem zweiten, stummen Player.** libmpv schreibt den Titel mono mit 11 kHz in eine temporäre Datei; so
+klappt es auf jeder Plattform mit jedem Format. `analyzeSound` leitet daraus Wellenform, Tempo, Merkmale für die
+Ähnlichkeit und die Balken des Visualizers ab. Der Visualizer zeigt also den Titel selbst und braucht kein Mikrofon;
+Equalizer und Lautstärke sind darin nicht enthalten. Für den laufenden Titel geschieht das nur, wenn eine Ansicht es
+zeigt, für die ganze Bibliothek nur auf Wunsch. Titel über 20 Minuten bleiben außen vor.
+
+**iOS ohne Fenster.** Widget und CarPlay können die App starten, ohne dass sie auf dem iPhone zu sehen ist. Deshalb gehört
+die Flutter-Engine dem `AppDelegate` und nicht dem Fenster. CarPlay zeigt dieselben Listen wie Android Auto; beide
+kommen aus `car_library.dart`. Das Widget liest einen kleinen Zustand aus dem gemeinsamen Ordner der App-Gruppe
+`group.app.aura.player`; seine Tasten laufen als `AudioPlaybackIntent` in der App.
+
+**Videos sind Einträge wie alle anderen.** Sie laufen durch dieselbe Warteschlange und dieselbe Engine; der Player zeigt
+nur zusätzlich ein Bild (`VideoPlayback`). Dadurch gelten Sleep-Timer, Lesezeichen, Fortsetzen und Sperrbildschirm ohne
+eigenen Code. Bilder werden nur dekodiert, solange sie jemand sieht. In Mixen und intelligenten Playlists kommen Videos
+nicht vor. Android fragt für sie eine eigene Berechtigung ab, und zwar erst im Bereich „Videos“.
+
+**Tresor.** Der Tresor enthält eigene, verschlüsselte Kopien; die Originale bleiben, wo sie sind, bis die Nutzer sie
+selbst löschen. Verschlüsselt wird mit ChaCha20-Poly1305 aus dem Paket `cryptography`, in Blöcken, damit ein Titel ab
+jeder Stelle spielen kann (Format: `lib/security/vault.dart`). Der Schlüssel liegt im Schlüsselspeicher des Systems und
+verlässt das Gerät nicht. Beim Abspielen entsteht keine lesbare Datei: `LocalStreams` reicht den Inhalt über eine
+Verbindung an libmpv, die nur auf dem Gerät selbst und nur unter einer zufälligen Adresse antwortet. Grenzen: Wer das
+entsperrte Gerät in der Hand hält, während etwas aus dem Tresor läuft, sieht in der App dessen Titel; Sperrbildschirm und
+Widget nennen ihn nicht. Beim Hinzufügen und Exportieren gibt es kurz eine lesbare Kopie im privaten Ordner der App.
+
+**Eigene Server.** `RemoteFolder` ist, was AURA von einem Server braucht: auflisten, ab einer Stelle lesen, eine kleine
+Datei ersetzen. WebDAV und SMB 2 sind selbst geschrieben (`lib/network`), da es für Dart kein ausgereiftes Paket für SMB
+gibt und der nötige Ausschnitt klein ist. SMB 1 fehlt absichtlich; alle SMB-Nachrichten sind signiert, aber nicht
+verschlüsselt. Abgespielt wird über `LocalStreams`, wie beim Tresor: libmpv selbst sieht weder Adresse noch Passwort.
+Weiterleitungen folgt AURA nicht, damit ein Server das Passwort nicht woandershin lenken kann. Unbekannte Zertifikate
+gelten nur, wenn jemand ihren Fingerabdruck bestätigt hat, und nur genau dieses eine.
+
+**Synchronisation.** Alle Geräte teilen sich `AURA/sync.json` auf einem eigenen Server. Jedes merkt sich den letzten
+gemeinsamen Stand und führt damit zusammen, was seitdem hier und dort geschah (`SyncData.merge`): Wiedergaben werden
+addiert, bei Positionen zählt, wer zuletzt gehört hat, Playlists behalten Titel, die es nur auf anderen Geräten gibt.
+Dateien erkennt AURA an Interpret, Album, Titel und Nummer, da die Pfade verschieden sind. Kommt ein anderes Gerät
+dazwischen, beginnt der Abgleich neu, statt etwas zu überschreiben. App-Sperre, privater Modus und Klang je Gerät bleiben
+auf dem Gerät.
+
 ## Datenschutz
 
-- Release-Versionen haben unter Android **keine Internetberechtigung**; das Manifest entfernt sie auch dann, wenn eine
-  Bibliothek sie anfordert.
+- AURA verbindet sich **nur mit Servern, die jemand selbst eingerichtet hat**. Ein Test startet die App ohne Server und
+  scheitert, sobald sie irgendeine Verbindung versucht. Seit es diese Funktionen gibt, braucht die App unter Android die
+  Internetberechtigung; die CI vergleicht alle Berechtigungen des fertigen Pakets mit `.github/permissions.txt`.
+- Mediendateien können sich als Playlist tarnen und auf Internetadressen verweisen, denen libmpv folgen würde. AURA
+  verbietet libmpv deshalb je Datei, Verweisen zu folgen. Ein Test spielt solche Dateien ab und horcht, ob jemand fragt.
+- Die App-Sperre schützt die Oberfläche, nicht die Dateien; das sagt auch der Text in den Einstellungen.
 - Cloud-Sicherungen der App-Daten durch Android sind ausgeschlossen.
 - Im privaten Modus werden Verlauf, Positionen und Warteschlange nicht gespeichert, und der Sperrbildschirm nennt keinen
   Titel. Bewusste Eingaben wie Favoriten werden weiterhin gespeichert.

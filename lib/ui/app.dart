@@ -11,6 +11,7 @@ import '../playback/playback_controller.dart';
 import '../providers.dart';
 import 'home_page.dart';
 import 'library_page.dart';
+import 'lock_gate.dart';
 import 'mini_player.dart';
 import 'mixes_page.dart';
 import 'now_playing_page.dart';
@@ -48,6 +49,7 @@ final class AuraApp extends ConsumerWidget {
       highContrastTheme: themed(Brightness.light, highContrast: true),
       highContrastDarkTheme: themed(Brightness.dark, highContrast: true),
       themeMode: themeModeOf(theme),
+      builder: (_, child) => AppLock(child: child!),
       home: const _Shell(),
     );
   }

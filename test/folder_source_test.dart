@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:aura/library/folder_scanner.dart';
 import 'package:aura/library/media_source.dart';
+import 'package:aura/library/music_folders.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -140,4 +141,37 @@ void main() {
       for (final entry in root.listSync()) entry.uri.pathSegments.last,
     ], unorderedEquals(['song.mp3', 'song (2).mp3', '_.._evil.mp3']));
   });
+
+  test('further folders belong to the library as long as they can be reached', () async {
+    final stick = Directory.systemTemp.createTempSync('aura_stick');
+    addTearDown(() => stick.deleteSync(recursive: true));
+    final song = File('${stick.path}/Album/song.mp3')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('content');
+    write('song.mp3');
+    final folders = _Folders([(id: 'abc', name: 'Stick', path: stick.path)]);
+    final source = FolderSource(root, canImport: true, folders: folders);
+    final found = {for (final file in await source.scan(const {})) file.path: file};
+    expect(found.keys, unorderedEquals(['song.mp3', '@abc/Album/song.mp3']));
+    expect(source.playableUri(found['@abc/Album/song.mp3']!), song.path);
+    expect(source.playableUri(found['song.mp3']!), '${root.path}/song.mp3');
+    expect(await source.scan(found), hasLength(2));
+
+    folders.current = [(id: 'abc', name: 'Stick', path: null)];
+    expect((await source.scan(found)).single.path, 'song.mp3');
+    expect(File(source.playableUri(found['@abc/Album/song.mp3']!)).existsSync(), isFalse);
+  });
+}
+
+final class _Folders implements MusicFolders {
+  _Folders(this.current);
+
+  @override
+  List<MusicFolder> current;
+  @override
+  Future<void> refresh() async {}
+  @override
+  Future<void> add() async {}
+  @override
+  Future<void> remove(String id) async => current = [...current.where((folder) => folder.id != id)];
 }

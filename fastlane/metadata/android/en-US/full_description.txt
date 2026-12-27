@@ -1,0 +1,32 @@
+AURA plays the music, audiobooks, podcasts and videos you own. It works offline, without ads, without an account and without tracking.
+
+PLAY
+• MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, MP4, MKV and more
+• Gapless playback, crossfade, matched loudness
+• Queue, smart shuffle, repeat, A-B repeat, sleep timer
+• Lyrics that follow along, chapters, bookmarks
+• Audiobooks remember where you were, at the speed you like
+
+SOUND
+• Equalizer with 10 or 31 bands, or parametric
+• Own settings for each pair of headphones or speaker
+• Shows what really happens to the sound, without empty promises
+
+LIBRARY
+• Search that forgives typos
+• Playlists of your own, and smart ones that follow your rules
+• Edit tags and covers, find duplicates
+• Mixes and similar songs, worked out on your device
+
+YOUR WAY
+• Simple, standard and expert mode
+• Light, dark and AMOLED themes, high contrast, eight player views
+• Made for screen readers and large text
+• Android Auto and a widget for the home screen
+
+PRIVATE
+• Nothing leaves your device unless you want it to
+• App lock and an encrypted vault
+• Connects only to servers you set up yourself: stream from your NAS or Nextcloud by WebDAV or SMB, and synchronise playlists and positions through it
+
+AURA is open source: https://github.com/JosunLP/AURA

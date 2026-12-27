@@ -9,6 +9,7 @@ import 'artwork.dart';
 import 'collection_page.dart';
 import 'home_page.dart';
 import 'media_tile.dart';
+import 'now_playing_page.dart';
 
 final class LibraryPage extends ConsumerWidget {
   const LibraryPage({super.key});
@@ -22,6 +23,7 @@ final class LibraryPage extends ConsumerWidget {
       (l10n.artists, const _GroupList(GroupKind.artist)),
       (l10n.songs, const _SongList()),
       (l10n.audiobooks, const _SpokenList()),
+      if (!simple || ref.watch(videosProvider).isNotEmpty) (l10n.videos, const _VideoList()),
       if (!simple) (l10n.genres, const _GroupList(GroupKind.genre)),
       if (!simple) (l10n.folders, const _GroupList(GroupKind.folder)),
     ];
@@ -102,6 +104,55 @@ final class _SpokenList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       _Groups(ref.watch(spokenProvider), find: (ref) => ref.watch(spokenProvider));
+}
+
+final class _VideoList extends ConsumerWidget {
+  const _VideoList();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final videos = ref.watch(videosProvider);
+    final player = ref.read(playbackProvider.notifier);
+    if (videos.isEmpty) {
+      final access = ref.watch(videoAccessProvider).value ?? true;
+      return Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            children: [
+              Text(access ? l10n.videosNone : l10n.videoAccessHint, textAlign: TextAlign.center),
+              if (!access) ...[
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () async {
+                    if (!await ref.read(mediaSourceProvider).requestVideoAccess()) return;
+                    ref.invalidate(videoAccessProvider);
+                    await ref.read(scanProvider.notifier).refresh();
+                  },
+                  child: Text(l10n.videoAccess),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+    return Scrollbar(
+      child: ListView.builder(
+        itemExtent: tileExtent(context),
+        itemCount: videos.length,
+        itemBuilder: (_, i) => MediaTile(
+          item: videos[i],
+          onTap: () {
+            // One after the other would be a surprise with films.
+            player.playItems([videos[i]]);
+            openNowPlaying(context);
+          },
+        ),
+      ),
+    );
+  }
 }
 
 final class _Groups extends StatelessWidget {

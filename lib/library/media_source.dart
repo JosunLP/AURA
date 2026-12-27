@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'cue_tracks.dart';
 import 'folder_scanner.dart';
 import 'lyrics_loader.dart';
+import 'music_folders.dart';
 import 'tag_edit.dart';
 
 /// Where media comes from on this platform.
@@ -19,6 +20,10 @@ abstract interface class MediaSource {
 
   /// Asks for access, only ever as a direct result of a user action.
   Future<bool> requestAccess();
+
+  /// The same for videos, which [scan] only lists if they may be seen.
+  Future<bool> hasVideoAccess();
+  Future<bool> requestVideoAccess();
 
   /// Complete listing. [known] files, by path, may be reused where they did not change.
   Future<List<ScannedFile>> scan(Map<String, ScannedFile> known);
@@ -40,12 +45,62 @@ abstract interface class MediaSource {
   /// Changes tags and [cover] inside the file. If this fails, the file is as it was before.
   Future<void> editTags(ScannedFile file, Map<TagKey, String> changes, {CoverChange? cover});
 
-  /// Whether files are copied in through [import] instead of being found on the device.
+  /// A readable copy of the file, named like it, in [folder].
+  Future<File> copyTo(ScannedFile file, Directory folder);
+
+  /// Deletes the files themselves. The system may ask the user as well; `false` if they are still there.
+  Future<bool> delete(List<ScannedFile> files);
+
+  /// Whether the library only has what was copied in, instead of finding what is on the device.
   bool get canImport;
+
+  /// Copies files to where the library is.
   Future<void> import(List<ImportFile> files);
 }
 
 typedef ImportFile = ({String name, String path});
+
+/// Lets files from elsewhere, which [LocalStreams] hands out, be played like those of [_source].
+final class WithStreams implements MediaSource {
+  const WithStreams(this._source);
+
+  final MediaSource _source;
+
+  static bool _isStream(ScannedFile file) => file.uri.startsWith('http://127.0.0.1:');
+
+  @override
+  String playableUri(ScannedFile file) => _isStream(file) ? file.uri : _source.playableUri(file);
+  @override
+  Future<Uint8List?> artwork(ScannedFile file) async => _isStream(file) ? null : await _source.artwork(file);
+  @override
+  Future<Lyrics?> lyrics(ScannedFile file) async => _isStream(file) ? null : await _source.lyrics(file);
+  @override
+  Future<List<Chapter>> cueSheet(ScannedFile file) async => _isStream(file) ? const [] : await _source.cueSheet(file);
+
+  @override
+  bool get canImport => _source.canImport;
+  @override
+  Future<bool> hasAccess() => _source.hasAccess();
+  @override
+  Future<bool> requestAccess() => _source.requestAccess();
+  @override
+  Future<bool> hasVideoAccess() => _source.hasVideoAccess();
+  @override
+  Future<bool> requestVideoAccess() => _source.requestVideoAccess();
+  @override
+  Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) => _source.scan(known);
+  @override
+  Future<bool> requestEdit(List<ScannedFile> files) => _source.requestEdit(files);
+  @override
+  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes, {CoverChange? cover}) =>
+      _source.editTags(file, changes, cover: cover);
+  @override
+  Future<File> copyTo(ScannedFile file, Directory folder) => _source.copyTo(file, folder);
+  @override
+  Future<bool> delete(List<ScannedFile> files) => _source.delete(files);
+  @override
+  Future<void> import(List<ImportFile> files) => _source.import(files);
+}
 
 /// The system-wide index Android maintains; needs only the audio permission.
 final class MediaStoreSource implements MediaSource {
@@ -64,6 +119,12 @@ final class MediaStoreSource implements MediaSource {
 
   @override
   Future<bool> requestAccess() async => (await _channel.invokeMethod<bool>('requestAccess'))!;
+
+  @override
+  Future<bool> hasVideoAccess() async => (await _channel.invokeMethod<bool>('hasVideoAccess'))!;
+
+  @override
+  Future<bool> requestVideoAccess() async => (await _channel.invokeMethod<bool>('requestVideoAccess'))!;
 
   @override
   Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) async {
@@ -112,11 +173,31 @@ final class MediaStoreSource implements MediaSource {
   }
 
   @override
-  Future<void> import(List<ImportFile> files) => throw UnsupportedError('Android media is found automatically');
+  Future<void> import(List<ImportFile> files) async {
+    if (!(await _channel.invokeMethod<bool>('requestAdd'))!) throw const FileSystemException('Not allowed');
+    for (final file in files) {
+      await _channel.invokeMethod<void>('add', {
+        'path': file.path,
+        'name': p.basename(file.name),
+        'mime': mediaTypeOf(file.name),
+      });
+    }
+  }
 
   @override
   Future<bool> requestEdit(List<ScannedFile> files) async =>
       (await _channel.invokeMethod<bool>('requestEdit', [for (final file in files) file.uri]))!;
+
+  @override
+  Future<File> copyTo(ScannedFile file, Directory folder) async {
+    final copy = File(p.join(folder.path, p.basename(file.audioPath)));
+    await _channel.invokeMethod<void>('copyOut', {'uri': file.uri, 'target': copy.path});
+    return copy;
+  }
+
+  @override
+  Future<bool> delete(List<ScannedFile> files) async =>
+      (await _channel.invokeMethod<bool>('delete', [for (final file in files) file.uri]))!;
 
   static Future<Directory> _workFolder() async =>
       Directory(p.join((await getApplicationSupportDirectory()).path, 'tag_edit'));
@@ -205,9 +286,12 @@ final class MediaStoreSource implements MediaSource {
 ///
 /// Files are identified relative to [root] because iOS moves the app's container on every update.
 final class FolderSource implements MediaSource {
-  const FolderSource(this.root, {required this.canImport});
+  const FolderSource(this.root, {required this.canImport, this._folders});
 
   final Directory root;
+
+  /// Further ones. A file in there has a path like `@id/Album/Song.mp3`.
+  final MusicFolders? _folders;
 
   @override
   final bool canImport;
@@ -219,16 +303,38 @@ final class FolderSource implements MediaSource {
   Future<bool> requestAccess() => root.exists();
 
   @override
-  Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) {
+  Future<bool> hasVideoAccess() async => true;
+
+  @override
+  Future<bool> requestVideoAccess() async => true;
+
+  @override
+  Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) async {
+    await _folders?.refresh();
     final path = root.path;
-    return Isolate.run(() => scanFolder(Directory(path), known));
+    final others = [...?_folders?.current];
+    return Isolate.run(
+      () => [
+        ...scanFolder(Directory(path), known),
+        for (final (:id, name: _, path: other) in others)
+          if (other != null) ...scanFolder(Directory(other), known, prefix: '@$id/'),
+      ],
+    );
   }
 
   @override
   String playableUri(ScannedFile file) => file.isPassage ? passageUri(_pathOf(file), file) : _pathOf(file);
 
   /// Files opened from other apps are not below [root] and have an absolute path.
-  String _pathOf(ScannedFile file) => p.join(root.path, file.audioPath);
+  String _pathOf(ScannedFile file) {
+    final path = file.audioPath;
+    for (final folder in _folders?.current ?? const <MusicFolder>[]) {
+      final prefix = '@${folder.id}/';
+      // One that is gone leads nowhere, which the player notices.
+      if (path.startsWith(prefix)) return p.join(folder.path ?? '/', path.substring(prefix.length));
+    }
+    return p.join(root.path, path);
+  }
 
   @override
   Future<Uint8List?> artwork(ScannedFile file) {
@@ -271,6 +377,22 @@ final class FolderSource implements MediaSource {
       await edited.rename(path);
     } finally {
       if (await edited.exists()) await edited.delete();
+    }
+  }
+
+  @override
+  Future<File> copyTo(ScannedFile file, Directory folder) =>
+      File(_pathOf(file)).copy(p.join(folder.path, p.basename(file.audioPath)));
+
+  @override
+  Future<bool> delete(List<ScannedFile> files) async {
+    try {
+      for (final file in files) {
+        await File(_pathOf(file)).delete();
+      }
+      return true;
+    } on FileSystemException {
+      return false;
     }
   }
 

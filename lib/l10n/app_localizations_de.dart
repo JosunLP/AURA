@@ -46,7 +46,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get promiseNoAccount => 'Kein Account erforderlich';
 
   @override
-  String get promiseOffline => 'Vollständig offline nutzbar';
+  String get promiseOffline => 'Funktioniert offline';
 
   @override
   String get chooseMedia => 'Musik freigeben';
@@ -479,7 +479,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyText =>
-      'Alles, was AURA weiß, bleibt auf diesem Gerät. Die App enthält keine Werbung, keine Tracker und kein Konto.';
+      'Alles, was AURA weiß, bleibt auf diesem Gerät, es sei denn, du synchronisierst es über einen eigenen Server. Die App enthält keine Werbung, keine Tracker und kein Konto.';
 
   @override
   String get privateMode => 'Privater Modus';
@@ -564,7 +564,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String minutes(int count) {
-    return '$count Minuten';
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Minuten', one: '1 Minute');
+    return '$_temp0';
   }
 
   @override
@@ -853,7 +854,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get duplicatesHint =>
-      'Diese Dateien enthalten wahrscheinlich dieselbe Aufnahme. Die beste Qualität steht oben. AURA löscht nichts; Kopien entfernst du im Dateimanager.';
+      'Diese Dateien enthalten wahrscheinlich dieselbe Aufnahme. Die beste Qualität steht oben. AURA löscht nichts von sich aus; jede Kopie hat ihre eigene Löschtaste.';
 
   @override
   String get duplicatesNone => 'Keine doppelten Titel gefunden';
@@ -875,4 +876,377 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get coverUnusable => 'Nur unbeschädigte JPEG- und PNG-Bilder bis 5 MB lassen sich verwenden.';
+
+  @override
+  String get layoutCompact => 'Kompakt mit Warteschlange';
+
+  @override
+  String get layoutWaveform => 'Wellenform';
+
+  @override
+  String get layoutAudiophile => 'Audiophil: Signal und Spektrum';
+
+  @override
+  String get layoutRetro => 'Retro: Kassette';
+
+  @override
+  String get visualizer => 'Visualizer';
+
+  @override
+  String get visualizerHint => 'Bewegte Balken in den Ansichten „Audiophil“ und „Retro“';
+
+  @override
+  String get analyze => 'Klang analysieren';
+
+  @override
+  String get analyzeHint =>
+      'Ermittelt Tempo und ähnliche Titel. Alles bleibt auf diesem Gerät; lass die App dabei geöffnet.';
+
+  @override
+  String analyzeProgress(int done, int total) {
+    return '$done von $total · zum Anhalten antippen';
+  }
+
+  @override
+  String get similarSongs => 'Ähnliche Titel';
+
+  @override
+  String get similarNone => 'Analysiere zuerst in den Einstellungen den Klang deiner Bibliothek.';
+
+  @override
+  String get tempo => 'Tempo';
+
+  @override
+  String bpm(int count) {
+    return '$count BPM';
+  }
+
+  @override
+  String get upNext => 'Als Nächstes';
+
+  @override
+  String get security => 'Sicherheit';
+
+  @override
+  String get appLock => 'App-Sperre';
+
+  @override
+  String get appLockHint =>
+      'Öffnet AURA nur mit Gesicht, Fingerabdruck oder Gerätecode und verdeckt es im App-Umschalter. Deine Dateien selbst bleiben für andere Apps lesbar.';
+
+  @override
+  String get appLockUnavailable => 'Richte zuerst eine Displaysperre auf diesem Gerät ein.';
+
+  @override
+  String get appLockAfter => 'Nach Verlassen der App sperren';
+
+  @override
+  String get immediately => 'Sofort';
+
+  @override
+  String get locked => 'AURA ist gesperrt';
+
+  @override
+  String get unlock => 'Entsperren';
+
+  @override
+  String get unlockReason => 'Zum Fortfahren entsperren';
+
+  @override
+  String get vault => 'Tresor';
+
+  @override
+  String get vaultHint => 'Verschlüsselte Kopien von Dateien, nur mit AURA auf diesem Gerät lesbar';
+
+  @override
+  String get vaultExplanation =>
+      'Dateien im Tresor lassen sich nur hier öffnen. Wird AURA deinstalliert oder das Gerät zurückgesetzt, sind sie endgültig verloren: Exportiere, was du behalten willst.';
+
+  @override
+  String get vaultEmpty => 'Der Tresor ist leer. Füge Dateien über das Plus oder das Menü eines Titels hinzu.';
+
+  @override
+  String get vaultBroken =>
+      'Der Schlüssel des Tresors fehlt oder ist nicht lesbar. Die Dateien darin wurden nicht verändert.';
+
+  @override
+  String get vaultAdd => 'Dateien hinzufügen';
+
+  @override
+  String get vaultCopy => 'In den Tresor kopieren';
+
+  @override
+  String get vaultCopied => 'In den Tresor kopiert. Die Originaldatei liegt weiterhin an ihrem Platz.';
+
+  @override
+  String get vaultFailed => 'Das hat nicht geklappt. Es wurde nichts verändert.';
+
+  @override
+  String get export => 'Exportieren';
+
+  @override
+  String get deleteFile => 'Vom Gerät löschen';
+
+  @override
+  String deleteFileText(String name) {
+    return '„$name“ wird endgültig von diesem Gerät gelöscht.';
+  }
+
+  @override
+  String get deleteFailed => 'Die Datei wurde nicht gelöscht.';
+
+  @override
+  String get vaultLocked => 'Der Tresor ist gesperrt';
+
+  @override
+  String get videos => 'Videos';
+
+  @override
+  String get videoAccess => 'Videos anzeigen';
+
+  @override
+  String get videoAccessHint =>
+      'Um Videos auf diesem Gerät zu finden, braucht AURA Zugriff darauf. Er wird eigens erfragt und ist für Musik nicht nötig.';
+
+  @override
+  String get videosNone => 'Keine Videos gefunden';
+
+  @override
+  String get videoGestures => 'Gesten im Video';
+
+  @override
+  String get videoGesturesHint =>
+      'Doppeltippen: 10 Sekunden zurück oder vor · seitlich wischen: spulen · auf und ab wischen: links Helligkeit, rechts Lautstärke · zwei Finger: Zoom · halten: doppeltes Tempo';
+
+  @override
+  String get videoLock => 'Bildschirm sperren';
+
+  @override
+  String get videoUnlock => 'Bildschirm entsperren';
+
+  @override
+  String get videoFloat => 'Bild im Bild';
+
+  @override
+  String get videoRotate => 'Drehen';
+
+  @override
+  String get videoFill => 'Bildschirm füllen';
+
+  @override
+  String get videoFit => 'Ganzes Bild zeigen';
+
+  @override
+  String get videoStretch => 'Strecken';
+
+  @override
+  String get videoControls => 'Bedienelemente ein- oder ausblenden';
+
+  @override
+  String get tracks => 'Ton und Untertitel';
+
+  @override
+  String get audioTracks => 'Tonspur';
+
+  @override
+  String get subtitles => 'Untertitel';
+
+  @override
+  String get subtitlesFile => 'Aus einer Datei';
+
+  @override
+  String get none => 'Keine';
+
+  @override
+  String track(String number) {
+    return 'Spur $number';
+  }
+
+  @override
+  String get audioDelay => 'Tonverzögerung';
+
+  @override
+  String get subtitleDelay => 'Untertitelverzögerung';
+
+  @override
+  String secondsPrecise(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get earlier => 'Früher';
+
+  @override
+  String get later => 'Später';
+
+  @override
+  String get brightness => 'Helligkeit';
+
+  @override
+  String get volume => 'Lautstärke';
+
+  @override
+  String get network => 'Netzwerk';
+
+  @override
+  String get servers => 'Eigene Server';
+
+  @override
+  String get serversHint => 'Von einem NAS oder der eigenen Cloud abspielen, laden und synchronisieren';
+
+  @override
+  String get serversExplanation =>
+      'AURA verbindet sich nur mit Servern, die du hier einrichtest. Ohne sie geht die App nie ins Netz.';
+
+  @override
+  String get serverAdd => 'Server hinzufügen';
+
+  @override
+  String get serverEdit => 'Server bearbeiten';
+
+  @override
+  String get serverAddress => 'Adresse';
+
+  @override
+  String get serverAddressHint =>
+      'WebDAV: https://cloud.example.org/remote.php/dav/files/name – Windows-Freigabe: \\\\nas\\Musik';
+
+  @override
+  String get serverAddressInvalid => 'Das ist keine vollständige Adresse';
+
+  @override
+  String get serverUser => 'Benutzername';
+
+  @override
+  String get serverUserHint => 'Leer, wenn keiner nötig ist';
+
+  @override
+  String get serverPassword => 'Passwort';
+
+  @override
+  String get serverPasswordHint =>
+      'Bleibt verschlüsselt auf diesem Gerät. Viele Clouds bieten dafür App-Passwörter an.';
+
+  @override
+  String get serverPasswordKept => 'Leer lassen, um das bisherige zu behalten';
+
+  @override
+  String get serverName => 'Name in AURA';
+
+  @override
+  String get serverConnect => 'Verbinden';
+
+  @override
+  String get connectAnyway => 'Trotzdem verbinden';
+
+  @override
+  String get serverOpen => 'Unverschlüsselte Verbindung';
+
+  @override
+  String get serverOpenText =>
+      'Bei http kann jeder im selben Netz mitlesen, auch dein Passwort. Nimm https, wenn der Server es unterstützt.';
+
+  @override
+  String get serverUntrusted => 'Das Zertifikat des Servers ist nicht bekannt';
+
+  @override
+  String serverUntrustedText(String fingerprint) {
+    return 'Bei einem Server zu Hause ist das normal, es könnte sich aber auch jemand anderes dafür ausgeben. Vergleiche diesen SHA-256-Fingerabdruck mit dem, den der Server anzeigt:\n\n$fingerprint';
+  }
+
+  @override
+  String get serverUnreachable => 'Der Server ist nicht erreichbar.';
+
+  @override
+  String get serverRefused => 'Der Server lehnt Benutzername und Passwort ab oder erlaubt das nicht.';
+
+  @override
+  String get serverNotFound => 'Diesen Ordner gibt es auf dem Server nicht.';
+
+  @override
+  String get serverUnexpected => 'Der Server hat etwas geantwortet, das AURA nicht versteht.';
+
+  @override
+  String get serverDeleteText => 'AURA vergisst Adresse und Passwort. Auf dem Server ändert sich nichts.';
+
+  @override
+  String get serverFolderEmpty => 'Hier gibt es keine Musik und keine Videos';
+
+  @override
+  String get download => 'Auf dieses Gerät laden';
+
+  @override
+  String get downloadAll => 'Alle laden';
+
+  @override
+  String downloading(int number, int total) {
+    return 'Lädt $number von $total';
+  }
+
+  @override
+  String downloaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien sind jetzt auf diesem Gerät',
+      one: 'Eine Datei ist jetzt auf diesem Gerät',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get downloadFailed => 'Die Datei ließ sich auf diesem Gerät nicht speichern';
+
+  @override
+  String get tryAgain => 'Erneut versuchen';
+
+  @override
+  String get refresh => 'Aktualisieren';
+
+  @override
+  String get sync => 'Geräte synchronisieren';
+
+  @override
+  String get syncWith => 'Synchronisieren über';
+
+  @override
+  String syncOn(String server) {
+    return 'Synchronisieren über $server';
+  }
+
+  @override
+  String get syncHint =>
+      'Favoriten, Bewertungen, Playlists, Lesezeichen, Verlauf, Positionen und Einstellungen liegen in einer Datei auf deinem Server, AURA/sync.json. Musikdateien werden nicht kopiert.';
+
+  @override
+  String get syncNow => 'Jetzt synchronisieren';
+
+  @override
+  String get syncRunning => 'Wird synchronisiert …';
+
+  @override
+  String get syncFailed => 'Synchronisieren fehlgeschlagen.';
+
+  @override
+  String syncLast(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName).add_jm();
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Zuletzt am $dateString';
+  }
+
+  @override
+  String get folderAdd => 'Ordner hinzufügen';
+
+  @override
+  String get folderAddHint => 'Spielt Musik von anderen Orten, etwa einem USB-Stick, ohne sie zu kopieren';
+
+  @override
+  String get folderRemove => 'Aus der Bibliothek entfernen';
+
+  @override
+  String get folderUnavailable => 'Gerade nicht erreichbar';
+
+  @override
+  String get privacyPolicy => 'Datenschutzerklärung';
 }

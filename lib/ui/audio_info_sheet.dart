@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../library/analysis.dart';
 import '../playback/playback_controller.dart';
 import '../playback/player_engine.dart';
 import '../providers.dart';
@@ -14,7 +15,7 @@ Future<void> showAudioInfo(BuildContext context) => showModalBottomSheet<void>(
   builder: (_) => const _AudioInfo(),
 );
 
-final _audioPathProvider = FutureProvider.autoDispose<AudioPath>((ref) {
+final audioPathProvider = FutureProvider.autoDispose<AudioPath>((ref) {
   ref.watch(playbackProvider.select((state) => (state.currentId, state.playing)));
   return ref.watch(engineProvider).describe();
 });
@@ -27,13 +28,15 @@ final class _AudioInfo extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final path = ref.watch(_audioPathProvider).value ?? const AudioPath();
+    final path = ref.watch(audioPathProvider).value ?? const AudioPath();
     final sound = ref.watch(soundProvider);
     final replayGain = ref.watch(currentSettingsProvider.select((s) => s.replayGain)) != ReplayGainMode.off;
     final speed = ref.watch(playbackProvider.select((state) => state.speed));
     final equalizer = sound.equalizer.isActive;
     final channels = sound.mono || sound.balance != 0;
     final processed = equalizer || channels || replayGain || speed != 1 || path.isResampled;
+    final id = ref.watch(playbackProvider.select((state) => state.currentId));
+    final bpm = ref.watch(soundFactsProvider).value?[id]?.bpm;
     String state(bool on) => on ? l10n.on : l10n.off;
     String? khz(int? rate) => rate == null ? null : '${(rate / 1000).toStringAsFixed(rate % 1000 == 0 ? 0 : 1)} kHz';
 
@@ -77,6 +80,7 @@ final class _AudioInfo extends ConsumerWidget {
                 ].join(' · '),
               ),
             ]),
+            if (bpm != null) section(l10n.tempo, [('', l10n.bpm(bpm.round()))]),
             section(l10n.processing, [
               (l10n.equalizer, state(equalizer)),
               ('${l10n.balance} / ${l10n.mono}', state(channels)),

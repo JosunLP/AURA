@@ -52,11 +52,24 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Android Auto: In den Einstellungen von Android Auto die Version mehrfach antippen und in den
   Entwicklereinstellungen „Unbekannte Quellen“ erlauben, weil AURA nicht aus dem Play Store kommt. Dann erscheint AURA
   im Auto; Listen mit Covern, Suche und „Spiele … auf AURA“ funktionieren, auch wenn die App vorher nicht offen war.
+- [ ] Android-Widget hinzufügen: Es zeigt Cover und Titel, die Tasten wirken auch, wenn die App beendet ist, und der Text
+  bleibt im hellen wie im dunklen Design lesbar.
 - [ ] Player-Ansicht „Großes Cover“: Das Bild läuft nach unten weich aus, ohne harte Kante.
 - [ ] App-Symbol gedrückt halten: „Weitermachen“, „Zufall“ und „Suche“ haben Symbole und funktionieren, auch wenn die
   App vorher beendet war. Danach über die letzten Apps zurückkehren: Es startet nichts von selbst.
 - [ ] Bluetooth-Kopfhörer verbinden und im Equalizer „Eigener Klang“ einschalten: Der Name stimmt, die Einstellungen
   gelten nur dort und kommen beim nächsten Verbinden wieder.
+- [ ] Bibliothek → Videos: Android fragt erst hier nach Zugriff. Ein Video läuft flüssig, auch in 4K, falls vorhanden.
+- [ ] Video: Drehen, Bild im Bild, Gesten für Helligkeit und Lautstärke, Ton bei ausgeschaltetem Bildschirm.
+- [ ] Einstellungen → Eigene Server: NAS oder Nextcloud einrichten, Ordner öffnen, abspielen, vorspulen, einen Titel laden.
+      iOS fragt dabei nach dem lokalen Netzwerk.
+- [ ] Auf zwei Geräten Synchronisation einschalten: Favorit und Playlist kommen auf dem anderen an.
+- [ ] iOS: Einstellungen → Ordner hinzufügen, etwa von einem USB-Stick; nach dem Neustart der App ist er noch da.
+- [ ] iOS 17 oder neuer: Widget hinzufügen. Die Tasten wirken auch, nachdem die App beendet wurde.
+- [ ] CarPlay (nach Apples Freigabe): Listen, Cover und Wiedergabe, auch wenn die App auf dem iPhone nicht läuft.
+- [ ] App-Sperre einschalten, App verlassen und zurückkehren: Es wird gefragt; im App-Umschalter ist nichts zu sehen.
+- [ ] Titel in den Tresor kopieren, dort abspielen, spulen und exportieren. Auf dem Sperrbildschirm steht kein Titel.
+- [ ] Eine Kopie über „Vom Gerät löschen“ löschen: Android fragt nach, danach ist sie weg.
 - [ ] Zwei aufeinanderfolgende Albumtitel gehen ohne Pause und ohne Blende ineinander über.
 - [ ] Ein Album in einer einzigen FLAC-Datei mit eingebettetem Cuesheet erscheint als einzelne Titel, die lückenlos
   ineinander übergehen.

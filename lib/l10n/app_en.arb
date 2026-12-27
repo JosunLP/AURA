@@ -12,7 +12,7 @@
   "welcomeText": "Your music.\nYour media.\nYour privacy.",
   "promiseNoAds": "No ads",
   "promiseNoAccount": "No account needed",
-  "promiseOffline": "Works entirely offline",
+  "promiseOffline": "Works offline",
   "chooseMedia": "Allow access to music",
   "importFiles": "Import files",
   "accessDenied": "AURA cannot see your music yet. You can also allow access in the system settings.",
@@ -162,7 +162,7 @@
   "weightSkipped": "Avoid skipped",
   "weightFavorites": "Prefer favourites",
   "privacy": "Privacy",
-  "privacyText": "Everything AURA knows stays on this device. The app contains no ads, no trackers and no account.",
+  "privacyText": "Everything AURA knows stays on this device, unless you synchronise it through a server of your own. The app contains no ads, no trackers and no account.",
   "privateMode": "Private mode",
   "privateModeHint": "Listening is not recorded, and the lock screen does not show what is playing",
   "storedData": "Stored on this device",
@@ -202,7 +202,7 @@
       }
     }
   },
-  "minutes": "{count} minutes",
+  "minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "@minutes": {
     "placeholders": {
       "count": {
@@ -418,12 +418,200 @@
   "highContrast": "High contrast",
   "duplicates": "Duplicates",
   "duplicatesSubtitle": "Files with the same title, artist and length",
-  "duplicatesHint": "These files probably hold the same recording. The best quality comes first. AURA deletes nothing; to remove a copy, use your file manager.",
+  "duplicatesHint": "These files probably hold the same recording. The best quality comes first. AURA deletes nothing by itself; every copy has its own delete button.",
   "duplicatesNone": "No duplicates found",
   "cover": "Cover",
   "coverNew": "(new image)",
   "coverChoose": "Choose cover",
   "coverRemove": "Remove cover",
   "coverUndo": "Keep previous cover",
-  "coverUnusable": "Only intact JPEG and PNG images up to 5 MB can be used."
+  "coverUnusable": "Only intact JPEG and PNG images up to 5 MB can be used.",
+  "layoutCompact": "Compact, with queue",
+  "layoutWaveform": "Waveform",
+  "layoutAudiophile": "Audiophile: signal and spectrum",
+  "layoutRetro": "Retro: cassette",
+  "visualizer": "Visualizer",
+  "visualizerHint": "Moving bars in the layouts “Audiophile” and “Retro”",
+  "analyze": "Analyse sound",
+  "analyzeHint": "Finds tempo and similar songs. Everything stays on this device; keep the app open meanwhile.",
+  "analyzeProgress": "{done} of {total} · tap to stop",
+  "@analyzeProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "similarSongs": "Similar songs",
+  "similarNone": "Analyse the sound of your library in the settings first.",
+  "tempo": "Tempo",
+  "bpm": "{count} BPM",
+  "@bpm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "upNext": "Up next",
+  "security": "Security",
+  "appLock": "App lock",
+  "appLockHint": "Opens AURA only with your face, fingerprint or device code, and hides it in the app switcher. Your files themselves stay readable for other apps.",
+  "appLockUnavailable": "Set up a screen lock on this device first.",
+  "appLockAfter": "Lock after leaving the app",
+  "immediately": "Immediately",
+  "locked": "AURA is locked",
+  "unlock": "Unlock",
+  "unlockReason": "Unlock to continue",
+  "vault": "Vault",
+  "vaultHint": "Encrypted copies of files, only readable in AURA on this device",
+  "vaultExplanation": "Files in the vault can only be opened here. If AURA is uninstalled or the device is reset, they are gone for good: export what you want to keep.",
+  "vaultEmpty": "The vault is empty. Add files with the plus button or from the menu of a song.",
+  "vaultBroken": "The key to the vault is missing or cannot be read. Its files have not been touched.",
+  "vaultAdd": "Add files",
+  "vaultCopy": "Copy to vault",
+  "vaultCopied": "Copied to the vault. The original file is still in its place.",
+  "vaultFailed": "That did not work. Nothing has been changed.",
+  "export": "Export",
+  "deleteFile": "Delete from device",
+  "deleteFileText": "“{name}” will be deleted from this device for good.",
+  "@deleteFileText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFailed": "The file was not deleted.",
+  "vaultLocked": "The vault is locked",
+  "videos": "Videos",
+  "videoAccess": "Show videos",
+  "videoAccessHint": "To find videos on this device, AURA needs access to them. It is asked for separately and is not needed for music.",
+  "videosNone": "No videos found",
+  "videoGestures": "Gestures in videos",
+  "videoGesturesHint": "Double tap: 10 seconds back or forward · swipe sideways: seek · swipe up or down: brightness on the left, volume on the right · two fingers: zoom · hold: double speed",
+  "videoLock": "Lock screen",
+  "videoUnlock": "Unlock screen",
+  "videoFloat": "Picture in picture",
+  "videoRotate": "Rotate",
+  "videoFill": "Fill screen",
+  "videoFit": "Show whole picture",
+  "videoStretch": "Stretch",
+  "videoControls": "Show or hide controls",
+  "tracks": "Audio and subtitles",
+  "audioTracks": "Audio track",
+  "subtitles": "Subtitles",
+  "subtitlesFile": "From a file",
+  "none": "None",
+  "track": "Track {number}",
+  "@track": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "audioDelay": "Audio delay",
+  "subtitleDelay": "Subtitle delay",
+  "secondsPrecise": "{seconds} s",
+  "@secondsPrecise": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "earlier": "Earlier",
+  "later": "Later",
+  "brightness": "Brightness",
+  "volume": "Volume",
+  "network": "Network",
+  "servers": "Own servers",
+  "serversHint": "Play, download and synchronise from a NAS or your own cloud",
+  "serversExplanation": "AURA only connects to the servers you add here. Without one, the app never goes online.",
+  "serverAdd": "Add server",
+  "serverEdit": "Edit server",
+  "serverAddress": "Address",
+  "serverAddressHint": "WebDAV: https://cloud.example.org/remote.php/dav/files/name — Windows share: \\\\nas\\Music",
+  "serverAddressInvalid": "This is not a complete address",
+  "serverUser": "User name",
+  "serverUserHint": "Empty if none is needed",
+  "serverPassword": "Password",
+  "serverPasswordHint": "Kept encrypted on this device. Many clouds offer app passwords for this.",
+  "serverPasswordKept": "Leave empty to keep the current one",
+  "serverName": "Name in AURA",
+  "serverConnect": "Connect",
+  "connectAnyway": "Connect anyway",
+  "serverOpen": "Unencrypted connection",
+  "serverOpenText": "With http, everyone in the same network can read along, including your password. Use https if the server supports it.",
+  "serverUntrusted": "The certificate of the server is not known",
+  "serverUntrustedText": "This is normal for a server at home, but could also be somebody else pretending to be it. Compare this SHA-256 fingerprint with the one the server shows:\n\n{fingerprint}",
+  "@serverUntrustedText": {
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      }
+    }
+  },
+  "serverUnreachable": "The server cannot be reached.",
+  "serverRefused": "The server does not accept user name and password, or does not allow this.",
+  "serverNotFound": "This folder does not exist on the server.",
+  "serverUnexpected": "The server answered in a way AURA does not understand.",
+  "serverDeleteText": "AURA forgets the address and the password. Nothing changes on the server.",
+  "serverFolderEmpty": "No music or videos here",
+  "download": "Download to this device",
+  "downloadAll": "Download all",
+  "downloading": "Downloading {number} of {total}",
+  "@downloading": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "downloaded": "{count, plural, one{One file is now on this device} other{{count} files are now on this device}}",
+  "@downloaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadFailed": "The file could not be saved on this device",
+  "tryAgain": "Try again",
+  "refresh": "Refresh",
+  "sync": "Synchronise devices",
+  "syncWith": "Synchronise through",
+  "syncOn": "Synchronise through {server}",
+  "@syncOn": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "syncHint": "Favourites, ratings, playlists, bookmarks, history, positions and settings are kept in one file on your server, AURA/sync.json. Music files are not copied.",
+  "syncNow": "Synchronise now",
+  "syncRunning": "Synchronising …",
+  "syncFailed": "Synchronising failed.",
+  "syncLast": "Last on {date}",
+  "@syncLast": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd+jm"
+      }
+    }
+  },
+  "folderAdd": "Add folder",
+  "folderAddHint": "Plays music from other places, such as a USB stick, without copying it",
+  "folderRemove": "Remove from the library",
+  "folderUnavailable": "Not reachable at the moment",
+  "privacyPolicy": "Privacy policy"
 }
