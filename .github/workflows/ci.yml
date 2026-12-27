@@ -99,6 +99,20 @@ jobs:
           timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell \
             'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { cat emulator.log; exit 1; }
       - run: flutter test integration_test -d emulator-5554
+      # On its own, because the app must not be running yet.
+      - name: Use the library like a car
+        run: |
+          flutter build apk --debug --target-platform android-x64
+          adb="$ANDROID_HOME/platform-tools/adb"
+          "$adb" logcat -c
+          (cd android && ./gradlew --quiet app:connectedDebugAndroidTest -Ptarget-platform=android-x64) || {
+            "$adb" logcat -d | grep -E "app.aura|flutter|AndroidRuntime|TestRunner|MediaBrowser|MBServiceCompat" | tail -200
+            exit 1
+          }
+          # Proves that the tests really ran.
+          grep -ho 'tests="[0-9]*"' android/app/build/outputs/androidTest-results/connected/debug/*.xml \
+            build/app/outputs/androidTest-results/connected/debug/*.xml 2> /dev/null | tee tests.txt
+          grep -qx 'tests="3"' tests.txt
 
   ios:
     runs-on: macos-latest

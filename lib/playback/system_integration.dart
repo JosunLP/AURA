@@ -1,14 +1,15 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:audio_service/audio_service.dart' as system;
 import 'package:audio_session/audio_session.dart';
 import 'package:aura_core/aura_core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers.dart';
 import '../ui/artwork.dart';
+import 'car_library.dart';
 import 'playback_controller.dart';
 
 /// Connects playback to lock screen, notification, headset buttons and other apps' audio.
@@ -32,7 +33,7 @@ Future<void> connectToSystem(
   session.becomingNoisyEventStream.listen((_) => controller.pause());
 
   final handler = await system.AudioService.init(
-    builder: () => _Handler(controller),
+    builder: () => _Handler(controller, CarLibrary(container)),
     config: system.AudioServiceConfig(
       androidNotificationChannelId: 'app.aura.player.playback',
       androidNotificationChannelName: channelName,
@@ -43,6 +44,8 @@ Future<void> connectToSystem(
     ),
   );
   handler.follow(container, CoverFile(cache));
+  // Lets those in who have been waiting for the library; see CarLibrary.kt.
+  if (Platform.isAndroid) const MethodChannel('app.aura/car').setMethodCallHandler((_) async => null);
 }
 
 /// The cover of the current item as a file, because the system cannot be handed an image directly. There is never
@@ -74,9 +77,10 @@ final class CoverFile {
 }
 
 final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
-  _Handler(this._controller);
+  _Handler(this._controller, this._library);
 
   final PlaybackController _controller;
+  final CarLibrary _library;
 
   void follow(ProviderContainer container, CoverFile coverFile) {
     Uri? cover;
@@ -153,6 +157,17 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
       });
   }
 
+  // An error would not reach whoever asks, but end the app.
+  @override
+  Future<List<system.MediaItem>> getChildren(String parentMediaId, [Map<String, dynamic>? options]) =>
+      _library.children(parentMediaId).catchError((Object _) => const <system.MediaItem>[]);
+  @override
+  Future<List<system.MediaItem>> search(String query, [Map<String, dynamic>? extras]) =>
+      _library.search(query).catchError((Object _) => const <system.MediaItem>[]);
+  @override
+  Future<void> playFromMediaId(String mediaId, [Map<String, dynamic>? extras]) => _library.play(mediaId);
+  @override
+  Future<void> playFromSearch(String query, [Map<String, dynamic>? extras]) => _library.playSearch(query);
   @override
   Future<void> play() => _controller.play();
   @override

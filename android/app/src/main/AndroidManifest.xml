@@ -55,9 +55,13 @@
         </activity>
         <service
             android:name="com.ryanheise.audioservice.AudioService"
-            android:exported="true"
+            android:exported="false"
             android:foregroundServiceType="mediaPlayback"
-            tools:ignore="Instantiatable">
+            tools:ignore="Instantiatable" />
+        <!-- Stands in front of the one above and checks who is asking. -->
+        <service
+            android:name=".CarLibrary"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
@@ -70,6 +74,9 @@
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
         </receiver>
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
