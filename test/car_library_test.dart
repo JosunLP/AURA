@@ -57,6 +57,20 @@ void main() {
     expect((await list(books['Buch']!)).keys, ['Kapitel']);
   });
 
+  test('music is looked for, even if nobody has opened the app yet', () async {
+    app = TestApp(files);
+    addTearDown(app.container.dispose);
+    car = CarLibrary(app.container);
+    expect(await car.children('root'), hasLength(4));
+    await settle();
+    expect((await list('songs')).keys, ['A', 'B', 'C']);
+
+    app.source.files = [...files, testFile('Neu')];
+    await car.children('root');
+    await settle();
+    expect((await list('songs')).keys, contains('Neu'));
+  });
+
   test('mixes and playlists play, and what is gone does no harm', () async {
     await start(files);
     final mixes = await car.children('mixes');
