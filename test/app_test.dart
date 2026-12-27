@@ -504,6 +504,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a device can get a sound of its own', (tester) async {
+    await launch(tester);
+    await app.container.read(playbackProvider.notifier).playItems(app.container.read(libraryProvider).items);
+    await settle(tester);
+    await tester.tap(find.byType(ListTile).last); // mini player
+    await settle(tester);
+    await tester.ensureVisible(find.byTooltip('Equalizer'));
+    await tester.tap(find.byTooltip('Equalizer'));
+    await settle(tester);
+    expect(find.textContaining('Eigener Klang'), findsNothing, reason: 'it is not known where the sound comes out');
+
+    app.outputs.add((id: 'name:Box', name: 'Box'));
+    await settle(tester);
+    await tester.tap(find.text('Eigener Klang für „Box“'));
+    await settle(tester);
+    await tester.tap(find.text('Equalizer verwenden'));
+    await settle(tester);
+    AppSettings settings() => app.container.read(currentSettingsProvider);
+    expect((settings().equalizer.enabled, settings().soundOf('name:Box').equalizer.enabled), (false, true));
+
+    app.outputs.add((id: 'wired', name: null));
+    await settle(tester);
+    expect(find.text('Eigener Klang für „Kabelkopfhörer“'), findsOneWidget);
+    expect(tester.widgetList<SwitchListTile>(find.byType(SwitchListTile)).map((tile) => tile.value), [false, false]);
+
+    app.outputs.add((id: 'name:Box', name: 'Box'));
+    await settle(tester);
+    await tester.tap(find.text('Eigener Klang für „Box“'));
+    await settle(tester);
+    await tester.tap(find.text('Löschen'));
+    await settle(tester);
+    expect(settings().deviceSounds, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('duplicates are listed with their location and can be played', (tester) async {
     final song = testFile('Blaue Stunde', artist: 'Müller');
     await launch(

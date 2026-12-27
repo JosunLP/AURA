@@ -20,4 +20,18 @@ void main() {
     expect(broken.toJson(), const AppSettings().toJson());
     expect(AppSettings.fromJson({'accentHue': 5000}).accentHue, 360);
   });
+
+  test('a device can have a sound of its own', () {
+    const general = AppSettings(balance: 0.5);
+    expect(general.withSound('car', (s) => s.copyWith(mono: true)).mono, isTrue, reason: 'nothing of its own yet');
+
+    final own = general.withOwnSound('car', own: true).withSound('car', (s) => s.copyWith(mono: true));
+    expect((own.mono, own.soundOf(null).mono, own.soundOf('speaker').mono), (false, false, false));
+    expect((own.soundOf('car').mono, own.soundOf('car').balance), (true, 0.5));
+    expect(AppSettings.fromJson(own.toJson()).toJson(), own.toJson());
+    expect(own.withOwnSound('car', own: false).toJson(), general.toJson());
+
+    final broken = own.toJson()..['deviceSounds'] = {'car': 7};
+    expect(AppSettings.fromJson(broken).toJson(), general.toJson());
+  });
 }

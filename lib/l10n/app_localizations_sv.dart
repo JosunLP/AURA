@@ -352,6 +352,23 @@ class AppLocalizationsSv extends AppLocalizations {
   String get limitItems => 'Högsta antal låtar';
 
   @override
+  String ownSound(String device) {
+    return 'Eget ljud för ”$device”';
+  }
+
+  @override
+  String get ownSoundHint => 'Equalizer, balans och mono gäller då bara för den här enheten';
+
+  @override
+  String get ownSoundDeleted => 'Enhetens ljudinställningar tas bort och de allmänna gäller igen.';
+
+  @override
+  String get outputSpeaker => 'Högtalare';
+
+  @override
+  String get outputWired => 'Trådbundna hörlurar';
+
+  @override
   String get eqEnabled => 'Använd equalizer';
 
   @override

@@ -8,7 +8,7 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 |---|---|
 | 2 | Bedienmodi Einfach, Standard, Experte |
 | 3 | P0-Formate, Hintergrundwiedergabe, Gapless, Crossfade, Warteschlange, Wiederholen, Tempo ohne Tonhöhenänderung, Sleep-Timer mit Ausblenden, ReplayGain, Fortsetzen nach Neustart, reiner und intelligenter Zufall, Kapitel, CUE-Dateien und eingebettete Cuesheets, deren Titel ab 10 Minuten Gesamtlänge als eigene Einträge in der Bibliothek stehen, Lesezeichen, A-B-Wiederholung, „Öffnen mit“ unter Android und iOS, Songtexte aus Tags und LRC-Dateien, mitlaufend, wenn sie Zeitangaben enthalten |
-| 4 | Equalizer mit 10 Bändern und Presets, mit 31 Bändern und parametrisch (Expertenmodus), automatische Pegelkorrektur, Balance, Mono, Anzeige des tatsächlichen Audiopfads |
+| 4 | Equalizer mit 10 Bändern und Presets, mit 31 Bändern und parametrisch (Expertenmodus), automatische Pegelkorrektur, Balance, Mono, eigener Klang je Kopfhörer oder Lautsprecher, Anzeige des tatsächlichen Audiopfads |
 | 6 | Inkrementeller Scan mit Erkennung verschobener Dateien, Alben, Künstler, Genres, Ordner, Hörbücher und Podcasts, Tag-Editor für MP3, FLAC, M4A/M4B, Ogg Vorbis, Opus, WAV und AIFF (einzeln und je Album, mit Cover), Liste doppelter Titel |
 | 7 | Fehlertolerante Suche, eigene und intelligente Playlists mit visuellem Regel-Editor, automatische Mixe |
 | – | Deutsch, Englisch und Schwedisch; Englisch für alle anderen Gerätesprachen; Sprachwahl in der App |
@@ -25,7 +25,8 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
   Lizenzprüfung für libmpv/FFmpeg.
 - **Wiedergabe:** CUE-Dateien neben der Musik ab Android 10; das System zeigt sie Apps nicht, dort wirken nur eingebettete Cuesheets (FLAC, Ogg). Stille zu überspringen ist mit den fertigen Bibliotheken von media_kit nicht möglich: Sie enthalten
   für Android und iOS von den Klangfiltern aus FFmpeg nur `equalizer`. Nötig wäre ein eigener Build von libmpv.
-- **Audio:** Geräteprofile.
+- **Audio:** Sind unter Android mehrere Geräte zugleich verbunden, rät AURA, welches spielt (Bluetooth vor Kabel vor
+  Lautsprecher).
 - **Bibliothek:** Duplikate aus der App heraus löschen, weitere Ordner und SD-Karten unter iOS bzw. ohne MediaStore.
 - **Video** (Kapitel 5).
 - **System:** Widgets, Android Auto, CarPlay, Kurzbefehle. Das Cover auf dem Sperrbildschirm ist

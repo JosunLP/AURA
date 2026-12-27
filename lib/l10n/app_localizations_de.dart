@@ -353,6 +353,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get limitItems => 'Höchstzahl an Titeln';
 
   @override
+  String ownSound(String device) {
+    return 'Eigener Klang für „$device“';
+  }
+
+  @override
+  String get ownSoundHint => 'Equalizer, Balance und Mono gelten dann nur für dieses Gerät';
+
+  @override
+  String get ownSoundDeleted => 'Die Klangeinstellungen dafür werden gelöscht, und es gelten wieder die allgemeinen.';
+
+  @override
+  String get outputSpeaker => 'Lautsprecher';
+
+  @override
+  String get outputWired => 'Kabelkopfhörer';
+
+  @override
   String get eqEnabled => 'Equalizer verwenden';
 
   @override

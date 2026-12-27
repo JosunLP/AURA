@@ -114,6 +114,18 @@
   "sortRating": "Rating",
   "sortRandom": "Random",
   "limitItems": "Maximum number of songs",
+  "ownSound": "Own sound for “{device}”",
+  "@ownSound": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "ownSoundHint": "Equalizer, balance and mono then only apply to this device",
+  "ownSoundDeleted": "Its sound settings are deleted, and the general ones apply again.",
+  "outputSpeaker": "Speaker",
+  "outputWired": "Wired headphones",
   "eqEnabled": "Use equalizer",
   "preset": "Preset",
   "custom": "Custom",

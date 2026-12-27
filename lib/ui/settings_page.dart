@@ -111,8 +111,8 @@ final class SettingsPage extends ConsumerWidget {
           SwitchListTile(
             title: Text(l10n.mono),
             subtitle: Text(l10n.monoHint),
-            value: settings.mono,
-            onChanged: (value) => update((s) => s.copyWith(mono: value)),
+            value: ref.watch(soundProvider.select((s) => s.mono)),
+            onChanged: (value) => updateSound(ref, (s) => s.copyWith(mono: value)),
           ),
           if (settings.uiMode == UiMode.expert) ...[_Header(l10n.smartShuffle), _Weights(settings.shuffleWeights)],
           if (settings.uiMode != UiMode.simple) ...[

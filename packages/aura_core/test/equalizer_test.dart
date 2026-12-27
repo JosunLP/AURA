@@ -104,10 +104,10 @@ void main() {
   });
 
   test('balance and mono work without the equalizer', () {
-    expect(const AppSettings().filters, isEmpty);
-    expect(const AppSettings(balance: -0.5).filters, endsWith(':g=-6.021:c=FR]'));
-    expect(const AppSettings(balance: 1).filters, endsWith(':g=-120.000:c=FL]'));
-    expect(const AppSettings(mono: true).filters, 'format=channels=mono,format=channels=stereo');
+    expect(const SoundSettings().filters, isEmpty);
+    expect(const SoundSettings(balance: -0.5).filters, endsWith(':g=-6.021:c=FR]'));
+    expect(const SoundSettings(balance: 1).filters, endsWith(':g=-120.000:c=FL]'));
+    expect(const SoundSettings(mono: true).filters, 'format=channels=mono,format=channels=stereo');
     expect(AppSettings.fromJson({'balance': 7}).balance, 1);
   });
 
