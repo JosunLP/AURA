@@ -65,12 +65,12 @@ final class _Copy extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final file = item.file;
-    final format = p.extension(file.path).replaceFirst('.', '').toUpperCase();
+    final format = p.extension(file.audioPath).replaceFirst('.', '').toUpperCase();
     final megabytes = MaterialLocalizations.of(context).formatDecimal((file.sizeBytes / 1e6).ceil());
     return ListTile(
-      title: Text([format, '$megabytes MB', formatDuration(file.duration)].join(' · ')),
+      title: Text([format, if (!file.isPassage) '$megabytes MB', formatDuration(file.duration)].join(' · ')),
       // In full, since the location is what tells copies apart.
-      subtitle: Text(file.path),
+      subtitle: Text(file.audioPath),
       trailing: IconButton(
         icon: const Icon(Icons.more_vert),
         tooltip: l10n.more,

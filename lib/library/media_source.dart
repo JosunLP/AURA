@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'cue_tracks.dart';
 import 'folder_scanner.dart';
 import 'lyrics_loader.dart';
 import 'tag_edit.dart';
@@ -69,16 +70,17 @@ final class MediaStoreSource implements MediaSource {
     await _finishInterruptedEdit();
     final rows = await _channel.invokeListMethod<Map<Object?, Object?>>('scan');
     final files = [for (final row in rows!) _toFile(row)];
-    if (!files.any((file) => isRiff(file.path))) return files;
-    return Isolate.run(() => [for (final file in files) withRiffTags(File(file.path), file)]);
+    return Isolate.run(
+      () => [for (final file in files) ...withCueTracks(File(file.path), withRiffTags(File(file.path), file))],
+    );
   }
 
   @override
-  String playableUri(ScannedFile file) => file.uri;
+  String playableUri(ScannedFile file) => file.isPassage ? passageUri(file.audioPath, file) : file.uri;
 
   @override
   Future<Uint8List?> artwork(ScannedFile file) async {
-    final path = file.path;
+    final path = file.audioPath;
     final cover = await _channel.invokeMethod<Uint8List>('artwork', file.uri);
     return cover ?? (isRiff(path) ? await Isolate.run(() => readArtwork(File(path))) : null);
   }
@@ -86,7 +88,7 @@ final class MediaStoreSource implements MediaSource {
   /// Most Android versions let the app open the file itself. Where that is refused, the tags are read from a copy.
   @override
   Future<Lyrics?> lyrics(ScannedFile file) async {
-    final path = file.path;
+    final path = file.audioPath;
     try {
       return await Isolate.run(() => loadLyrics(File(path)));
     } on FileSystemException {
@@ -105,8 +107,8 @@ final class MediaStoreSource implements MediaSource {
   /// Android 11 and later may hide files that are no media from the app; those inside of tags always work.
   @override
   Future<List<Chapter>> cueSheet(ScannedFile file) {
-    final path = file.path;
-    return Isolate.run(() => loadCueSheet(File(path)));
+    final path = file.audioPath;
+    return Isolate.run(() => loadCueSheet(File(path))?.chapters ?? const []);
   }
 
   @override
@@ -223,24 +225,26 @@ final class FolderSource implements MediaSource {
   }
 
   @override
-  String playableUri(ScannedFile file) => '${root.path}/${file.path}';
+  String playableUri(ScannedFile file) => file.isPassage ? passageUri(_pathOf(file), file) : _pathOf(file);
+
+  String _pathOf(ScannedFile file) => '${root.path}/${file.audioPath}';
 
   @override
   Future<Uint8List?> artwork(ScannedFile file) {
-    final path = playableUri(file);
+    final path = _pathOf(file);
     return Isolate.run(() => readArtwork(File(path)));
   }
 
   @override
   Future<Lyrics?> lyrics(ScannedFile file) {
-    final path = playableUri(file);
+    final path = _pathOf(file);
     return Isolate.run(() => loadLyrics(File(path)));
   }
 
   @override
   Future<List<Chapter>> cueSheet(ScannedFile file) {
-    final path = playableUri(file);
-    return Isolate.run(() => loadCueSheet(File(path)));
+    final path = _pathOf(file);
+    return Isolate.run(() => loadCueSheet(File(path))?.chapters ?? const []);
   }
 
   @override
@@ -258,7 +262,7 @@ final class FolderSource implements MediaSource {
 
   @override
   Future<void> editTags(ScannedFile file, Map<TagKey, String> changes, {CoverChange? cover}) async {
-    final path = playableUri(file);
+    final path = _pathOf(file);
     // Hidden, so that a scan leaves it out; in the same folder, so that renaming replaces the file in one step.
     final edited = File(p.join(p.dirname(path), '.aura-edit${p.extension(path)}'));
     try {

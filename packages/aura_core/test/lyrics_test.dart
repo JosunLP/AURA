@@ -88,6 +88,15 @@ void main() {
       expect(read('mp3', const [1, 2]), isNull);
     });
 
+    test('cue sheets are found where lyrics are', () {
+      String? cue(String extension, List<int> content) =>
+          readEmbeddedCueSheet(File('${dir.path}/c.$extension')..writeAsBytesSync(content));
+      expect(cue('flac', _flac(['TITLE=x', 'cuesheet=TITLE "Größe"\nFILE'])), 'TITLE "Größe"\nFILE');
+      expect(cue('flac', _flac(['TITLE=x'])), isNull);
+      expect(cue('flac', const [1, 2]), isNull);
+      expect(cue('mp3', const [1, 2]), isNull);
+    });
+
     test('WAV', () {
       List<int> chunk(String id, List<int> data) => [
         ...latin1.encode(id),

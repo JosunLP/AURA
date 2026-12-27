@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:aura/library/folder_scanner.dart';
 import 'package:aura/library/media_source.dart';
@@ -88,6 +90,42 @@ void main() {
     }
     expect(await source.cueSheet(const ScannedFile(path: 'c.flac', uri: '', title: '')), isEmpty);
     expect(await source.scan(const {}), hasLength(2), reason: 'cue sheets are no music');
+  });
+
+  test('an album in one file becomes its tracks, and one file again without the cue sheet', () async {
+    List<int> chunk(String id, List<int> data) => [
+      ...id.codeUnits,
+      ...Uint8List(4)..buffer.asByteData().setUint32(0, data.length, Endian.little),
+      ...data,
+    ];
+    // 100 bytes a second make ten minutes affordable.
+    final format = Uint8List(16)..buffer.asByteData().setUint32(8, 100, Endian.little);
+    List<int> wav(int seconds) =>
+        chunk('RIFF', [...'WAVE'.codeUnits, ...chunk('fmt ', format), ...chunk('data', Uint8List(seconds * 100))]);
+    Directory('${root.path}/A#1').createSync();
+    final album = File('${root.path}/A#1/Band, Ü;%.wav')..writeAsBytesSync(wav(600));
+    File('${root.path}/short.wav').writeAsBytesSync(wav(300));
+    const sheet =
+        'PERFORMER "Band"\nTITLE "Album"\nFILE "x.wav" WAVE\nTRACK 01 AUDIO\nTITLE "Eins"\nINDEX 01 00:00:00\n'
+        'TRACK 02 AUDIO\nPERFORMER "Gast"\nINDEX 01 04:00:15\nTRACK 03 AUDIO\nINDEX 01 11:00:00';
+    write('A#1/Band, Ü;%.cue', sheet);
+    write('short.cue', sheet);
+
+    final source = FolderSource(root, canImport: true);
+    final found = await source.scan(const {});
+    final [one, two] = found.where((file) => file.isPassage).toList();
+    expect(found.where((file) => !file.isPassage).single.path, 'short.wav');
+    expect((one.title, one.artist, one.album, one.albumArtist, one.trackNumber), ('Eins', 'Band', 'Album', 'Band', 1));
+    expect((one.startMs, one.durationMs, two.startMs, two.durationMs), (0, 240200, 240200, 359800));
+    expect((two.title, two.artist, two.trackNumber), ('Band, Ü;% (2)', 'Gast', 2));
+    expect((two.path, two.audioPath, two.folder), ('A#1/Band, Ü;%.wav#02', 'A#1/Band, Ü;%.wav', 'A#1'));
+    expect(source.playableUri(two), 'edl://%${utf8.encode(album.path).length}%${album.path},240.2,359.8');
+    expect(canEditTags(two.path), isFalse);
+    expect(await source.artwork(two), isNull);
+    expect(await source.scan({for (final file in found) file.path: file}), unorderedEquals(found));
+
+    File('${root.path}/A#1/Band, Ü;%.cue').deleteSync();
+    expect((await source.scan(const {})).every((file) => !file.isPassage), isTrue);
   });
 
   test('imports never overwrite and cannot leave the folder', () async {

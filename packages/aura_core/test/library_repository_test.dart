@@ -99,9 +99,9 @@ void main() {
     final a = (await ids(repo))['A']!;
     await repo.setFavorite(a, true);
     await repo.close();
-    // Version 1 differed only in lacking this table.
+    // Version 1 lacked this table and this column.
     sqlite3.open(path.path)
-      ..execute('DROP TABLE bookmarks; PRAGMA user_version = 1;')
+      ..execute('DROP TABLE bookmarks; ALTER TABLE media_items DROP COLUMN start_ms; PRAGMA user_version = 1;')
       ..close();
 
     repo = LibraryRepository(NativeDatabase(path));
@@ -109,6 +109,11 @@ void main() {
     expect((await stats(repo, a)).favorite, isTrue);
     await repo.addBookmark(a, const Duration(seconds: 1));
     expect(await repo.watchBookmarks(a).first, hasLength(1));
+    const track = ScannedFile(path: 'x.flac#02', uri: 'x.flac', title: 'T', startMs: 5000, durationMs: 9);
+    await repo.applyScan([track]);
+    final stored = (await repo.watchItems().first).single.file;
+    expect(stored, track);
+    expect((stored.isPassage, stored.audioPath, stored.fileName), (true, 'x.flac', 'x.flac#02'));
   });
 
   test('clearing the history removes counts, progress and session but keeps favourites', () async {

@@ -2,11 +2,16 @@
 library;
 
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:aura/library/cue_tracks.dart';
 import 'package:aura/playback/crossfade_engine.dart';
 import 'package:aura/playback/mpv_engine.dart';
+import 'package:aura_core/aura_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_kit/media_kit.dart';
+
+import 'sound_checks.dart';
 
 /// Runs against the real libmpv with generated files. Needs `libmpv` and `ffmpeg` (see README).
 void main() {
@@ -89,6 +94,47 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
       expect(events.where((event) => event == 'failed'), hasLength(1), reason: path);
+    }
+  });
+
+  test('passages of one file play like files of their own, without a gap', () async {
+    for (final extension in ['flac', 'mp3', 'm4a']) {
+      final path = '${dir.path}/ä,b;%.$extension';
+      // The rising tone tells every position apart.
+      final made = Process.runSync('ffmpeg', [
+        '-v', 'error', '-y', '-f', 'lavfi', '-i', 'aevalsrc=0.5*sin(2*PI*(200*t+150*t*t)):s=44100:d=5', path, //
+      ]);
+      expect(made.exitCode, 0, reason: '${made.stderr}');
+      String passage(int start, int length) =>
+          passageUri(path, ScannedFile(path: '$path#01', uri: path, title: '', startMs: start, durationMs: length));
+
+      Future<(Int16List, List<Duration>)> record(String uri, [String? next]) async {
+        final output = File('${dir.path}/recorded');
+        final recorder = MpvEngine(
+          options: {'ao': 'pcm', 'ao-pcm-file': output.path, 'ao-pcm-waveheader': 'no', 'audio-format': 's16'},
+        );
+        final durations = <Duration>[];
+        recorder.duration.listen(durations.add);
+        await recorder.load(uri, next: next);
+        await recorder.completed.first.timeout(const Duration(seconds: 10));
+        await recorder.dispose();
+        await waitForSize(output, (2750 * 44.1 - 4).floor() * 2);
+        return (Int16List.sublistView(output.readAsBytesSync()), durations.where((d) => d > Duration.zero).toList());
+      }
+
+      final (whole, _) = await record(passage(1000, 2750));
+      final (parts, durations) = await record(passage(1000, 1500), passage(2500, 1250));
+      expect(durations, const [Duration(milliseconds: 1500), Duration(milliseconds: 1250)]);
+      expect(parts.length, closeTo(whole.length, 4), reason: extension);
+      // Behind the seam as well, the sound is where it would be without one, give or take a sample.
+      final (first, last) = (44100, parts.length - 5000);
+      for (final at in [first, last]) {
+        final shifts = [
+          for (var shift = -3; shift <= 3; shift++)
+            Iterable<int>.generate(1000).every((i) => (parts[at + i] - whole[at + i + shift]).abs() < 200),
+        ];
+        expect(shifts, contains(true), reason: '$extension at $at');
+      }
     }
   });
 

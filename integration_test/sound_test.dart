@@ -18,7 +18,10 @@ void main() {
   tearDownAll(() => File('${Directory.systemTemp.path}/sound_result.txt').writeAsStringSync('${binding.results}'));
   testWidgets(
     'sound settings',
-    (_) => checkSoundSettings(),
+    (_) async {
+      await checkSoundSettings();
+      await checkPassages();
+    },
     timeout: const Timeout(Duration(minutes: 5)), // there is none by default
   );
 }

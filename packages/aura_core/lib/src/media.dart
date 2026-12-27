@@ -1,6 +1,7 @@
 enum MediaKind { music, audiobook, podcast }
 
-/// What a platform scanner reports about one file. [path] identifies it; [uri] is how to open it and may change.
+/// What a platform scanner reports about one file, or about one track of it. [path] identifies it; [uri] is how to
+/// open the file and may change.
 final class ScannedFile {
   const ScannedFile({
     required this.path,
@@ -14,6 +15,7 @@ final class ScannedFile {
     this.year,
     this.trackNumber,
     this.discNumber,
+    this.startMs,
     this.durationMs = 0,
     this.sizeBytes = 0,
     this.modifiedAtMs = 0,
@@ -32,11 +34,19 @@ final class ScannedFile {
   final int? year;
   final int? trackNumber;
   final int? discNumber;
+
+  /// Where the track begins, if several share one file. Their [path] is then that of the file, `#` and a number.
+  final int? startMs;
   final int durationMs;
   final int sizeBytes;
   final int modifiedAtMs;
   final String mimeType;
   final MediaKind kind;
+
+  bool get isPassage => startMs != null;
+
+  /// The file itself, also for a track that is only a part of it.
+  String get audioPath => isPassage ? path.substring(0, path.lastIndexOf('#')) : path;
 
   String get fileName => path.substring(path.lastIndexOf('/') + 1);
 
@@ -49,7 +59,7 @@ final class ScannedFile {
 
   (Object?, Object?) get _fields => (
     (path, uri, title, artist, album, albumArtist, genre, composer),
-    (year, trackNumber, discNumber, durationMs, sizeBytes, modifiedAtMs, mimeType, kind),
+    (year, trackNumber, discNumber, startMs, durationMs, sizeBytes, modifiedAtMs, mimeType, kind),
   );
 
   @override

@@ -19,7 +19,7 @@ final class ArtworkCache {
   int _bytes = 0;
 
   Future<Uint8List?> of(ScannedFile file) {
-    final key = '${file.path}\u0000${file.modifiedAtMs}';
+    final key = '${file.audioPath}\u0000${file.modifiedAtMs}';
     final cached = _entries.remove(key);
     if (cached != null) {
       _entries[key] = cached; // most recently used

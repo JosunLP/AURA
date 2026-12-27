@@ -49,6 +49,8 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Equalizer einschalten, Preset „Bassanhebung“: Der Bass wird deutlich hörbar stärker.
 - [ ] Balance ganz nach links, dann nach rechts: Es klingt jeweils nur eine Seite.
 - [ ] Zwei aufeinanderfolgende Albumtitel gehen ohne Pause und ohne Blende ineinander über.
+- [ ] Ein Album in einer einzigen FLAC-Datei mit eingebettetem Cuesheet erscheint als einzelne Titel, die lückenlos
+  ineinander übergehen.
 - [ ] Der Songtext eines Titels mit eingebettetem Text wird angezeigt.
 
 ## Melden

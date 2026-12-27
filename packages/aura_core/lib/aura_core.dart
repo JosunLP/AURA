@@ -24,6 +24,7 @@ export 'src/tag_editor.dart'
         UneditableFileException,
         canEditTags,
         copyWithTags,
+        readEmbeddedCueSheet,
         readEmbeddedLyrics,
         readRiffTags;
 export 'src/text_folding.dart' show fold;

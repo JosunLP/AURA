@@ -3,7 +3,8 @@ import 'package:test/test.dart';
 
 void main() {
   List<(String, int)> parse(String text, [String name = 'Album.flac']) => [
-    for (final chapter in parseCueSheet(text, audioName: name)) (chapter.title, chapter.start.inMilliseconds),
+    for (final chapter in parseCueSheet(text, audioName: name)?.chapters ?? const <Chapter>[])
+      (chapter.title, chapter.start.inMilliseconds),
   ];
 
   test('tracks begin at index 01 and name guests', () {
@@ -14,6 +15,19 @@ void main() {
         '    INDEX 00 03:58:00\r\n    INDEX 01 04:01:37\r\n    INDEX 02 05:00:00\r\n'
         '  track 03 audio\r\n    index 1 75:00:74\r\n';
     expect(parse(sheet), [('Der "große" Tag', 0), ('Gast – Ohne Zeichen', 241493), ('', 4500987)]);
+  });
+
+  test('everything about the album and its tracks is read', () {
+    final sheet = parseCueSheet(
+      'REM GENRE "Post Rock"\nREM DATE 1999-05\nREM COMMENT "x"\nTITLE "Album"\nPERFORMER "Band"\nFILE "a.wav" WAVE\n'
+      'TRACK 05 AUDIO\nTITLE "Eins"\nINDEX 01 00:00:00\nTRACK 06 AUDIO\nPERFORMER "Gast"\nINDEX 01 02:00:00\n',
+      audioName: 'a.flac',
+    )!;
+    expect((sheet.title, sheet.artist, sheet.genre, sheet.year), ('Album', 'Band', 'Post Rock', 1999));
+    expect(sheet.tracks, [
+      (number: 5, title: 'Eins', artist: null, start: Duration.zero),
+      (number: 6, title: '', artist: 'Gast', start: const Duration(minutes: 2)),
+    ]);
   });
 
   test('of several files only the tracks of the right one count', () {

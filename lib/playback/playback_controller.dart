@@ -276,6 +276,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
   Future<void> _loadChapters() async {
     final entry = state.queue.current?.uid;
     final item = _current;
+    if (item != null && item.file.isPassage) return; // it is one of the tracks itself
     var chapters = await _engine.chapters();
     if (chapters.isEmpty && ref.mounted && item != null && !item.isGuest) {
       chapters = await ref.read(mediaSourceProvider).cueSheet(item.file);
