@@ -1,11 +1,15 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:isolate';
 
 import 'package:aura_core/aura_core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../playback/playback_controller.dart';
 import '../providers.dart';
+import 'folder_scanner.dart';
 
 /// A file another app asked to play. [file] describes it as far as the sender allows. [libraryUri] and
 /// [libraryPath] are what the library would call it, if that is known; they serve to recognise it, never to open it.
@@ -28,14 +32,10 @@ Future<void> playOpened(WidgetRef ref, OpenedFile opened) async {
 
 /// Files passed to the Android activity, including the one the app was started with.
 Stream<OpenedFile> androidOpenedFiles() {
-  const channel = MethodChannel('app.aura/opened');
-  final files = StreamController<OpenedFile>();
-  Future<void> take() async {
-    final row = await channel.invokeMapMethod<String, Object?>('take');
-    if (row == null) return;
+  return _openedFiles((row) async {
     final name = row['name'] as String? ?? '';
     final dot = name.lastIndexOf('.');
-    files.add((
+    return (
       file: ScannedFile(
         path: name,
         uri: row['uri']! as String,
@@ -47,7 +47,35 @@ Stream<OpenedFile> androidOpenedFiles() {
       ),
       libraryUri: row['libraryUri'] as String?,
       libraryPath: row['libraryPath'] as String?,
-    ));
+    );
+  });
+}
+
+/// Files passed to the iOS app, including the one it was started with. [library] is the folder of the music.
+Stream<OpenedFile> iosOpenedFiles(Directory library) => _openedFiles((row) async {
+  final path = row['path']! as String;
+  final root = library.path;
+  return Isolate.run(() {
+    final file = File(path);
+    String? libraryPath;
+    try {
+      // The system and Flutter may name the same folder differently.
+      final real = file.resolveSymbolicLinksSync();
+      final folder = Directory(root).resolveSymbolicLinksSync();
+      if (p.isWithin(folder, real)) libraryPath = p.relative(real, from: folder);
+    } on FileSystemException {
+      // Playing it will fail as well, with a message.
+    }
+    return (file: describeFile(file), libraryUri: null, libraryPath: libraryPath);
+  });
+});
+
+Stream<OpenedFile> _openedFiles(Future<OpenedFile> Function(Map<String, Object?>) describe) {
+  const channel = MethodChannel('app.aura/opened');
+  final files = StreamController<OpenedFile>();
+  Future<void> take() async {
+    final row = await channel.invokeMapMethod<String, Object?>('take');
+    if (row != null) files.add(await describe(row));
   }
 
   channel.setMethodCallHandler((_) => take());
