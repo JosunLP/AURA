@@ -13,13 +13,17 @@ import 'playback_controller.dart';
 /// The library as a car shows it: lists within lists, each found by a path like `group/album/key`. A song in a list
 /// has the path of that list followed by its id, so that the rest of the list plays after it.
 final class CarLibrary {
-  CarLibrary(this._container);
+  CarLibrary(this._container, {this.onChanged});
+
+  /// Called when lists handed out earlier may be out of date.
+  final void Function()? onChanged;
 
   /// More would only distract the driver.
   static const _maxHits = 50;
 
   final ProviderContainer _container;
-  bool _connected = false;
+  late final Future<void> _connection = _connect();
+  bool _justScanned = false;
 
   AppLocalizations get _l10n {
     final language = _container.read(currentSettingsProvider).language;
@@ -31,16 +35,26 @@ final class CarLibrary {
   }
 
   /// A car may be the first to ask for anything, long before there is a user interface.
-  Future<void> _load() async {
-    if (!_connected) {
-      _connected = true;
-      _container
-        ..listen(settingsProvider, (_, _) {})
-        ..listen(libraryProvider, (_, _) {})
-        ..listen(playlistsProvider, (_, _) {})
-        ..listen(smartPlaylistsProvider, (_, _) {});
-      if ((await _container.read(itemsProvider.future)).isEmpty) await _container.read(scanProvider.notifier).refresh();
+  Future<void> _connect() async {
+    void changed(AsyncValue<Object>? before, AsyncValue<Object> now) {
+      if (before != null && before.hasValue && now.hasValue) onChanged?.call();
     }
+
+    _container
+      ..listen(settingsProvider, (_, _) {})
+      ..listen(libraryProvider, (_, _) {})
+      ..listen(itemsProvider, changed)
+      ..listen(playlistsProvider, changed)
+      ..listen(smartPlaylistsProvider, changed);
+    if ((await _container.read(itemsProvider.future)).isEmpty) {
+      // Without it, the lists are empty, but there are lists.
+      await _container.read(scanProvider.notifier).refresh().catchError((Object _) {});
+      _justScanned = true;
+    }
+  }
+
+  Future<void> _load() async {
+    await _connection;
     await _container.read(settingsProvider.future);
     await _container.read(itemsProvider.future);
     await _container.read(statsProvider.future);
@@ -51,15 +65,24 @@ final class CarLibrary {
   Future<List<system.MediaItem>> children(String parentId) async {
     await _load();
     final l10n = _l10n;
-    system.MediaItem folder(List<String> path, String title, [String? subtitle]) =>
-        system.MediaItem(id: _join(path), title: title, artist: subtitle, playable: false);
+    system.MediaItem folder(List<String> path, String title, {String? subtitle, MediaItem? cover}) =>
+        system.MediaItem(id: _join(path), title: title, artist: subtitle, artUri: _cover(cover), playable: false);
     List<system.MediaItem> groups(Iterable<MediaGroup> groups, List<String> path) => [
-      for (final group in groups) folder([...path, group.key], group.name ?? l10n.unknown, group.subtitle),
+      for (final group in groups)
+        folder(
+          [...path, group.key],
+          group.name ?? l10n.unknown,
+          subtitle: group.subtitle,
+          cover: group.items.firstOrNull,
+        ),
     ];
 
     final path = _split(parentId);
     // Every car begins here. New music is otherwise only looked for when the app is opened.
-    if (path case [system.AudioService.browsableRootId]) _container.read(scanProvider.notifier).refresh().ignore();
+    if (path case [system.AudioService.browsableRootId]) {
+      if (!_justScanned) _container.read(scanProvider.notifier).refresh().ignore();
+      _justScanned = false;
+    }
     return switch (path) {
       // A car has room for four of them.
       [system.AudioService.browsableRootId] => [
@@ -77,9 +100,13 @@ final class CarLibrary {
       ],
       ['playlists'] => [
         for (final playlist in _container.read(playlistsProvider).value ?? const <Playlist>[])
-          folder(['playlist', '${playlist.id}'], playlist.name),
+          folder(
+            ['playlist', '${playlist.id}'],
+            playlist.name,
+            cover: _items(['playlist', '${playlist.id}']).firstOrNull,
+          ),
         for (final playlist in _container.read(smartPlaylistsProvider).value ?? const <SmartPlaylist>[])
-          folder(['smart', '${playlist.id}'], playlist.name),
+          folder(['smart', '${playlist.id}'], playlist.name, cover: _items(['smart', '${playlist.id}']).firstOrNull),
       ],
       ['library'] => [
         folder(['group', GroupKind.artist.name], l10n.artists),
@@ -132,7 +159,19 @@ final class CarLibrary {
     artist: item.artist,
     album: item.album,
     duration: item.file.duration,
+    artUri: _cover(item),
   );
+
+  /// Where a car finds the cover; see Covers.kt. It keeps what it has seen, so an edited file gets a new address.
+  static Uri? _cover(MediaItem? item) => switch (Uri.tryParse(item?.file.uri ?? '')) {
+    Uri(scheme: 'content', host: 'media', pathSegments: [..., final id]) => Uri(
+      scheme: 'content',
+      host: 'app.aura.player.covers',
+      path: '/$id',
+      query: '${item!.file.modifiedAtMs}',
+    ),
+    _ => null,
+  };
 
   /// What the list at [path] contains; nothing if there is no such list, or not any more.
   List<MediaItem> _items(List<String> path) {

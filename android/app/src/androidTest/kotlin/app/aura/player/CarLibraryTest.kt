@@ -6,6 +6,10 @@ import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.net.Uri
 import android.os.Process
 import android.provider.MediaStore
 import android.support.v4.media.MediaBrowserCompat
@@ -15,6 +19,7 @@ import android.support.v4.media.session.PlaybackStateCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.CountDownLatch
@@ -38,7 +43,7 @@ class CarLibraryTest {
 
     @Test
     fun aCarFindsAndPlaysMusic() {
-        val song = addSong("Testton")
+        val added = mutableListOf(addSong("Testton"))
         val connected = CountDownLatch(1)
         lateinit var browser: MediaBrowserCompat
         onMainThread {
@@ -64,6 +69,28 @@ class CarLibraryTest {
             }
             assertTrue(songs.single().isPlayable)
 
+            // Added while the car shows the list, which is brought up to date when the search has found it.
+            val current = LinkedBlockingQueue<List<MediaItem>>()
+            onMainThread {
+                browser.subscribe(
+                    "songs",
+                    object : MediaBrowserCompat.SubscriptionCallback() {
+                        override fun onChildrenLoaded(parentId: String, children: List<MediaItem>) {
+                            current += children
+                        }
+                    },
+                )
+            }
+            added += addSongWithCover("Mit Cover")
+            val withCover = eventually("the open list shows the new song") {
+                browser.children(browser.root)
+                current.poll()?.firstOrNull { it.description.title == "Mit Cover" }
+            }
+            val cover = checkNotNull(withCover.description.iconUri) { "No address for the cover" }
+            val image = context.contentResolver.openInputStream(cover).use { BitmapFactory.decodeStream(it) }
+            val color = image.getPixel(image.width / 2, image.height / 2)
+            assertTrue("the cover is red", Color.red(color) > 200 && Color.blue(color) < 60)
+
             val controller = MediaControllerCompat(context, browser.sessionToken)
             controller.transportControls.playFromMediaId(songs.single().mediaId, null)
             eventually("the song plays") {
@@ -76,7 +103,7 @@ class CarLibraryTest {
             }
         } finally {
             onMainThread { browser.disconnect() }
-            context.contentResolver.delete(song, null, null)
+            for (song in added) context.contentResolver.delete(song, null, null)
         }
     }
 
@@ -136,21 +163,46 @@ class CarLibraryTest {
     }
 
     /** Twenty seconds of silence. */
-    private fun addSong(title: String) = context.contentResolver.run {
+    private fun addSong(title: String): Uri {
         val rate = 8000
         val size = 20 * rate * 2
         val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
             .put("RIFF".toByteArray()).putInt(36 + size).put("WAVEfmt ".toByteArray()).putInt(16)
             .putShort(1).putShort(1).putInt(rate).putInt(rate * 2).putShort(2).putShort(16)
             .put("data".toByteArray()).putInt(size)
+        return addFile("$title.wav", "audio/x-wav", header.array() + ByteArray(size))
+    }
+
+    /** An MP3 file with a red cover, one second long and silent. */
+    private fun addSongWithCover(title: String): Uri {
+        val cover = ByteArrayOutputStream()
+        Bitmap.createBitmap(400, 400, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
+            .compress(Bitmap.CompressFormat.PNG, 100, cover)
+        val tags = frame("TIT2", byteArrayOf(0) + title.toByteArray()) +
+            frame("APIC", byteArrayOf(0) + "image/png".toByteArray() + byteArrayOf(0, 3, 0) + cover.toByteArray())
+        val size = ByteArray(4) { (tags.size shr (21 - 7 * it) and 0x7f).toByte() }
+        // MPEG 1, layer 3, 128 kbit/s, 44.1 kHz
+        val silence = ByteArray(417).also { byteArrayOf(-1, -5, 0x90.toByte(), 0).copyInto(it) }
+        val sound = ByteArrayOutputStream().apply { repeat(38) { write(silence) } }
+        return addFile(
+            "$title.mp3",
+            "audio/mpeg",
+            "ID3".toByteArray() + byteArrayOf(3, 0, 0) + size + tags + sound.toByteArray(),
+        )
+    }
+
+    private fun frame(id: String, content: ByteArray) =
+        id.toByteArray() + ByteBuffer.allocate(6).putInt(content.size).array() + content
+
+    private fun addFile(name: String, type: String, content: ByteArray): Uri = context.contentResolver.run {
         val values = ContentValues().apply {
-            put(MediaStore.Audio.Media.DISPLAY_NAME, "$title.wav")
-            put(MediaStore.Audio.Media.MIME_TYPE, "audio/x-wav")
+            put(MediaStore.Audio.Media.DISPLAY_NAME, name)
+            put(MediaStore.Audio.Media.MIME_TYPE, type)
             put(MediaStore.Audio.Media.RELATIVE_PATH, "Music")
             put(MediaStore.Audio.Media.IS_PENDING, 1)
         }
         val uri = checkNotNull(insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values))
-        checkNotNull(openOutputStream(uri)).use { it.write(header.array() + ByteArray(size)) }
+        checkNotNull(openOutputStream(uri)).use { it.write(content) }
         update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null)
         uri
     }

@@ -64,6 +64,6 @@ Verlass, und eine Änderung wäre sonst in der Bibliothek nicht zu sehen.
   Titel. Bewusste Eingaben wie Favoriten werden weiterhin gespeichert.
 - Der Dienst von `audio_service`, der die Bibliothek für Android Auto auflistet, würde jeder App auf dem Gerät
   antworten. Er ist deshalb nicht erreichbar; davor steht `CarLibrary.kt` und prüft die Signatur des Aufrufers. Ein Test
-  auf dem Emulator versucht den Zugriff mit einer fremden App.
+  auf dem Emulator versucht den Zugriff mit einer fremden App. Für die Cover (`Covers.kt`) gilt dasselbe.
 - Tags, Cover und Sicherungsdateien gelten als nicht vertrauenswürdig: Fehler darin dürfen weder den Scan abbrechen noch
   Daten verändern.

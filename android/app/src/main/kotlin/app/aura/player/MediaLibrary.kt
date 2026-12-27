@@ -65,7 +65,9 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
                 "hasAccess" -> result.success(hasAccess())
                 "requestAccess" -> requestAccess(result)
                 "scan" -> scanner.execute { answer(result) { scan() } }
-                "artwork" -> artwork.execute { answer(result) { artwork(Uri.parse(call.arguments as String)) } }
+                "artwork" -> artwork.execute {
+                    answer(result) { artworkOf(context, Uri.parse(call.arguments as String)) }
+                }
                 "requestEdit" -> requestEdit(result, call.arguments<List<String>>()!!.map(Uri::parse))
                 "copyOut" -> scanner.execute {
                     answer(result) {
@@ -297,29 +299,28 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
     private fun Cursor.number(column: String): Long? =
         getColumnIndexOrThrow(column).let { if (isNull(it)) null else getLong(it) }
 
-    /** `null` if there is no cover; that is common and not an error. */
-    private fun artwork(uri: Uri): ByteArray? = try {
-        // Files opened from other apps are not in the index, which makes the thumbnails.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && uri.authority == MediaStore.AUTHORITY) {
-            val bitmap = resolver.loadThumbnail(uri, Size(ARTWORK_PIXELS, ARTWORK_PIXELS), null)
-            ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
-        } else {
-            val retriever = MediaMetadataRetriever()
-            try {
-                retriever.setDataSource(context, uri)
-                retriever.embeddedPicture
-            } finally {
-                retriever.release()
-            }
-        }
-    } catch (_: Exception) {
-        null
-    }
-
     private companion object {
         const val REQUEST_CODE = 0x4155
         const val EDIT_REQUEST_CODE = 0x4156
-        const val ARTWORK_PIXELS = 800
         const val UNKNOWN = "<unknown>"
     }
+}
+
+/** `null` if there is no cover; that is common and not an error. */
+fun artworkOf(context: Context, uri: Uri, pixels: Int = 800): ByteArray? = try {
+    // Files opened from other apps are not in the index, which makes the thumbnails.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && uri.authority == MediaStore.AUTHORITY) {
+        val bitmap = context.contentResolver.loadThumbnail(uri, Size(pixels, pixels), null)
+        ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
+    } else {
+        val retriever = MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(context, uri)
+            retriever.embeddedPicture
+        } finally {
+            retriever.release()
+        }
+    }
+} catch (_: Exception) {
+    null
 }
