@@ -64,7 +64,7 @@ final class Artwork extends ConsumerWidget {
               ? _Placeholder(seed: 0)
               : LayoutBuilder(
                   builder: (context, constraints) {
-                    final pixels = (constraints.biggest.shortestSide * MediaQuery.devicePixelRatioOf(context)).ceil();
+                    final pixels = (constraints.biggest.longestSide * MediaQuery.devicePixelRatioOf(context)).ceil();
                     final placeholder = _Placeholder(seed: (item.album ?? item.title).hashCode);
                     return FutureBuilder(
                       key: ValueKey(item.id),

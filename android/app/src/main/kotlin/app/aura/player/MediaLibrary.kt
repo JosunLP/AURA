@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.Activity
 import android.app.RecoverableSecurityException
 import android.content.ContentUris
+import android.content.Context
+import android.content.Intent
 import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.database.Cursor
@@ -18,7 +20,9 @@ import android.provider.MediaStore
 import android.provider.MediaStore.Audio.Media
 import android.util.Size
 import androidx.annotation.RequiresApi
-import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -26,17 +30,23 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
-/** Reads the system's media index for Dart's `MediaStoreSource`. */
-class MediaLibrary(private val activity: Activity, messenger: BinaryMessenger) {
-    private val channel = MethodChannel(messenger, "app.aura/media")
-    private val resolver = activity.applicationContext.contentResolver
+/**
+ * Reads the system's media index for Dart's `MediaStoreSource`. Works without an activity, too, as when a car starts
+ * the app; only what has to be asked of the user needs one.
+ */
+class MediaLibrary : FlutterPlugin, ActivityAware {
+    private lateinit var context: Context
+    private lateinit var channel: MethodChannel
+    private val resolver get() = context.contentResolver
+    private var activity: ActivityPluginBinding? = null
 
     /** Separate threads, so that covers keep appearing while a large library is being scanned. */
-    private val scanner = Executors.newSingleThreadExecutor()
-    private val artwork = Executors.newFixedThreadPool(2)
+    private lateinit var scanner: ExecutorService
+    private lateinit var artwork: ExecutorService
     private val main = Handler(Looper.getMainLooper())
     private var pendingRequest: MethodChannel.Result? = null
     private var pendingEdit: Pair<MethodChannel.Result, List<Uri>>? = null
@@ -45,7 +55,11 @@ class MediaLibrary(private val activity: Activity, messenger: BinaryMessenger) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_AUDIO
         else Manifest.permission.READ_EXTERNAL_STORAGE
 
-    init {
+    override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        context = binding.applicationContext
+        scanner = Executors.newSingleThreadExecutor()
+        artwork = Executors.newFixedThreadPool(2)
+        channel = MethodChannel(binding.binaryMessenger, "app.aura/media")
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "hasAccess" -> result.success(hasAccess())
@@ -72,10 +86,27 @@ class MediaLibrary(private val activity: Activity, messenger: BinaryMessenger) {
         }
     }
 
-    fun close() {
+    override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel.setMethodCallHandler(null)
         scanner.shutdown()
         artwork.shutdown()
+    }
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        activity = binding
+        binding.addRequestPermissionsResultListener(::onPermissionResult)
+        binding.addActivityResultListener(::onActivityResult)
+    }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = onAttachedToActivity(binding)
+
+    override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
+
+    /** Nobody is left to answer. */
+    override fun onDetachedFromActivity() {
+        activity = null
+        finishAccessRequest()
+        finishEditRequest(false)
     }
 
     private fun answer(result: MethodChannel.Result, action: () -> Any?) {
@@ -85,26 +116,35 @@ class MediaLibrary(private val activity: Activity, messenger: BinaryMessenger) {
         }
     }
 
-    private fun hasAccess() = activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+    private fun hasAccess() = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     private fun requestAccess(result: MethodChannel.Result) {
         if (hasAccess()) return result.success(true)
-        pendingRequest?.success(false)
+        val activity = activity?.activity ?: return result.success(false)
+        finishAccessRequest()
         pendingRequest = result
         activity.requestPermissions(arrayOf(permission), REQUEST_CODE)
     }
 
-    fun onPermissionResult(requestCode: Int) {
-        if (requestCode == EDIT_REQUEST_CODE) return finishEditRequest(mayWriteStorage())
-        if (requestCode != REQUEST_CODE) return
+    private fun finishAccessRequest() {
         pendingRequest?.success(hasAccess())
         pendingRequest = null
+    }
+
+    @Suppress("UNUSED_PARAMETER") // The system can say it more simply.
+    private fun onPermissionResult(requestCode: Int, permissions: Array<String>, results: IntArray): Boolean {
+        when (requestCode) {
+            EDIT_REQUEST_CODE -> finishEditRequest(mayWriteStorage())
+            REQUEST_CODE -> finishAccessRequest()
+            else -> return false
+        }
+        return true
     }
 
     // ---- Changing files. Every system version has its own way of asking the user.
 
     private fun mayWriteStorage() =
-        activity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
     private fun requestEdit(result: MethodChannel.Result, uris: List<Uri>) {
         finishEditRequest(false)
@@ -115,7 +155,7 @@ class MediaLibrary(private val activity: Activity, messenger: BinaryMessenger) {
                     ask(MediaStore.createWriteRequest(resolver, uris).intentSender)
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> requestNextEdit(uris)
                 mayWriteStorage() -> finishEditRequest(true)
-                else -> activity.requestPermissions(
+                else -> requireActivity().requestPermissions(
                     arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
                     EDIT_REQUEST_CODE,
                 )
@@ -140,10 +180,13 @@ class MediaLibrary(private val activity: Activity, messenger: BinaryMessenger) {
     }
 
     private fun ask(sender: IntentSender) =
-        activity.startIntentSenderForResult(sender, EDIT_REQUEST_CODE, null, 0, 0, 0)
+        requireActivity().startIntentSenderForResult(sender, EDIT_REQUEST_CODE, null, 0, 0, 0)
 
-    fun onActivityResult(requestCode: Int, resultCode: Int) {
-        if (requestCode != EDIT_REQUEST_CODE) return
+    private fun requireActivity() = checkNotNull(activity).activity
+
+    @Suppress("UNUSED_PARAMETER") // There is no data.
+    private fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
+        if (requestCode != EDIT_REQUEST_CODE) return false
         val granted = resultCode == Activity.RESULT_OK
         val uris = pendingEdit?.second
         if (granted && uris != null && Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
@@ -155,6 +198,7 @@ class MediaLibrary(private val activity: Activity, messenger: BinaryMessenger) {
         } else {
             finishEditRequest(granted)
         }
+        return true
     }
 
     private fun finishEditRequest(granted: Boolean) {
@@ -183,7 +227,7 @@ class MediaLibrary(private val activity: Activity, messenger: BinaryMessenger) {
             }
         }
         val indexed = CountDownLatch(1)
-        MediaScannerConnection.scanFile(activity.applicationContext, arrayOf(path), null) { _, _ ->
+        MediaScannerConnection.scanFile(context, arrayOf(path), null) { _, _ ->
             indexed.countDown()
         }
         indexed.await(10, TimeUnit.SECONDS)
@@ -262,7 +306,7 @@ class MediaLibrary(private val activity: Activity, messenger: BinaryMessenger) {
         } else {
             val retriever = MediaMetadataRetriever()
             try {
-                retriever.setDataSource(activity.applicationContext, uri)
+                retriever.setDataSource(context, uri)
                 retriever.embeddedPicture
             } finally {
                 retriever.release()

@@ -62,5 +62,8 @@ Verlass, und eine Änderung wäre sonst in der Bibliothek nicht zu sehen.
 - Cloud-Sicherungen der App-Daten durch Android sind ausgeschlossen.
 - Im privaten Modus werden Verlauf, Positionen und Warteschlange nicht gespeichert, und der Sperrbildschirm nennt keinen
   Titel. Bewusste Eingaben wie Favoriten werden weiterhin gespeichert.
+- Der Dienst von `audio_service`, der die Bibliothek für Android Auto auflistet, würde jeder App auf dem Gerät
+  antworten. Er ist deshalb nicht erreichbar; davor steht `CarLibrary.kt` und prüft die Signatur des Aufrufers. Ein Test
+  auf dem Emulator versucht den Zugriff mit einer fremden App.
 - Tags, Cover und Sicherungsdateien gelten als nicht vertrauenswürdig: Fehler darin dürfen weder den Scan abbrechen noch
   Daten verändern.

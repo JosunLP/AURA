@@ -815,6 +815,21 @@ class AppLocalizationsSv extends AppLocalizations {
   String get accentCustom => 'Egen färg';
 
   @override
+  String get playerLayout => 'Spelarens utseende';
+
+  @override
+  String get layoutClassic => 'Klassisk';
+
+  @override
+  String get layoutArtwork => 'Stort omslag';
+
+  @override
+  String get layoutMinimal => 'Minimalistisk';
+
+  @override
+  String get layoutDriving => 'På språng: stora knappar';
+
+  @override
   String get coverColors => 'Färger från omslaget';
 
   @override

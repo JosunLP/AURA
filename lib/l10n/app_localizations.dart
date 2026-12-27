@@ -1578,6 +1578,36 @@ abstract class AppLocalizations {
   /// **'Your own colour'**
   String get accentCustom;
 
+  /// No description provided for @playerLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Player layout'**
+  String get playerLayout;
+
+  /// No description provided for @layoutClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get layoutClassic;
+
+  /// No description provided for @layoutArtwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Large cover'**
+  String get layoutArtwork;
+
+  /// No description provided for @layoutMinimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimal'**
+  String get layoutMinimal;
+
+  /// No description provided for @layoutDriving.
+  ///
+  /// In en, this message translates to:
+  /// **'On the go: large buttons'**
+  String get layoutDriving;
+
   /// No description provided for @coverColors.
   ///
   /// In en, this message translates to:

@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <package android:name="app.aura.player" />
+    </queries>
+    <application>
+        <receiver
+            android:name="app.aura.player.ForeignApp"
+            android:exported="true" />
+    </application>
+</manifest>

@@ -8,6 +8,7 @@ void main() {
       accentHue: 90,
       coverColors: false,
       highContrast: true,
+      playerLayout: PlayerLayout.driving,
       crossfadeSeconds: 6,
     );
     expect(AppSettings.fromJson(settings.toJson()).toJson(), settings.toJson());
@@ -16,6 +17,7 @@ void main() {
       'accentHue': 'red',
       'coverColors': 3,
       'highContrast': 'yes',
+      'playerLayout': 'upside down',
     });
     expect(broken.toJson(), const AppSettings().toJson());
     expect(AppSettings.fromJson({'accentHue': 5000}).accentHue, 360);

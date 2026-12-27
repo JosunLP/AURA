@@ -822,6 +822,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accentCustom => 'Eigene Farbe';
 
   @override
+  String get playerLayout => 'Player-Ansicht';
+
+  @override
+  String get layoutClassic => 'Klassisch';
+
+  @override
+  String get layoutArtwork => 'Großes Cover';
+
+  @override
+  String get layoutMinimal => 'Minimalistisch';
+
+  @override
+  String get layoutDriving => 'Unterwegs: große Tasten';
+
+  @override
   String get coverColors => 'Farben des Covers';
 
   @override

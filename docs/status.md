@@ -12,8 +12,9 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 6 | Inkrementeller Scan mit Erkennung verschobener Dateien, Alben, Künstler, Genres, Ordner, Hörbücher und Podcasts, Tag-Editor für MP3, FLAC, M4A/M4B, Ogg Vorbis, Opus, WAV und AIFF (einzeln und je Album, mit Cover), Liste doppelter Titel |
 | 7 | Fehlertolerante Suche, eigene und intelligente Playlists mit visuellem Regel-Editor, automatische Mixe |
 | – | Deutsch, Englisch und Schwedisch; Englisch für alle anderen Gerätesprachen; Sprachwahl in der App |
-| 8–10 | Themes Hell, Dunkel, AMOLED, hoher Kontrast (auch über die Systemeinstellung), fünf Akzentfarben und eine frei wählbare, Player in den Farben des Covers; Navigation, Mini-Player, Now Playing, Quer- und Tablet-Layout |
+| 8–10 | Themes Hell, Dunkel, AMOLED, hoher Kontrast (auch über die Systemeinstellung), fünf Akzentfarben und eine frei wählbare, Player in den Farben des Covers; Navigation, Mini-Player, Now Playing in vier Ansichten (Klassisch, Großes Cover, Minimalistisch, Unterwegs mit großen Tasten), Quer- und Tablet-Layout |
 | 9 | Schnellaktionen am App-Symbol: Weitermachen, Zufall, Suche |
+| 19 | Android Auto: Mixe, Playlists, Bibliothek, Hörbücher, Suche und Sprachbefehle; auf die Bibliothek zugreifen dürfen nur Android Auto, der Google Assistant und das System selbst |
 | 11 | Erster Start ohne Einrichtung |
 | 12 | Beschriftungen für Screenreader, 48-dp-Flächen, Kontrast und doppelte Schriftgröße automatisch getestet |
 | 13 | Privater Modus, Verlauf löschen, minimale Berechtigungen, keine Internetberechtigung |
@@ -30,9 +31,9 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
   Lautsprecher).
 - **Bibliothek:** Duplikate aus der App heraus löschen, weitere Ordner und SD-Karten unter iOS bzw. ohne MediaStore.
 - **Video** (Kapitel 5).
-- **System:** Widgets, Android Auto, CarPlay. Das Cover auf dem Sperrbildschirm ist
+- **System:** Widgets, CarPlay, Cover in den Listen von Android Auto. Das Cover auf dem Sperrbildschirm ist
   eingebaut, aber noch auf keinem Gerät gesehen worden.
-- **Design:** weitere Player-Layouts, Waveform, Visualizer.
+- **Design:** weitere Player-Layouts (Kompakt, Waveform, Audiophile, Retro), Visualizer.
 - **Sicherheit:** App-Sperre, Tresor, SBOM.
 - **Später:** lokale Analyse (BPM, Ähnlichkeit), Synchronisation, WebDAV, SMB.
 

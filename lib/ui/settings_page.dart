@@ -13,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import 'dialogs.dart';
 import 'duplicates_page.dart';
+import 'now_playing_page.dart';
 import 'theme.dart';
 
 final class SettingsPage extends ConsumerWidget {
@@ -68,6 +69,12 @@ final class SettingsPage extends ConsumerWidget {
           }, (accent) => update((s) => s.copyWith(accent: accent))),
           if (settings.accent == AccentColor.custom)
             _HueSlider(settings.accentHue, onChanged: (hue) => update((s) => s.copyWith(accentHue: hue))),
+          choice(
+            l10n.playerLayout,
+            settings.playerLayout,
+            playerLayouts(l10n),
+            (layout) => update((s) => s.copyWith(playerLayout: layout)),
+          ),
           SwitchListTile(
             title: Text(l10n.coverColors),
             subtitle: Text(l10n.coverColorsHint),

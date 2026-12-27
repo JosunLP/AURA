@@ -75,7 +75,12 @@ Stream<OpenedFile> _openedFiles(Future<OpenedFile> Function(Map<String, Object?>
   final files = StreamController<OpenedFile>();
   var latest = 0;
   Future<void> take() async {
-    final row = await channel.invokeMapMethod<String, Object?>('take');
+    final Map<String, Object?>? row;
+    try {
+      row = await channel.invokeMapMethod<String, Object?>('take');
+    } on MissingPluginException {
+      return; // A car started the app. Whoever opens a file later calls the handler above.
+    }
     if (row == null) return;
     final number = ++latest;
     final opened = await describe(row);

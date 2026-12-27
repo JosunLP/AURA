@@ -171,6 +171,7 @@ final class _ShellState extends ConsumerState<_Shell> {
               children: [
                 SafeArea(
                   child: NavigationRail(
+                    scrollable: true,
                     selectedIndex: _index,
                     onDestinationSelected: _select,
                     labelType: NavigationRailLabelType.all,
