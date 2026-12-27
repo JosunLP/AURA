@@ -815,4 +815,22 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get duplicatesNone => 'Inga dubbletter hittades';
+
+  @override
+  String get cover => 'Omslag';
+
+  @override
+  String get coverNew => '(ny bild)';
+
+  @override
+  String get coverChoose => 'Välj omslag';
+
+  @override
+  String get coverRemove => 'Ta bort omslag';
+
+  @override
+  String get coverUndo => 'Behåll nuvarande omslag';
+
+  @override
+  String get coverUnusable => 'Endast oskadade JPEG- och PNG-bilder upp till 5 MB kan användas.';
 }

@@ -248,5 +248,11 @@
   "duplicates": "Dubbletter",
   "duplicatesSubtitle": "Filer med samma titel, artist och längd",
   "duplicatesHint": "De här filerna innehåller troligen samma inspelning. Bästa kvaliteten står först. AURA raderar inget; ta bort kopior i din filhanterare.",
-  "duplicatesNone": "Inga dubbletter hittades"
+  "duplicatesNone": "Inga dubbletter hittades",
+  "cover": "Omslag",
+  "coverNew": "(ny bild)",
+  "coverChoose": "Välj omslag",
+  "coverRemove": "Ta bort omslag",
+  "coverUndo": "Behåll nuvarande omslag",
+  "coverUnusable": "Endast oskadade JPEG- och PNG-bilder upp till 5 MB kan användas."
 }

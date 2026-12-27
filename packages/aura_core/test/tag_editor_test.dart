@@ -189,12 +189,12 @@ void main() {
   setUp(() => dir = Directory.systemTemp.createTempSync('aura_tags'));
   tearDown(() => dir.deleteSync(recursive: true));
 
-  Uint8List edit(String extension, List<int> content, Map<TagKey, String> changes) {
+  Uint8List edit(String extension, List<int> content, Map<TagKey, String> changes, [CoverChange? cover]) {
     final source = File('${dir.path}/source.$extension')..writeAsBytesSync(content);
     final target = File('${dir.path}/target.$extension');
     if (target.existsSync()) target.deleteSync();
     try {
-      copyWithTags(source, target, changes);
+      copyWithTags(source, target, changes, cover: cover);
     } finally {
       expect(const ListEquality<int>().equals(source.readAsBytesSync(), content), isTrue, reason: 'source untouched');
     }
@@ -313,6 +313,65 @@ void main() {
     expect(_packets(result.sublist(0, result.length - second.length)), hasLength(6));
   });
 
+  test('covers: the front is replaced, other pictures stay unless all are removed', () {
+    final cover = Cover.tryParse(Uint8List.fromList([0xFF, 0xD8, 0xFF, 1, 2, 3, ...List.filled(90000, 7)]))!;
+    List<int> id3(int type, String content) =>
+        _frame('APIC', [0, ...latin1.encode('image/png'), 0, type, 0, ...latin1.encode(content)], _u32);
+    List<int> block(int type, String content) => [
+      ..._u32(type), ..._u32(9), ...latin1.encode('image/png'), ...List.filled(20, 0), //
+      ..._u32(content.length), ...latin1.encode(content),
+    ];
+    List<int> flac(List<List<int>> pictures) => [
+      ...latin1.encode('fLaC'), ..._u32(34), ...List.filled(34, 1), //
+      for (final (i, picture) in pictures.indexed) ...[
+        ..._u32((i == pictures.length - 1 ? 0x86 : 6) << 24 | picture.length), ...picture, //
+      ],
+      ..._audio,
+    ];
+    String ogg(int type, String content) => 'metadata_block_picture=${base64.encode(block(type, content))}';
+    final samples = {
+      'mp3': _mp3(3, [...id3(4, 'BACK'), ...id3(3, 'FRONT'), ...id3(0, 'OTHER')]),
+      'flac': flac([block(4, 'BACK'), block(3, 'FRONT'), block(0, 'OTHER')]),
+      'opus': _opus(tags: _comments([ogg(4, 'BACK'), ogg(3, 'FRONT'), ogg(0, 'OTHER'), 'COVERART=OLD', 'KEEP=me'])),
+    };
+    for (final MapEntry(key: extension, value: sample) in samples.entries) {
+      /// Everything as plain text, with the pictures of Ogg decoded.
+      String text(Uint8List file) {
+        if (extension != 'opus') return latin1.decode(file);
+        final comments = latin1.decode(_packets(file)[1]);
+        return comments.replaceAllMapped(RegExp('metadata_block_picture=([A-Za-z0-9+/]+=*)', caseSensitive: false), (
+          match,
+        ) {
+          // The length of the next entry may look like one more character.
+          final code = match[1]!;
+          return latin1.decode(base64.decode(code.substring(0, code.length - code.length % 4)));
+        });
+      }
+
+      final replaced = edit(extension, sample, const {}, CoverChange(cover));
+      final content = text(replaced);
+      expect(content.indexOf(latin1.decode(cover.bytes)), inInclusiveRange(0, content.indexOf('BACK')));
+      expect(content, isNot(anyOf(contains('FRONT'), contains('OTHER'), contains('OLD'))), reason: extension);
+      final removed = edit(extension, replaced, const {}, const CoverChange(null));
+      expect(text(removed), isNot(anyOf(contains('BACK'), contains('image/'))), reason: extension);
+      expect(removed.length, lessThan(sample.length + 5000), reason: '$extension: the space is given back');
+      if (extension == 'opus') expect(text(removed), contains('KEEP=me'));
+    }
+    final mp4 = edit('m4a', _mp4(), const {}, CoverChange(cover));
+    expect(_contains(mp4, cover.bytes), isTrue);
+    expect(_contains(mp4, _private), isTrue);
+    expect(_contains(edit('m4a', mp4, const {}, const CoverChange(null)), latin1.encode('covr')), isFalse);
+  });
+
+  test('covers: only JPEG and PNG of a reasonable size', () {
+    Uint8List bytes(List<int> start, [int length = 100]) => Uint8List(length)..setAll(0, start);
+    expect(Cover.tryParse(bytes([0xFF, 0xD8, 0xFF]))!.mimeType, 'image/jpeg');
+    expect(Cover.tryParse(bytes([0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10]))!.mimeType, 'image/png');
+    expect(Cover.tryParse(bytes(latin1.encode('GIF89a'))), isNull);
+    expect(Cover.tryParse(bytes([0xFF, 0xD8, 0xFF], Cover.maxBytes + 1)), isNull);
+    expect(Cover.tryParse(Uint8List(0)), isNull);
+  });
+
   test('what cannot be edited safely is refused', () {
     expect(canEditTags('a/b.wav'), isFalse);
     expect(canEditTags('a/b.Mp3'), isTrue);
@@ -375,6 +434,7 @@ void main() {
       'ogg': [_vorbis()],
       'opus': [_opus()],
     };
+    final smallCover = Cover.tryParse(Uint8List.fromList([0xFF, 0xD8, 0xFF, 0]));
     var refused = 0;
     for (var round = 0; round < 2500; round++) {
       final extension = samples.keys.elementAt(round % 5);
@@ -386,8 +446,9 @@ void main() {
       if (random.nextInt(4) == 0) content.length = random.nextInt(content.length);
       // With a valid checksum the damage gets past the first line of defence.
       if ((extension == 'ogg' || extension == 'opus') && round.isEven) _seal(content);
+      final cover = round % 7 < 4 ? null : CoverChange(round % 7 == 4 ? null : smallCover);
       try {
-        edit(extension, content, changes);
+        edit(extension, content, changes, cover);
       } on UneditableFileException {
         refused++;
       }

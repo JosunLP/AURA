@@ -33,8 +33,8 @@ abstract interface class MediaSource {
   /// Asks for permission to change [files], where the system demands that.
   Future<bool> requestEdit(List<ScannedFile> files);
 
-  /// Changes tags inside the file. If this fails, the file is as it was before.
-  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes);
+  /// Changes tags and [cover] inside the file. If this fails, the file is as it was before.
+  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes, {CoverChange? cover});
 
   /// Whether files are copied in through [import] instead of being found on the device.
   bool get canImport;
@@ -105,7 +105,7 @@ final class MediaStoreSource implements MediaSource {
 
   /// Android only allows overwriting in place, so the original is kept until the new content is complete.
   @override
-  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes) async {
+  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes, {CoverChange? cover}) async {
     await _finishInterruptedEdit();
     final folder = await _workFolder();
     // Still there if the interrupted edit could not be undone; its original must not be lost.
@@ -117,7 +117,7 @@ final class MediaStoreSource implements MediaSource {
     var untouched = true;
     try {
       await _channel.invokeMethod<void>('copyOut', {'uri': file.uri, 'target': original});
-      await copyWithTagsInBackground(original, edited, changes);
+      await copyWithTagsInBackground(original, edited, changes, cover);
       await _writeJournal(folder, file, original);
       untouched = false;
       await _replace(file.uri, file.path, edited);
@@ -235,12 +235,12 @@ final class FolderSource implements MediaSource {
   Future<bool> requestEdit(List<ScannedFile> files) async => true;
 
   @override
-  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes) async {
+  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes, {CoverChange? cover}) async {
     final path = playableUri(file);
     // Hidden, so that a scan leaves it out; in the same folder, so that renaming replaces the file in one step.
     final edited = File(p.join(p.dirname(path), '.aura-edit${p.extension(path)}'));
     try {
-      await copyWithTagsInBackground(path, edited.path, changes);
+      await copyWithTagsInBackground(path, edited.path, changes, cover);
       await edited.rename(path);
     } finally {
       if (await edited.exists()) await edited.delete();

@@ -303,6 +303,70 @@ void main() {
     expect(app.source.edits.first.$2, {TagKey.year: '1999'});
   });
 
+  testWidgets('the cover of an album can be replaced and removed', (tester) async {
+    await launch(tester, size: const Size(320, 640), textScale: 1.5);
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawColor(Colors.red, BlendMode.src);
+    final png = (await tester.runAsync(() async {
+      final image = await recorder.endRecording().toImage(20, 20);
+      return (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+    }))!;
+    await tester.tap(find.text('Bibliothek'));
+    await settle(tester);
+    await tester.tap(find.text('Nacht'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Album bearbeiten'));
+    await settle(tester);
+
+    for (final unusable in [
+      Uint8List.fromList([1, 2, 3]),
+      png.sublist(0, 20), // cut off
+    ]) {
+      app.pickedImage = unusable;
+      await tester.tap(find.text('Cover wählen'));
+      await settle(tester);
+      expect(find.textContaining('Nur unbeschädigte'), findsOneWidget);
+      expect(find.text('Cover entfernen'), findsOneWidget);
+    }
+    app.pickedImage = null;
+    await tester.tap(find.text('Cover wählen'));
+    await settle(tester);
+    expect(find.text('Cover entfernen'), findsOneWidget, reason: 'the choice was cancelled');
+
+    app.pickedImage = png;
+    await tester.tap(find.text('Cover wählen'));
+    await settle(tester);
+    await tester.tap(find.text('Bisheriges Cover behalten'));
+    await settle(tester);
+    await tester.tap(find.text('Speichern'));
+    await settle(tester);
+    expect(find.byType(AlertDialog), findsNothing, reason: 'nothing is left to save');
+
+    await tester.tap(find.text('Cover wählen'));
+    await settle(tester);
+    await tester.tap(find.text('Speichern'));
+    await settle(tester);
+    expect(find.text('Cover: (neues Bild)'), findsOneWidget);
+    await tester.tap(find.text('In Datei schreiben'));
+    await settle(tester);
+    expect([for (final change in app.source.coverEdits) change!.cover!.bytes], [png, png]);
+    expect(app.source.edits.first.$2, isEmpty);
+
+    app.source.coverEdits.clear();
+    await tester.tap(find.text('Nacht'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Album bearbeiten'));
+    await settle(tester);
+    await tester.tap(find.text('Cover entfernen'));
+    await settle(tester);
+    await tester.tap(find.text('Speichern'));
+    await settle(tester);
+    expect(find.text('Cover: (entfernt)'), findsOneWidget);
+    await tester.tap(find.text('In Datei schreiben'));
+    await settle(tester);
+    expect([for (final change in app.source.coverEdits) change!.cover], [null, null]);
+  });
+
   // The matrix catches overflowing layouts, which fail a widget test by themselves.
   for (final (name, size, scale) in [
     ('small phone', const Size(320, 568), 1.0),
