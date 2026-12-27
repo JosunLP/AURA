@@ -30,6 +30,9 @@ abstract interface class MediaSource {
   /// Lyrics that came with the file, if there are any.
   Future<Lyrics?> lyrics(ScannedFile file);
 
+  /// Tracks listed in a cue sheet next to the file; empty if there is none.
+  Future<List<Chapter>> cueSheet(ScannedFile file);
+
   /// Asks for permission to change [files], where the system demands that.
   Future<bool> requestEdit(List<ScannedFile> files);
 
@@ -91,6 +94,13 @@ final class MediaStoreSource implements MediaSource {
     } finally {
       await folder.delete(recursive: true);
     }
+  }
+
+  /// Android 11 and later may hide files that are no media from the app; those inside of tags always work.
+  @override
+  Future<List<Chapter>> cueSheet(ScannedFile file) {
+    final path = file.path;
+    return Isolate.run(() => loadCueSheet(File(path)));
   }
 
   @override
@@ -219,6 +229,12 @@ final class FolderSource implements MediaSource {
   Future<Lyrics?> lyrics(ScannedFile file) {
     final path = playableUri(file);
     return Isolate.run(() => loadLyrics(File(path)));
+  }
+
+  @override
+  Future<List<Chapter>> cueSheet(ScannedFile file) {
+    final path = playableUri(file);
+    return Isolate.run(() => loadCueSheet(File(path)));
   }
 
   @override

@@ -275,7 +275,11 @@ final class PlaybackController extends Notifier<PlaybackState> {
 
   Future<void> _loadChapters() async {
     final entry = state.queue.current?.uid;
-    final chapters = await _engine.chapters();
+    final item = _current;
+    var chapters = await _engine.chapters();
+    if (chapters.isEmpty && ref.mounted && item != null && !item.isGuest) {
+      chapters = await ref.read(mediaSourceProvider).cueSheet(item.file);
+    }
     if (ref.mounted && chapters.isNotEmpty && state.queue.current?.uid == entry) {
       state = state.copyWith(chapters: chapters);
     }

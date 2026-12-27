@@ -120,6 +120,24 @@ void main() {
     expect(state().chapters, isEmpty);
   });
 
+  test('a cue sheet stands in for missing chapters', () async {
+    await start([testFile('Album', minutes: 40), testFile('B')]);
+    app.source.cueSheets['Album'] = [
+      const Chapter(title: 'One', start: Duration.zero),
+      const Chapter(title: 'Two', start: Duration(minutes: 4)),
+    ];
+    await player.playItems(list(['Album', 'B']));
+    app.engine.listen(Duration.zero, s * 5);
+    await settle();
+    await player.nextChapter();
+    expect(app.engine.log.last, 'seek 240');
+    app.engine.listen(s * 240, s * 245);
+    await player.nextChapter();
+    expect(current(), 'B');
+    await settle();
+    expect(state().chapters, isEmpty);
+  });
+
   test('a passage repeats until it is ended or another file starts', () async {
     await start([testFile('A'), testFile('B')]);
     await player.playItems(list(['A', 'B']));

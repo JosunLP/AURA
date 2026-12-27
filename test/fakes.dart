@@ -149,6 +149,9 @@ final class FakeSource implements MediaSource {
   final covers = <String, Uint8List>{};
   Lyrics? words;
 
+  final cueSheets = <String, List<Chapter>>{};
+  @override
+  Future<List<Chapter>> cueSheet(ScannedFile file) async => cueSheets[file.title] ?? const [];
   @override
   Future<Lyrics?> lyrics(ScannedFile file) async => words;
   final edits = <(String, Map<TagKey, String>)>[];

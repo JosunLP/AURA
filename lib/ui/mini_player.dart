@@ -36,7 +36,7 @@ final class MiniPlayer extends ConsumerWidget {
                   tooltip: playing ? l10n.pause : l10n.play,
                   onPressed: player.toggle,
                 ),
-                IconButton(icon: const Icon(Icons.skip_next), tooltip: l10n.next, onPressed: player.next),
+                IconButton(icon: const Icon(Icons.skip_next), tooltip: l10n.next, onPressed: player.nextChapter),
               ],
             ),
             onTap: () => openNowPlaying(context),
