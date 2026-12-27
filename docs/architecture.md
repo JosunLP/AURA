@@ -40,6 +40,11 @@ wenn ein Übergang überblendet werden soll. Alle anderen Übergänge bleiben be
 Ob überblendet wird, entscheidet der `PlaybackController`: nie zwischen aufeinanderfolgenden Titeln eines Albums und nie
 bei Hörbüchern und Podcasts.
 
+**Titel aus CUE-Dateien.** Ein Album in einer Datei ersetzt der Scan durch seine Titel (`withCueTracks`): eigene Einträge
+mit dem Pfad `Datei#Nummer`, Anfang und Länge. Abgespielt werden sie als Ausschnitte über mpvs `edl://`. Für alles
+andere sind es gewöhnliche Dateien, und der Übergang ist lückenlos. Verschwindet die CUE-Datei, kehrt der Eintrag für die
+ganze Datei samt Favorit und Verlauf zurück.
+
 **Ein eigener Tag-Editor.** Er ändert Dateien der Nutzer und darf dabei nichts verlieren. Die Bibliothek, die beim Scannen
 die Tags liest, verwirft beim Schreiben alles, was sie nicht kennt (Songtexte, ReplayGain, Kapitel). `copyWithTags`
 ersetzt nur die gewählten Felder, kopiert den Rest Byte für Byte und lehnt Dateien mit unerwartetem Aufbau ab.

@@ -18,7 +18,8 @@ void openLyrics(BuildContext context) => Navigator.of(
 /// Read only while someone looks at them.
 final _lyricsProvider = FutureProvider.autoDispose<Lyrics?>((ref) async {
   final file = ref.watch(currentItemProvider.select((item) => item?.file));
-  return file == null ? null : ref.watch(mediaSourceProvider).lyrics(file);
+  // Those of a whole album would not fit to one track.
+  return file == null || file.isPassage ? null : ref.watch(mediaSourceProvider).lyrics(file);
 }, retry: (_, _) => null);
 
 /// Lyrics of whatever is playing.

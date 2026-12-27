@@ -20,6 +20,7 @@ class MediaItems extends Table {
   IntColumn get year => integer().nullable()();
   IntColumn get trackNumber => integer().nullable()();
   IntColumn get discNumber => integer().nullable()();
+  IntColumn get startMs => integer().nullable()();
   IntColumn get durationMs => integer()();
   IntColumn get sizeBytes => integer()();
   IntColumn get modifiedAtMs => integer()();
@@ -103,12 +104,13 @@ class AuraDatabase extends _$AuraDatabase {
   AuraDatabase(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, _) async {
       if (from < 2) await m.createTable(bookmarks);
+      if (from < 3) await m.addColumn(mediaItems, mediaItems.startMs);
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

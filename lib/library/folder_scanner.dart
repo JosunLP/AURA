@@ -5,6 +5,8 @@ import 'package:audio_metadata_reader/audio_metadata_reader.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:path/path.dart' as p;
 
+import 'cue_tracks.dart';
+
 const audioTypes = {
   '.mp3': 'audio/mpeg',
   '.flac': 'audio/flac',
@@ -36,11 +38,10 @@ List<ScannedFile> scanFolder(Directory root, Map<String, ScannedFile> known) {
     if (stat.type != FileSystemEntityType.file) continue; // vanished while scanning
     final modified = stat.modified.millisecondsSinceEpoch;
     final previous = known[path];
-    result.add(
-      previous != null && previous.sizeBytes == stat.size && previous.modifiedAtMs == modified
-          ? previous
-          : _describe(entity, path, type, stat.size, modified),
-    );
+    final scanned = previous != null && previous.sizeBytes == stat.size && previous.modifiedAtMs == modified
+        ? previous
+        : _describe(entity, path, type, stat.size, modified);
+    result.addAll(withCueTracks(entity, scanned));
   }
   return result;
 }

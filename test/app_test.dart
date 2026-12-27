@@ -230,6 +230,21 @@ void main() {
     expect(session.queue.current?.mediaId, items[1].id, reason: 'the session before the guest is kept');
   });
 
+  testWidgets('a file that is a whole album in the library plays all of its tracks', (tester) async {
+    await launch(tester);
+    app.source.files = [
+      ...app.source.files,
+      for (final (i, title) in ['Eins', 'Zwei'].indexed)
+        ScannedFile(path: 'x.flac#0${i + 1}', uri: 'content://x', title: title, startMs: i * 60000, durationMs: 60000),
+    ];
+    unawaited(app.container.read(scanProvider.notifier).refresh());
+    await settle(tester);
+    app.opened.add((file: testFile('x'), libraryUri: 'content://x', libraryPath: null));
+    await settle(tester);
+    expect(app.container.read(currentItemProvider)!.title, 'Eins');
+    expect(app.container.read(playbackProvider).queue.entries, hasLength(2));
+  });
+
   testWidgets('lyrics follow the song, and a tap on a line goes there', (tester) async {
     await launch(tester);
     app.source.words = parseLyrics([for (var i = 0; i < 60; i++) '[00:${'$i'.padLeft(2, '0')}]Zeile $i'].join('\n'));

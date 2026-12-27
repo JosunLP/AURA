@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:aura/library/cue_tracks.dart';
 import 'package:aura/playback/mpv_engine.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,6 +62,35 @@ Future<void> checkSoundSettings() async {
   }
 }
 
+/// Tracks of a cue sheet are passages of one file. Played one after the other, they have to sound like the whole.
+Future<void> checkPassages() async {
+  final dir = Directory.systemTemp.createTempSync('aura_passages');
+  try {
+    final source = File('${dir.path}/ä,b;%.wav')..writeAsBytesSync(_tone(rate: 48000, channels: 2, rightOnly: false));
+    String passage(int start, int length) => passageUri(
+      source.path,
+      ScannedFile(path: '${source.path}#01', uri: '', title: '', startMs: start, durationMs: length),
+    );
+    final output = File('${dir.path}/out');
+    const samples = 48000; // half a second on two channels
+    final whole = await _play([source.path], output, bytes: samples * 4);
+    final parts = await _play([passage(0, 200), passage(200, 300)], output, bytes: (samples - 4) * 4);
+    expect(whole, hasLength(samples));
+    expect(parts.length, closeTo(samples, 4));
+    // Rounding may move what follows the seam by a sample.
+    final fits = [
+      for (final shift in [-2, 0, 2])
+        Iterable<int>.generate(
+          whole.length - 12000,
+          (i) => i + 4000,
+        ).every((i) => (parts[i] - whole[i + (i < 19190 ? 0 : shift)]).abs() < (i < 19190 || i > 19210 ? 0.001 : 0.1)),
+    ];
+    expect(fits, contains(true));
+  } finally {
+    dir.deleteSync(recursive: true);
+  }
+}
+
 /// Half a second at a quarter of full scale.
 Uint8List _tone({required int rate, required int channels, required bool rightOnly}) {
   final frames = rate ~/ 2;
@@ -89,22 +119,35 @@ Uint8List _tone({required int rate, required int channels, required bool rightOn
   return data.buffer.asUint8List();
 }
 
-/// mpv writes what it would send to the speaker into a file, whose middle is measured.
-Future<(double, double)> _record(File source, String filters) async {
-  final output = File('${source.path}.out');
+/// mpv may still be writing the last of a recording when it has already reported the end.
+Future<void> waitForSize(File recording, int bytes) async {
+  for (var i = 0; i < 200 && recording.lengthSync() < bytes; i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  }
+}
+
+/// What mpv would send to the speaker. It has to be at least [bytes] long.
+Future<Float32List> _play(List<String> uris, File output, {String filters = '', int bytes = 0}) async {
   final engine = MpvEngine(
     options: {'ao': 'pcm', 'ao-pcm-file': output.path, 'ao-pcm-waveheader': 'no', 'audio-format': 'float'},
   );
   try {
     await engine.setFilters(filters);
     final completed = engine.completed.first;
-    await engine.load(source.path);
+    await engine.load(uris.first, next: uris.elementAtOrNull(1));
     await completed.timeout(const Duration(seconds: 10));
   } finally {
     await engine.dispose();
   }
+  await waitForSize(output, bytes);
   final samples = output.readAsBytesSync().buffer.asFloat32List();
   output.deleteSync();
+  return samples;
+}
+
+/// Measures the middle.
+Future<(double, double)> _record(File source, String filters) async {
+  final samples = await _play([source.path], File('${source.path}.out'), filters: filters);
   // A mono file stays one, unless something is done to it; reading pairs gives the same level on both sides then.
   final from = samples.length ~/ 10 * 4 ~/ 2 * 2;
   final to = samples.length ~/ 10 * 8 ~/ 2 * 2;

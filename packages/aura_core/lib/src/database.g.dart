@@ -119,6 +119,15 @@ class $MediaItemsTable extends MediaItems with TableInfo<$MediaItemsTable, Media
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _startMsMeta = const VerificationMeta('startMs');
+  @override
+  late final GeneratedColumn<int> startMs = GeneratedColumn<int>(
+    'start_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _durationMsMeta = const VerificationMeta('durationMs');
   @override
   late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
@@ -197,6 +206,7 @@ class $MediaItemsTable extends MediaItems with TableInfo<$MediaItemsTable, Media
     year,
     trackNumber,
     discNumber,
+    startMs,
     durationMs,
     sizeBytes,
     modifiedAtMs,
@@ -256,6 +266,9 @@ class $MediaItemsTable extends MediaItems with TableInfo<$MediaItemsTable, Media
     if (data.containsKey('disc_number')) {
       context.handle(_discNumberMeta, discNumber.isAcceptableOrUnknown(data['disc_number']!, _discNumberMeta));
     }
+    if (data.containsKey('start_ms')) {
+      context.handle(_startMsMeta, startMs.isAcceptableOrUnknown(data['start_ms']!, _startMsMeta));
+    }
     if (data.containsKey('duration_ms')) {
       context.handle(_durationMsMeta, durationMs.isAcceptableOrUnknown(data['duration_ms']!, _durationMsMeta));
     } else if (isInserting) {
@@ -305,6 +318,7 @@ class $MediaItemsTable extends MediaItems with TableInfo<$MediaItemsTable, Media
       year: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}year']),
       trackNumber: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}track_number']),
       discNumber: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}disc_number']),
+      startMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}start_ms']),
       durationMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}duration_ms'])!,
       sizeBytes: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}size_bytes'])!,
       modifiedAtMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}modified_at_ms'])!,
@@ -340,6 +354,7 @@ class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
   final int? year;
   final int? trackNumber;
   final int? discNumber;
+  final int? startMs;
   final int durationMs;
   final int sizeBytes;
   final int modifiedAtMs;
@@ -360,6 +375,7 @@ class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
     this.year,
     this.trackNumber,
     this.discNumber,
+    this.startMs,
     required this.durationMs,
     required this.sizeBytes,
     required this.modifiedAtMs,
@@ -399,6 +415,9 @@ class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
     if (!nullToAbsent || discNumber != null) {
       map['disc_number'] = Variable<int>(discNumber);
     }
+    if (!nullToAbsent || startMs != null) {
+      map['start_ms'] = Variable<int>(startMs);
+    }
     map['duration_ms'] = Variable<int>(durationMs);
     map['size_bytes'] = Variable<int>(sizeBytes);
     map['modified_at_ms'] = Variable<int>(modifiedAtMs);
@@ -425,6 +444,7 @@ class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
       year: year == null && nullToAbsent ? const Value.absent() : Value(year),
       trackNumber: trackNumber == null && nullToAbsent ? const Value.absent() : Value(trackNumber),
       discNumber: discNumber == null && nullToAbsent ? const Value.absent() : Value(discNumber),
+      startMs: startMs == null && nullToAbsent ? const Value.absent() : Value(startMs),
       durationMs: Value(durationMs),
       sizeBytes: Value(sizeBytes),
       modifiedAtMs: Value(modifiedAtMs),
@@ -450,6 +470,7 @@ class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
       year: serializer.fromJson<int?>(json['year']),
       trackNumber: serializer.fromJson<int?>(json['trackNumber']),
       discNumber: serializer.fromJson<int?>(json['discNumber']),
+      startMs: serializer.fromJson<int?>(json['startMs']),
       durationMs: serializer.fromJson<int>(json['durationMs']),
       sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
       modifiedAtMs: serializer.fromJson<int>(json['modifiedAtMs']),
@@ -475,6 +496,7 @@ class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
       'year': serializer.toJson<int?>(year),
       'trackNumber': serializer.toJson<int?>(trackNumber),
       'discNumber': serializer.toJson<int?>(discNumber),
+      'startMs': serializer.toJson<int?>(startMs),
       'durationMs': serializer.toJson<int>(durationMs),
       'sizeBytes': serializer.toJson<int>(sizeBytes),
       'modifiedAtMs': serializer.toJson<int>(modifiedAtMs),
@@ -498,6 +520,7 @@ class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
     Value<int?> year = const Value.absent(),
     Value<int?> trackNumber = const Value.absent(),
     Value<int?> discNumber = const Value.absent(),
+    Value<int?> startMs = const Value.absent(),
     int? durationMs,
     int? sizeBytes,
     int? modifiedAtMs,
@@ -518,6 +541,7 @@ class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
     year: year.present ? year.value : this.year,
     trackNumber: trackNumber.present ? trackNumber.value : this.trackNumber,
     discNumber: discNumber.present ? discNumber.value : this.discNumber,
+    startMs: startMs.present ? startMs.value : this.startMs,
     durationMs: durationMs ?? this.durationMs,
     sizeBytes: sizeBytes ?? this.sizeBytes,
     modifiedAtMs: modifiedAtMs ?? this.modifiedAtMs,
@@ -540,6 +564,7 @@ class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
       year: data.year.present ? data.year.value : this.year,
       trackNumber: data.trackNumber.present ? data.trackNumber.value : this.trackNumber,
       discNumber: data.discNumber.present ? data.discNumber.value : this.discNumber,
+      startMs: data.startMs.present ? data.startMs.value : this.startMs,
       durationMs: data.durationMs.present ? data.durationMs.value : this.durationMs,
       sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
       modifiedAtMs: data.modifiedAtMs.present ? data.modifiedAtMs.value : this.modifiedAtMs,
@@ -565,6 +590,7 @@ class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
           ..write('year: $year, ')
           ..write('trackNumber: $trackNumber, ')
           ..write('discNumber: $discNumber, ')
+          ..write('startMs: $startMs, ')
           ..write('durationMs: $durationMs, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('modifiedAtMs: $modifiedAtMs, ')
@@ -590,6 +616,7 @@ class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
     year,
     trackNumber,
     discNumber,
+    startMs,
     durationMs,
     sizeBytes,
     modifiedAtMs,
@@ -614,6 +641,7 @@ class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
           other.year == this.year &&
           other.trackNumber == this.trackNumber &&
           other.discNumber == this.discNumber &&
+          other.startMs == this.startMs &&
           other.durationMs == this.durationMs &&
           other.sizeBytes == this.sizeBytes &&
           other.modifiedAtMs == this.modifiedAtMs &&
@@ -636,6 +664,7 @@ class MediaItemsCompanion extends UpdateCompanion<MediaItemRow> {
   final Value<int?> year;
   final Value<int?> trackNumber;
   final Value<int?> discNumber;
+  final Value<int?> startMs;
   final Value<int> durationMs;
   final Value<int> sizeBytes;
   final Value<int> modifiedAtMs;
@@ -656,6 +685,7 @@ class MediaItemsCompanion extends UpdateCompanion<MediaItemRow> {
     this.year = const Value.absent(),
     this.trackNumber = const Value.absent(),
     this.discNumber = const Value.absent(),
+    this.startMs = const Value.absent(),
     this.durationMs = const Value.absent(),
     this.sizeBytes = const Value.absent(),
     this.modifiedAtMs = const Value.absent(),
@@ -677,6 +707,7 @@ class MediaItemsCompanion extends UpdateCompanion<MediaItemRow> {
     this.year = const Value.absent(),
     this.trackNumber = const Value.absent(),
     this.discNumber = const Value.absent(),
+    this.startMs = const Value.absent(),
     required int durationMs,
     required int sizeBytes,
     required int modifiedAtMs,
@@ -706,6 +737,7 @@ class MediaItemsCompanion extends UpdateCompanion<MediaItemRow> {
     Expression<int>? year,
     Expression<int>? trackNumber,
     Expression<int>? discNumber,
+    Expression<int>? startMs,
     Expression<int>? durationMs,
     Expression<int>? sizeBytes,
     Expression<int>? modifiedAtMs,
@@ -727,6 +759,7 @@ class MediaItemsCompanion extends UpdateCompanion<MediaItemRow> {
       if (year != null) 'year': year,
       if (trackNumber != null) 'track_number': trackNumber,
       if (discNumber != null) 'disc_number': discNumber,
+      if (startMs != null) 'start_ms': startMs,
       if (durationMs != null) 'duration_ms': durationMs,
       if (sizeBytes != null) 'size_bytes': sizeBytes,
       if (modifiedAtMs != null) 'modified_at_ms': modifiedAtMs,
@@ -750,6 +783,7 @@ class MediaItemsCompanion extends UpdateCompanion<MediaItemRow> {
     Value<int?>? year,
     Value<int?>? trackNumber,
     Value<int?>? discNumber,
+    Value<int?>? startMs,
     Value<int>? durationMs,
     Value<int>? sizeBytes,
     Value<int>? modifiedAtMs,
@@ -771,6 +805,7 @@ class MediaItemsCompanion extends UpdateCompanion<MediaItemRow> {
       year: year ?? this.year,
       trackNumber: trackNumber ?? this.trackNumber,
       discNumber: discNumber ?? this.discNumber,
+      startMs: startMs ?? this.startMs,
       durationMs: durationMs ?? this.durationMs,
       sizeBytes: sizeBytes ?? this.sizeBytes,
       modifiedAtMs: modifiedAtMs ?? this.modifiedAtMs,
@@ -820,6 +855,9 @@ class MediaItemsCompanion extends UpdateCompanion<MediaItemRow> {
     if (discNumber.present) {
       map['disc_number'] = Variable<int>(discNumber.value);
     }
+    if (startMs.present) {
+      map['start_ms'] = Variable<int>(startMs.value);
+    }
     if (durationMs.present) {
       map['duration_ms'] = Variable<int>(durationMs.value);
     }
@@ -859,6 +897,7 @@ class MediaItemsCompanion extends UpdateCompanion<MediaItemRow> {
           ..write('year: $year, ')
           ..write('trackNumber: $trackNumber, ')
           ..write('discNumber: $discNumber, ')
+          ..write('startMs: $startMs, ')
           ..write('durationMs: $durationMs, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('modifiedAtMs: $modifiedAtMs, ')
@@ -2375,6 +2414,7 @@ typedef $$MediaItemsTableCreateCompanionBuilder = MediaItemsCompanion Function({
   Value<int?> year,
   Value<int?> trackNumber,
   Value<int?> discNumber,
+  Value<int?> startMs,
   required int durationMs,
   required int sizeBytes,
   required int modifiedAtMs,
@@ -2396,6 +2436,7 @@ typedef $$MediaItemsTableUpdateCompanionBuilder = MediaItemsCompanion Function({
   Value<int?> year,
   Value<int?> trackNumber,
   Value<int?> discNumber,
+  Value<int?> startMs,
   Value<int> durationMs,
   Value<int> sizeBytes,
   Value<int> modifiedAtMs,
@@ -2487,6 +2528,9 @@ class $$MediaItemsTableFilterComposer extends Composer<_$AuraDatabase, $MediaIte
 
   ColumnFilters<int> get discNumber =>
       $composableBuilder(column: $table.discNumber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get startMs =>
+      $composableBuilder(column: $table.startMs, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get durationMs =>
       $composableBuilder(column: $table.durationMs, builder: (column) => ColumnFilters(column));
@@ -2607,6 +2651,9 @@ class $$MediaItemsTableOrderingComposer extends Composer<_$AuraDatabase, $MediaI
   ColumnOrderings<int> get discNumber =>
       $composableBuilder(column: $table.discNumber, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get startMs =>
+      $composableBuilder(column: $table.startMs, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get durationMs =>
       $composableBuilder(column: $table.durationMs, builder: (column) => ColumnOrderings(column));
 
@@ -2661,6 +2708,8 @@ class $$MediaItemsTableAnnotationComposer extends Composer<_$AuraDatabase, $Medi
   GeneratedColumn<int> get trackNumber => $composableBuilder(column: $table.trackNumber, builder: (column) => column);
 
   GeneratedColumn<int> get discNumber => $composableBuilder(column: $table.discNumber, builder: (column) => column);
+
+  GeneratedColumn<int> get startMs => $composableBuilder(column: $table.startMs, builder: (column) => column);
 
   GeneratedColumn<int> get durationMs => $composableBuilder(column: $table.durationMs, builder: (column) => column);
 
@@ -2773,6 +2822,7 @@ class $$MediaItemsTableTableManager
                 Value<int?> year = const Value.absent(),
                 Value<int?> trackNumber = const Value.absent(),
                 Value<int?> discNumber = const Value.absent(),
+                Value<int?> startMs = const Value.absent(),
                 Value<int> durationMs = const Value.absent(),
                 Value<int> sizeBytes = const Value.absent(),
                 Value<int> modifiedAtMs = const Value.absent(),
@@ -2793,6 +2843,7 @@ class $$MediaItemsTableTableManager
                 year: year,
                 trackNumber: trackNumber,
                 discNumber: discNumber,
+                startMs: startMs,
                 durationMs: durationMs,
                 sizeBytes: sizeBytes,
                 modifiedAtMs: modifiedAtMs,
@@ -2815,6 +2866,7 @@ class $$MediaItemsTableTableManager
                 Value<int?> year = const Value.absent(),
                 Value<int?> trackNumber = const Value.absent(),
                 Value<int?> discNumber = const Value.absent(),
+                Value<int?> startMs = const Value.absent(),
                 required int durationMs,
                 required int sizeBytes,
                 required int modifiedAtMs,
@@ -2835,6 +2887,7 @@ class $$MediaItemsTableTableManager
                 year: year,
                 trackNumber: trackNumber,
                 discNumber: discNumber,
+                startMs: startMs,
                 durationMs: durationMs,
                 sizeBytes: sizeBytes,
                 modifiedAtMs: modifiedAtMs,

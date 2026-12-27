@@ -98,7 +98,9 @@ Lyrics? _timedFrame(Uint8List data, int encoding) {
   return syncedLyrics(lines);
 }
 
-Iterable<Lyrics?> _flacLyrics(_Reader file) sync* {
+Iterable<Lyrics?> _flacLyrics(_Reader file) => _flacComments(file).expand(_vorbisLyrics);
+
+Iterable<Uint8List> _flacComments(_Reader file) sync* {
   if (_ascii(file.read(0, 4), 0, 4) != 'fLaC') return;
   var at = 4;
   for (var last = false; !last;) {
@@ -106,9 +108,39 @@ Iterable<Lyrics?> _flacLyrics(_Reader file) sync* {
     last = header[0] & 0x80 != 0;
     final length = _uint32(header, 0) & 0xFFFFFF;
     if (header[0] & 0x7F == 4) {
-      yield* _vorbisLyrics(file.read(at + 4, length));
+      yield file.read(at + 4, length);
     }
     at += 4 + length;
+  }
+}
+
+/// The cue sheet that some programs store in the comments of a FLAC or Ogg file holding a whole album. Blocking.
+String? readEmbeddedCueSheet(File file) {
+  final read = switch (file.path.toLowerCase().split('.').last) {
+    'flac' => _flacComments,
+    'ogg' || 'oga' || 'opus' => (_Reader file) => [_oggComments(_readOgg(file))],
+    _ => null,
+  };
+  if (read == null) return null;
+  final input = file.openSync();
+  try {
+    for (final comments in read(_Reader(input))) {
+      for (final entry in _readVorbis(comments).entries) {
+        final name = _vorbisName(entry);
+        if (name == 'CUESHEET') {
+          return utf8.decode(Uint8List.sublistView(entry, name.length + 1), allowMalformed: true);
+        }
+      }
+    }
+    return null;
+  } on UneditableFileException {
+    return null;
+    // Malformed sizes surface as reads outside of the data.
+    // ignore: avoid_catching_errors
+  } on RangeError {
+    return null;
+  } finally {
+    input.closeSync();
   }
 }
 

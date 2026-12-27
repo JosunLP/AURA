@@ -17,16 +17,20 @@ Lyrics? loadLyrics(File file) {
   return readEmbeddedLyrics(file) ?? _fromOtherTags(file);
 }
 
-/// Tracks from a cue sheet next to [file]. Blocking; run it in an isolate.
-List<Chapter> loadCueSheet(File file) {
+/// The cue sheet next to [file], or else the one stored in it. Blocking; run it in an isolate.
+CueSheet? loadCueSheet(File file) {
+  CueSheet? parse(String? text) => text == null ? null : parseCueSheet(text, audioName: p.basename(file.path));
   for (final extension in const ['.cue', '.CUE']) {
     for (final path in [p.setExtension(file.path, extension), '${file.path}$extension']) {
-      final text = _readText(path);
-      final tracks = text == null ? const <Chapter>[] : parseCueSheet(text, audioName: p.basename(file.path));
-      if (tracks.isNotEmpty) return tracks;
+      final sheet = parse(_readText(path));
+      if (sheet != null) return sheet;
     }
   }
-  return const [];
+  try {
+    return parse(readEmbeddedCueSheet(file));
+  } on FileSystemException {
+    return null;
+  }
 }
 
 /// `null` if there is no such file, or none that may be read.
