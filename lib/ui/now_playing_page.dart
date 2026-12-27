@@ -191,7 +191,7 @@ final class _Controls extends ConsumerWidget {
               icon: Icon(spoken ? Icons.replay : Icons.skip_previous),
               iconSize: 36,
               tooltip: spoken ? l10n.back15 : l10n.previous,
-              onPressed: spoken ? () => player.seekBy(const Duration(seconds: -15)) : player.previous,
+              onPressed: spoken ? () => player.seekBy(const Duration(seconds: -15)) : player.previousChapter,
             ),
             IconButton.filled(
               icon: Icon(state.playing ? Icons.pause : Icons.play_arrow),
@@ -204,7 +204,7 @@ final class _Controls extends ConsumerWidget {
               icon: Icon(spoken ? Icons.forward_30 : Icons.skip_next),
               iconSize: 36,
               tooltip: spoken ? l10n.forward30 : l10n.next,
-              onPressed: spoken ? () => player.seekBy(const Duration(seconds: 30)) : player.next,
+              onPressed: spoken ? () => player.seekBy(const Duration(seconds: 30)) : player.nextChapter,
             ),
             if (spoken)
               IconButton(icon: const Icon(Icons.skip_next), tooltip: l10n.next, onPressed: player.nextChapter)

@@ -2,6 +2,7 @@
 library;
 
 export 'src/cover_color.dart';
+export 'src/cue_sheet.dart';
 export 'src/duplicates.dart';
 export 'src/equalizer.dart';
 export 'src/grouping.dart';

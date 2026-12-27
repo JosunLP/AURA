@@ -166,9 +166,9 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
   @override
   Future<void> seek(Duration position) => _controller.seek(position);
   @override
-  Future<void> skipToNext() => _controller.next();
+  Future<void> skipToNext() => _controller.nextChapter();
   @override
-  Future<void> skipToPrevious() => _controller.previous();
+  Future<void> skipToPrevious() => _controller.previousChapter();
   @override
   Future<void> rewind() => _controller.seekBy(const Duration(seconds: -15));
   @override

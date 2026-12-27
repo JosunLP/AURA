@@ -76,6 +76,20 @@ void main() {
     await expectLater(lyrics('gone.opus'), throwsA(isA<FileSystemException>()));
   });
 
+  test('a cue sheet next to a file lists its tracks', () async {
+    final source = FolderSource(root, canImport: true);
+    const sheet =
+        'FILE "x.wav" WAVE\nTRACK 01 AUDIO\nINDEX 01 00:00:00\nTRACK 02 AUDIO\nTITLE "Zwölf"\nINDEX 01 01:00:00';
+    for (final (audio, cue) in [('a.flac', 'a.cue'), ('b.flac', 'b.flac.cue')]) {
+      write(audio);
+      write(cue, sheet);
+      final tracks = await source.cueSheet(ScannedFile(path: audio, uri: audio, title: audio));
+      expect([for (final track in tracks) track.title], ['', 'Zwölf']);
+    }
+    expect(await source.cueSheet(const ScannedFile(path: 'c.flac', uri: '', title: '')), isEmpty);
+    expect(await source.scan(const {}), hasLength(2), reason: 'cue sheets are no music');
+  });
+
   test('imports never overwrite and cannot leave the folder', () async {
     final source = FolderSource(root, canImport: true);
     final outside = Directory.systemTemp.createTempSync('aura_import');
