@@ -104,6 +104,17 @@ void main() {
       expect(_lines(read('m4a', _mp4('Å\nB'))), [(null, 'Å'), (null, 'B')]);
     });
 
+    test('Ogg', () {
+      // Made by FFmpeg: 0.01 s of silence as Opus, with a title and lyrics.
+      final opus = base64.decode(
+        'T2dnUwACAAAAAAAAAAAAAAAAAAAAAAIotXIBE09wdXNIZWFkAQE4AYC7AAAAAABPZ2dTAAAAAAAAAAAAAAAAAAABAAAArrdA5gFc'
+        'T3B1c1RhZ3MGAAAAZmZtcGVnAwAAABQAAABlbmNvZGVyPUxhdmMgbGlib3B1cwcAAAB0aXRsZT14HwAAAGx5cmljcz1bMDA6MDFd'
+        'WmVpbGUKWzAwOjAyXUJsw6VPZ2dTAAQYAwAAAAAAAAAAAAACAAAA9i0jmwED+P/+',
+      );
+      expect(_lines(read('opus', opus)), [(1000, 'Zeile'), (2000, 'Blå')]);
+      expect(read('ogg', opus.sublist(0, 60)), isNull);
+    });
+
     test('damaged files have no lyrics, or some, but never crash', () {
       final random = Random(1);
       final samples = {

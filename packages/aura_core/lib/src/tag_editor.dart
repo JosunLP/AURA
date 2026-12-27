@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'lyrics.dart';
 
 part 'lyrics_reader.dart';
+part 'ogg_editor.dart';
 
 enum TagKey { title, artist, album, albumArtist, genre, year, trackNumber, discNumber }
 
@@ -24,20 +25,14 @@ bool canEditTags(String path) => _editorFor(path) != null;
 /// Writes a copy of [source] to [target] in which only [changes] differ; an empty value removes the field.
 ///
 /// Whatever is not understood is copied byte by byte, and a file with an unexpected structure is refused with an
-/// [UneditableFileException]. [source] is never modified. Blocking; run it in an isolate.
+/// [UneditableFileException], possibly after a part of [target] was written. [source] is never modified.
+/// Blocking; run it in an isolate.
 void copyWithTags(File source, File target, Map<TagKey, String> changes) {
   final edit = _editorFor(source.path);
   if (edit == null) throw const UneditableFileException('unsupported format');
   final input = source.openSync();
   try {
-    final List<_Part> parts;
-    try {
-      parts = edit(_Reader(input), {for (final MapEntry(:key, :value) in changes.entries) key: _clean(value)});
-      // Malformed sizes surface as reads outside of the data.
-      // ignore: avoid_catching_errors
-    } on RangeError {
-      throw const UneditableFileException('damaged structure');
-    }
+    final parts = edit(_Reader(input), {for (final MapEntry(:key, :value) in changes.entries) key: _clean(value)});
     final output = target.openSync(mode: FileMode.write);
     try {
       for (final part in parts) {
@@ -47,6 +42,10 @@ void copyWithTags(File source, File target, Map<TagKey, String> changes) {
     } finally {
       output.closeSync();
     }
+    // Malformed sizes surface as reads outside of the data.
+    // ignore: avoid_catching_errors
+  } on RangeError {
+    throw const UneditableFileException('damaged structure');
   } finally {
     input.closeSync();
   }
@@ -58,6 +57,7 @@ _Edit? _editorFor(String path) => switch (path.toLowerCase().split('.').last) {
   'mp3' => _editMp3,
   'flac' => _editFlac,
   'm4a' || 'm4b' => _editMp4,
+  'ogg' || 'oga' || 'opus' => _editOgg,
   _ => null,
 };
 
@@ -343,7 +343,7 @@ List<_Part> _editFlac(_Reader file, Map<TagKey, String> changes) {
   return [_Bytes(output.takeBytes()), _Copy(at, file.length)];
 }
 
-({Uint8List vendor, List<Uint8List> entries}) _readVorbis(Uint8List data) {
+({Uint8List vendor, List<Uint8List> entries, Uint8List rest}) _readVorbis(Uint8List data) {
   final view = ByteData.sublistView(data);
   var at = 0;
   Uint8List next() {
@@ -355,12 +355,16 @@ List<_Part> _editFlac(_Reader file, Map<TagKey, String> changes) {
   final vendor = next();
   final count = view.getUint32(at, Endian.little);
   at += 4;
-  return (vendor: vendor, entries: [for (var i = 0; i < count; i++) next()]);
+  final entries = [for (var i = 0; i < count; i++) next()];
+  return (vendor: vendor, entries: entries, rest: Uint8List.sublistView(data, at));
 }
 
-Uint8List _editVorbis(Uint8List? old, Map<TagKey, String> changes) {
+/// [keepRest] is for Ogg, where a marker or further data may follow the comments.
+Uint8List _editVorbis(Uint8List? old, Map<TagKey, String> changes, {bool keepRest = false}) {
   Uint8List little(int value) => Uint8List(4)..buffer.asByteData().setUint32(0, value, Endian.little);
-  final (:vendor, :entries) = old == null ? (vendor: utf8.encode('AURA'), entries: <Uint8List>[]) : _readVorbis(old);
+  final (:vendor, :entries, :rest) = old == null
+      ? (vendor: utf8.encode('AURA'), entries: <Uint8List>[], rest: Uint8List(0))
+      : _readVorbis(old);
   String nameOf(Uint8List entry) {
     final equals = entry.indexOf(0x3D);
     return equals < 0 ? '' : latin1.decode(Uint8List.sublistView(entry, 0, equals)).toUpperCase();
@@ -385,6 +389,7 @@ Uint8List _editVorbis(Uint8List? old, Map<TagKey, String> changes) {
       ..add(little(entry.length))
       ..add(entry);
   }
+  if (keepRest) output.add(rest);
   return output.takeBytes();
 }
 

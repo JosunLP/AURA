@@ -1,6 +1,8 @@
 /// Platform-independent logic of AURA.
 library;
 
+export 'src/cover_color.dart';
+export 'src/duplicates.dart';
 export 'src/equalizer.dart';
 export 'src/grouping.dart';
 export 'src/library_repository.dart';

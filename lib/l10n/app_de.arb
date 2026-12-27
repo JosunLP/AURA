@@ -235,5 +235,18 @@
   "crossfade": "Überblenden",
   "crossfadeOff": "Aus",
   "crossfadeHint": "Nicht zwischen aufeinanderfolgenden Albumtiteln, bei Hörbüchern oder Podcasts",
-  "seconds": "{count} Sekunden"
+  "seconds": "{count} Sekunden",
+  "accent": "Akzentfarbe",
+  "accentViolet": "Violett",
+  "accentBlue": "Blau",
+  "accentGreen": "Grün",
+  "accentOrange": "Orange",
+  "accentPink": "Pink",
+  "coverColors": "Farben des Covers",
+  "coverColorsHint": "Der Player nimmt die Farbe des Covers an",
+  "highContrast": "Hoher Kontrast",
+  "duplicates": "Doppelte Titel",
+  "duplicatesSubtitle": "Dateien mit gleichem Titel, Interpreten und gleicher Länge",
+  "duplicatesHint": "Diese Dateien enthalten wahrscheinlich dieselbe Aufnahme. Die beste Qualität steht oben. AURA löscht nichts; Kopien entfernst du im Dateimanager.",
+  "duplicatesNone": "Keine doppelten Titel gefunden"
 }

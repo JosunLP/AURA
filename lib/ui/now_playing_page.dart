@@ -7,6 +7,7 @@ import '../playback/playback_controller.dart';
 import '../providers.dart';
 import 'artwork.dart';
 import 'audio_info_sheet.dart';
+import 'cover_theme.dart';
 import 'equalizer_page.dart';
 import 'format.dart';
 import 'lyrics_page.dart';
@@ -30,7 +31,7 @@ void openNowPlaying(BuildContext context) {
       settings: const RouteSettings(name: _playerRoute),
       transitionDuration: const Duration(milliseconds: 280),
       reverseTransitionDuration: const Duration(milliseconds: 220),
-      pageBuilder: (_, _, _) => const NowPlayingPage(),
+      pageBuilder: (_, _, _) => const CoverTheme(child: NowPlayingPage()),
       transitionsBuilder: (context, animation, _, child) => MediaQuery.disableAnimationsOf(context)
           ? child
           : SlideTransition(

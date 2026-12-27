@@ -25,15 +25,22 @@ final class AuraApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final language = ref.watch(currentSettingsProvider.select((s) => s.language));
-    final theme = ref.watch(currentSettingsProvider.select((s) => s.theme));
+    final (theme, accent, contrast) = ref.watch(
+      currentSettingsProvider.select((s) => (s.theme, s.accent, s.highContrast)),
+    );
+    ThemeData themed(Brightness brightness, {required bool highContrast}) =>
+        auraTheme(brightness, accent: accent, amoled: theme == AppTheme.amoled, highContrast: highContrast);
     return MaterialApp(
       title: 'AURA',
       debugShowCheckedModeBanner: false,
       locale: language == AppLanguage.system ? locale : Locale(language.name),
       localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: auraLight,
-      darkTheme: theme == AppTheme.amoled ? auraAmoled : auraDark,
+      theme: themed(Brightness.light, highContrast: contrast),
+      darkTheme: themed(Brightness.dark, highContrast: contrast),
+      // For devices on which high contrast is switched on for all apps.
+      highContrastTheme: themed(Brightness.light, highContrast: true),
+      highContrastDarkTheme: themed(Brightness.dark, highContrast: true),
       themeMode: themeModeOf(theme),
       home: const _Shell(),
     );
