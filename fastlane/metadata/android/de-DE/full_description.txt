@@ -13,6 +13,7 @@ KLANG
 • Zeigt, was wirklich mit dem Ton geschieht, ohne leere Versprechen
 
 BIBLIOTHEK
+• Alben am Stück, auch mit mehreren CDs oder lückenhaften Tags
 • Suche, die Tippfehler verzeiht
 • Eigene Playlists und intelligente nach deinen Regeln
 • Tags und Cover bearbeiten, doppelte Titel finden

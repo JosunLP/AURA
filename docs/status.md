@@ -32,7 +32,7 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 
 ## Offen
 
-- **Vor 1.0.0:** Test auf echten Geräten (Akku, Bluetooth, Unterbrechungen, Speicher), eigener Signaturschlüssel;
+- **Vor 1.1.0:** Test auf echten Geräten (Akku, Bluetooth, Unterbrechungen, Speicher), eigener Signaturschlüssel;
   siehe [release.md](release.md).
 - **Wiedergabe:** CUE-Dateien neben der Musik ab Android 10; das System zeigt sie Apps nicht, dort wirken nur eingebettete Cuesheets (FLAC, Ogg). Stille zu überspringen ist mit den fertigen Bibliotheken von media_kit nicht möglich: Sie enthalten
   für Android und iOS von den Klangfiltern aus FFmpeg nur `equalizer`. Nötig wäre ein eigener Build von libmpv.

@@ -28,6 +28,12 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Bei einem Anruf pausiert sie ebenfalls und geht danach weiter.
 - [ ] App aus der Übersicht wischen und neu öffnen: Titel und Stelle sind noch da.
 
+- [ ] Alben mit mehreren CDs und Sampler erscheinen je einmal, mit allen Titeln in der richtigen Reihenfolge; gleichnamige
+  Alben verschiedener Künstler bleiben getrennt.
+- [ ] Update von der vorigen Version: Playlists, Favoriten und Positionen sind noch da.
+- [ ] Mehrere Titel auswählen und zu einer Playlist hinzufügen, dort einen verschieben, einen entfernen und zurückholen.
+- [ ] Ein Hörbuch anfangen, die App beenden: Auf der Startseite geht es unter „Weiterhören“ an derselben Stelle weiter.
+
 ### 2. Tag-Editor (nur mit den Kopien)
 - [ ] Titel ändern: Android fragt um Erlaubnis, danach steht der neue Titel in der Bibliothek.
 - [ ] Die Datei spielt weiterhin bis zum Ende, Cover und übrige Angaben sind noch da.

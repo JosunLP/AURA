@@ -13,6 +13,7 @@ LJUD
 • Visar vad som verkligen händer med ljudet, utan tomma löften
 
 BIBLIOTEK
+• Hela album, även med flera skivor eller ofullständiga taggar
 • Sökning som förlåter stavfel
 • Egna spellistor och smarta som följer dina regler
 • Redigera taggar och omslag, hitta dubbletter

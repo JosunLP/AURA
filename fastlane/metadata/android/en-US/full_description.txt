@@ -13,6 +13,7 @@ SOUND
 • Shows what really happens to the sound, without empty promises
 
 LIBRARY
+• Albums in one piece, even with several discs or incomplete tags
 • Search that forgives typos
 • Playlists of your own, and smart ones that follow your rules
 • Edit tags and covers, find duplicates
