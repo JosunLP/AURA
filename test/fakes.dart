@@ -18,9 +18,10 @@ ScannedFile testFile(
   String? artist,
   String? album,
   int minutes = 3,
+  String? uri,
 }) => ScannedFile(
   path: 'Music/$title.mp3',
-  uri: title,
+  uri: uri ?? title,
   title: title,
   artist: artist,
   album: album,
@@ -143,7 +144,12 @@ final class FakeSource implements MediaSource {
   @override
   Future<bool> requestAccess() async => access = true;
   @override
-  Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) async => files;
+  Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) async {
+    scans++;
+    return files;
+  }
+
+  int scans = 0;
   @override
   String playableUri(ScannedFile file) => file.uri;
   @override

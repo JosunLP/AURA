@@ -5,6 +5,9 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.media.browse.MediaBrowser;
+import android.net.Uri;
+
+import java.io.IOException;
 
 /**
  * Tries to get into the library as any app on the device could. It belongs to the package of the tests, so it runs in
@@ -16,6 +19,17 @@ public final class ForeignApp extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        // An answer other than a refusal would already say whether there is a file.
+        try {
+            context.getContentResolver().openInputStream(Uri.parse("content://app.aura.player.covers/1")).close();
+            setResultCode(LET_IN);
+            return;
+        } catch (IOException exception) {
+            setResultCode(LET_IN);
+            return;
+        } catch (SecurityException expected) {
+            // Now for the library itself.
+        }
         final PendingResult result = goAsync();
         new MediaBrowser(
                 context.getApplicationContext(),

@@ -27,19 +27,35 @@ fun FlutterEngine.addMediaLibrary() {
  */
 class CarLibrary : MediaBrowserServiceCompat() {
     private lateinit var player: MediaBrowserCompat
+    private lateinit var channel: MethodChannel
 
     /** Several clients may ask for the same list at a time, while [player] only keeps one callback for each. */
     private val waiting = mutableMapOf<String, MutableList<Result<List<MediaItem>>>>()
+
+    /** Lists somebody may still be looking at. */
+    private val shown = mutableSetOf<String>()
 
     override fun onCreate() {
         super.onCreate()
         val engine = AudioServicePlugin.getFlutterEngine(this)
         engine.addMediaLibrary()
+        channel = MethodChannel(engine.dartExecutor.binaryMessenger, "app.aura/car")
+        channel.setMethodCallHandler { call, result ->
+            if (call.method == "changed") {
+                // Whoever still looks at a list asks for it again, which puts it back.
+                val lists = shown.toList()
+                shown.clear()
+                lists.forEach(::notifyChildrenChanged)
+                result.success(null)
+            } else {
+                result.notImplemented()
+            }
+        }
         player = MediaBrowserCompat(
             this,
             ComponentName(this, AudioService::class.java),
             object : MediaBrowserCompat.ConnectionCallback() {
-                override fun onConnected() = announce(engine)
+                override fun onConnected() = announce()
             },
             null,
         )
@@ -50,8 +66,8 @@ class CarLibrary : MediaBrowserServiceCompat() {
      * Clients are kept waiting for the token. Flutter holds back the message until Dart listens, which it does once it
      * is able to answer.
      */
-    private fun announce(engine: FlutterEngine) {
-        MethodChannel(engine.dartExecutor.binaryMessenger, "app.aura/car").invokeMethod(
+    private fun announce() {
+        channel.invokeMethod(
             "ready",
             null,
             object : MethodChannel.Result {
@@ -67,6 +83,7 @@ class CarLibrary : MediaBrowserServiceCompat() {
     }
 
     override fun onDestroy() {
+        channel.setMethodCallHandler(null)
         player.disconnect()
         super.onDestroy()
     }
@@ -80,6 +97,8 @@ class CarLibrary : MediaBrowserServiceCompat() {
 
     override fun onLoadChildren(parentId: String, result: Result<List<MediaItem>>) {
         result.detach()
+        // The first list never changes, and asking for it starts a search for music.
+        if (parentId != ROOT) shown += parentId
         waiting[parentId]?.let {
             it += result
             return

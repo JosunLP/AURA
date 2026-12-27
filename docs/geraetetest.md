@@ -51,7 +51,7 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Balance ganz nach links, dann nach rechts: Es klingt jeweils nur eine Seite.
 - [ ] Android Auto: In den Einstellungen von Android Auto die Version mehrfach antippen und in den
   Entwicklereinstellungen „Unbekannte Quellen“ erlauben, weil AURA nicht aus dem Play Store kommt. Dann erscheint AURA
-  im Auto; Listen, Suche und „Spiele … auf AURA“ funktionieren, auch wenn die App vorher nicht offen war.
+  im Auto; Listen mit Covern, Suche und „Spiele … auf AURA“ funktionieren, auch wenn die App vorher nicht offen war.
 - [ ] Player-Ansicht „Großes Cover“: Das Bild läuft nach unten weich aus, ohne harte Kante.
 - [ ] App-Symbol gedrückt halten: „Weitermachen“, „Zufall“ und „Suche“ haben Symbole und funktionieren, auch wenn die
   App vorher beendet war. Danach über die letzten Apps zurückkehren: Es startet nichts von selbst.

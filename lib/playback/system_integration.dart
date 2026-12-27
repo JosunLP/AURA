@@ -12,6 +12,9 @@ import '../ui/artwork.dart';
 import 'car_library.dart';
 import 'playback_controller.dart';
 
+/// Leads to CarLibrary.kt.
+const _car = MethodChannel('app.aura/car');
+
 /// Connects playback to lock screen, notification, headset buttons and other apps' audio.
 Future<void> connectToSystem(
   ProviderContainer container, {
@@ -33,7 +36,11 @@ Future<void> connectToSystem(
   session.becomingNoisyEventStream.listen((_) => controller.pause());
 
   final handler = await system.AudioService.init(
-    builder: () => _Handler(controller, CarLibrary(container)),
+    builder: () => _Handler(
+      controller,
+      // Without a car there is nobody to hear it.
+      CarLibrary(container, onChanged: () => _car.invokeMethod<void>('changed').ignore()),
+    ),
     config: system.AudioServiceConfig(
       androidNotificationChannelId: 'app.aura.player.playback',
       androidNotificationChannelName: channelName,
@@ -44,8 +51,8 @@ Future<void> connectToSystem(
     ),
   );
   handler.follow(container, CoverFile(cache));
-  // Lets those in who have been waiting for the library; see CarLibrary.kt.
-  if (Platform.isAndroid) const MethodChannel('app.aura/car').setMethodCallHandler((_) async => null);
+  // Lets those in who have been waiting for the library.
+  if (Platform.isAndroid) _car.setMethodCallHandler((_) async => null);
 }
 
 /// The cover of the current item as a file, because the system cannot be handed an image directly. There is never

@@ -60,15 +60,34 @@ void main() {
   test('music is looked for, even if nobody has opened the app yet', () async {
     app = TestApp(files);
     addTearDown(app.container.dispose);
-    car = CarLibrary(app.container);
+    var changes = 0;
+    car = CarLibrary(app.container, onChanged: () => changes++);
     expect(await car.children('root'), hasLength(4));
     await settle();
+    expect(app.source.scans, 1);
     expect((await list('songs')).keys, ['A', 'B', 'C']);
 
     app.source.files = [...files, testFile('Neu')];
+    changes = 0;
     await car.children('root');
     await settle();
     expect((await list('songs')).keys, contains('Neu'));
+    expect(changes, isPositive, reason: 'the car may still show the old list');
+
+    changes = 0;
+    await car.children('root');
+    await settle();
+    expect(app.source.scans, 3);
+    expect(changes, 0, reason: 'nothing is new');
+  });
+
+  test('covers have an address the car can fetch them from', () async {
+    await start([testFile('A', album: 'Eins', uri: 'content://media/external/audio/media/42'), testFile('B')]);
+    final songs = await car.children('songs');
+    expect(songs.map((song) => song.artUri?.toString()), ['content://app.aura.player.covers/42?0', null]);
+    final albums = await car.children('group/album');
+    expect(albums.first.artUri, songs.first.artUri);
+    expect((await car.children('root')).map((area) => area.artUri), everyElement(isNull));
   });
 
   test('mixes and playlists play, and what is gone does no harm', () async {
