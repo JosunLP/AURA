@@ -242,6 +242,7 @@
   "accentGreen": "Grön",
   "accentOrange": "Orange",
   "accentPink": "Rosa",
+  "accentCustom": "Egen färg",
   "coverColors": "Färger från omslaget",
   "coverColorsHint": "Spelaren får omslagets färg",
   "highContrast": "Hög kontrast",

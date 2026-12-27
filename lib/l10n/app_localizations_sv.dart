@@ -795,6 +795,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get accentPink => 'Rosa';
 
   @override
+  String get accentCustom => 'Egen färg';
+
+  @override
   String get coverColors => 'Färger från omslaget';
 
   @override

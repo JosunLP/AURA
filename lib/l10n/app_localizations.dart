@@ -1542,6 +1542,12 @@ abstract class AppLocalizations {
   /// **'Pink'**
   String get accentPink;
 
+  /// No description provided for @accentCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own colour'**
+  String get accentCustom;
+
   /// No description provided for @coverColors.
   ///
   /// In en, this message translates to:

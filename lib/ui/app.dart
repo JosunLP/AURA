@@ -25,11 +25,16 @@ final class AuraApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final language = ref.watch(currentSettingsProvider.select((s) => s.language));
-    final (theme, accent, contrast) = ref.watch(
-      currentSettingsProvider.select((s) => (s.theme, s.accent, s.highContrast)),
+    final (theme, accent, accentHue, contrast) = ref.watch(
+      currentSettingsProvider.select((s) => (s.theme, s.accent, s.accentHue, s.highContrast)),
     );
-    ThemeData themed(Brightness brightness, {required bool highContrast}) =>
-        auraTheme(brightness, accent: accent, amoled: theme == AppTheme.amoled, highContrast: highContrast);
+    ThemeData themed(Brightness brightness, {required bool highContrast}) => auraTheme(
+      brightness,
+      accent: accent,
+      accentHue: accentHue,
+      amoled: theme == AppTheme.amoled,
+      highContrast: highContrast,
+    );
     return MaterialApp(
       title: 'AURA',
       debugShowCheckedModeBanner: false,

@@ -27,13 +27,20 @@ void expectReadable(ThemeData theme, double minimum, String name) {
 
 void main() {
   test('every accent is readable, and far more so with high contrast', () {
-    for (final accent in AccentColor.values) {
+    for (final (accent, hue) in [
+      for (final accent in AccentColor.values) (accent, 0),
+      for (var hue = 10; hue <= 360; hue += 10) (AccentColor.custom, hue),
+    ]) {
       for (final brightness in Brightness.values) {
         for (final amoled in [false, true]) {
-          final name = '${accent.name} ${brightness.name} $amoled';
-          expectReadable(auraTheme(brightness, accent: accent, amoled: amoled), 4.5, name);
+          final name = '${accent.name} $hue ${brightness.name} $amoled';
+          expectReadable(auraTheme(brightness, accent: accent, accentHue: hue, amoled: amoled), 4.5, name);
         }
-        expectReadable(auraTheme(brightness, accent: accent, highContrast: true), 7, '$accent $brightness contrast');
+        expectReadable(
+          auraTheme(brightness, accent: accent, accentHue: hue, highContrast: true),
+          7,
+          '$accent $hue $brightness contrast',
+        );
       }
     }
   });

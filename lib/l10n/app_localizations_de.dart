@@ -802,6 +802,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accentPink => 'Pink';
 
   @override
+  String get accentCustom => 'Eigene Farbe';
+
+  @override
   String get coverColors => 'Farben des Covers';
 
   @override

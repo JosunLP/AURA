@@ -242,6 +242,7 @@
   "accentGreen": "Grün",
   "accentOrange": "Orange",
   "accentPink": "Pink",
+  "accentCustom": "Eigene Farbe",
   "coverColors": "Farben des Covers",
   "coverColorsHint": "Der Player nimmt die Farbe des Covers an",
   "highContrast": "Hoher Kontrast",
