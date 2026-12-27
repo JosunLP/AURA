@@ -231,5 +231,9 @@
   "tagTrack": "Spårnummer",
   "tagDisc": "Skivnummer",
   "lyrics": "Låttext",
-  "lyricsNone": "Den här filen innehåller ingen låttext."
+  "lyricsNone": "Den här filen innehåller ingen låttext.",
+  "crossfade": "Övertoning",
+  "crossfadeOff": "Av",
+  "crossfadeHint": "Inte mellan albumspår i följd, ljudböcker eller poddar",
+  "seconds": "{count} sekunder"
 }

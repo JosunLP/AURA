@@ -31,6 +31,7 @@ ScannedFile testFile(
 final class FakeEngine implements PlayerEngine {
   final log = <String>[];
   String? next;
+  Duration fade = Duration.zero;
   String filterGraph = '';
   double volume = 1;
   LoopRange? loop;
@@ -77,14 +78,25 @@ final class FakeEngine implements PlayerEngine {
   Stream<String> get failures => _failures.stream;
 
   @override
-  Future<void> load(String uri, {Duration start = Duration.zero, bool play = true, String? next}) async {
+  Future<void> load(
+    String uri, {
+    Duration start = Duration.zero,
+    bool play = true,
+    String? next,
+    Duration fade = Duration.zero,
+  }) async {
+    this.fade = fade;
     log.add('load $uri@${start.inSeconds}');
     this.next = next;
     _playing.add(play);
   }
 
   @override
-  Future<void> setNext(String? uri) async => next = uri;
+  Future<void> setNext(String? uri, {Duration fade = Duration.zero}) async {
+    next = uri;
+    this.fade = fade;
+  }
+
   @override
   Future<void> play() async => _playing.add(true);
   @override

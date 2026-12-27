@@ -3,6 +3,7 @@ library;
 
 import 'dart:io';
 
+import 'package:aura/playback/crossfade_engine.dart';
 import 'package:aura/playback/mpv_engine.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -209,5 +210,23 @@ void main() {
       final expected = eq.isActive ? eq.responseDb(440) + eq.headroomDb : 0;
       expect(await level(name, eq.toFilterGraph()) - original, closeTo(expected, 0.25), reason: name);
     }
+  });
+
+  test('crossfade: the successor starts early and everything ends at the right time', () async {
+    final fading = CrossfadeEngine(() => MpvEngine(options: {'ao': 'null'}));
+    addTearDown(fading.dispose);
+    var advances = 0;
+    fading.advanced.listen((_) => advances++);
+    final a = generate('fade_a.flac', 3);
+    final b = generate('fade_b.mp3', 3);
+    final start = clock.elapsedMilliseconds;
+    await fading.load(a, next: b, fade: const Duration(seconds: 1));
+    await fading.advanced.first;
+    expect(clock.elapsedMilliseconds - start, inInclusiveRange(1500, 2700));
+    await fading.position.firstWhere((position) => position > const Duration(milliseconds: 1500));
+    expect((await fading.describe()).codec, contains('mp3'));
+    await fading.completed.first;
+    expect(clock.elapsedMilliseconds - start, inInclusiveRange(4500, 6300));
+    expect(advances, 1);
   });
 }

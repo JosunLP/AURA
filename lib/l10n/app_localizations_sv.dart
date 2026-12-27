@@ -761,4 +761,18 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get lyricsNone => 'Den här filen innehåller ingen låttext.';
+
+  @override
+  String get crossfade => 'Övertoning';
+
+  @override
+  String get crossfadeOff => 'Av';
+
+  @override
+  String get crossfadeHint => 'Inte mellan albumspår i följd, ljudböcker eller poddar';
+
+  @override
+  String seconds(int count) {
+    return '$count sekunder';
+  }
 }

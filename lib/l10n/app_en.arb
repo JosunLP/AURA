@@ -377,5 +377,16 @@
   "tagTrack": "Track number",
   "tagDisc": "Disc number",
   "lyrics": "Lyrics",
-  "lyricsNone": "This file contains no lyrics."
+  "lyricsNone": "This file contains no lyrics.",
+  "crossfade": "Crossfade",
+  "crossfadeOff": "Off",
+  "crossfadeHint": "Not between consecutive album tracks, audiobooks or podcasts",
+  "seconds": "{count} seconds",
+  "@seconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

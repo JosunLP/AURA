@@ -768,4 +768,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lyricsNone => 'Diese Datei enthält keinen Songtext.';
+
+  @override
+  String get crossfade => 'Überblenden';
+
+  @override
+  String get crossfadeOff => 'Aus';
+
+  @override
+  String get crossfadeHint => 'Nicht zwischen aufeinanderfolgenden Albumtiteln, bei Hörbüchern oder Podcasts';
+
+  @override
+  String seconds(int count) {
+    return '$count Sekunden';
+  }
 }

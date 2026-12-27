@@ -155,6 +155,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
       ..listen(currentSettingsProvider.select((s) => s.replayGain), fireImmediately: true, (_, mode) {
         engine.setReplayGain(mode);
       })
+      ..listen(currentSettingsProvider.select((s) => s.crossfadeSeconds), (_, _) => _prepareNext())
       // The library is needed to look up the restored queue.
       ..listen(itemsProvider, (_, _) => _prepareNext());
     Future.microtask(_restore);
@@ -399,7 +400,8 @@ final class PlaybackController extends Notifier<PlaybackState> {
     final item = _current!;
     final start = at ?? _savedStart(item);
     _begin(at: start);
-    await _engine.load(_uri(item), start: start, next: _nextUri());
+    final next = _successor();
+    await _engine.load(_uri(item), start: start, next: next.uri, fade: next.fade);
     unawaited(_loadChapters());
     unawaited(saveProgress());
   }
@@ -479,16 +481,23 @@ final class PlaybackController extends Notifier<PlaybackState> {
   }
 
   void _prepareNext() {
-    if (_loaded) _engine.setNext(_nextUri());
+    if (!_loaded) return;
+    final next = _successor();
+    _engine.setNext(next.uri, fade: next.fade);
   }
 
-  /// The file for a gapless transition, or `null` if the next step needs a decision at the end of this one.
-  String? _nextUri() {
-    if (state.sleepAfterTrack) return null;
-    if (state.repeat == QueueRepeat.one) return _current == null ? null : _uri(_current!);
+  /// What follows without anyone doing anything, or no file if that needs a decision at the end of this one.
+  ({String? uri, Duration fade}) _successor() {
+    const none = (uri: null, fade: Duration.zero);
+    final current = _current;
+    if (state.sleepAfterTrack || current == null) return none;
+    if (state.repeat == QueueRepeat.one) return (uri: _uri(current), fade: Duration.zero);
     final index = state.queue.nextIndex(state.repeat);
     final item = index == null ? null : _library[state.queue.entries[index].mediaId];
-    return item == null || _savedStart(item) > Duration.zero ? null : _uri(item);
+    if (item == null || _savedStart(item) > Duration.zero) return none;
+    final fades =
+        current.file.kind == MediaKind.music && item.file.kind == MediaKind.music && !followsOnAlbum(current, item);
+    return (uri: _uri(item), fade: fades ? Duration(seconds: _settings.crossfadeSeconds) : Duration.zero);
   }
 
   String _uri(MediaItem item) => ref.read(mediaSourceProvider).playableUri(item.file);

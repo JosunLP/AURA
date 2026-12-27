@@ -35,6 +35,11 @@ keine Playlist zerstören. Verschobene Dateien werden an Name, Größe und Läng
 **Der Equalizer senkt den Pegel um seine eigene Anhebung.** So kann er nicht übersteuern. Neutrale Bänder und ein
 ausgeschalteter Equalizer erzeugen gar keinen Filter.
 
+**Überblenden mit zwei Playern.** `CrossfadeEngine` legt sich um den eigentlichen Player und öffnet einen zweiten erst,
+wenn ein Übergang überblendet werden soll. Alle anderen Übergänge bleiben bei einem einzigen Player und damit lückenlos.
+Ob überblendet wird, entscheidet der `PlaybackController`: nie zwischen aufeinanderfolgenden Titeln eines Albums und nie
+bei Hörbüchern und Podcasts.
+
 **Ein eigener Tag-Editor.** Er ändert Dateien der Nutzer und darf dabei nichts verlieren. Die Bibliothek, die beim Scannen
 die Tags liest, verwirft beim Schreiben alles, was sie nicht kennt (Songtexte, ReplayGain, Kapitel). `copyWithTags`
 ersetzt nur die gewählten Felder, kopiert den Rest Byte für Byte und lehnt Dateien mit unerwartetem Aufbau ab.

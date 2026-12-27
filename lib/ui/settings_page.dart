@@ -22,17 +22,20 @@ final class SettingsPage extends ConsumerWidget {
     final settings = ref.watch(currentSettingsProvider);
     void update(AppSettings Function(AppSettings) change) => ref.read(repositoryProvider).updateSettings(change);
 
-    Widget choice<T>(String label, T value, Map<T, String> options, ValueChanged<T> onChanged) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: DropdownButtonFormField<T>(
-        key: ValueKey((label, value)),
-        initialValue: value,
-        isExpanded: true,
-        decoration: InputDecoration(labelText: label),
-        items: [for (final MapEntry(:key, :value) in options.entries) DropdownMenuItem(value: key, child: Text(value))],
-        onChanged: (value) => onChanged(value as T),
-      ),
-    );
+    Widget choice<T>(String label, T value, Map<T, String> options, ValueChanged<T> onChanged, {String? hint}) =>
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: DropdownButtonFormField<T>(
+            key: ValueKey((label, value)),
+            initialValue: value,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: label, helperText: hint, helperMaxLines: 3),
+            items: [
+              for (final MapEntry(:key, :value) in options.entries) DropdownMenuItem(value: key, child: Text(value)),
+            ],
+            onChanged: (value) => onChanged(value as T),
+          ),
+        );
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings)),
@@ -64,6 +67,18 @@ final class SettingsPage extends ConsumerWidget {
             ReplayGainMode.track: l10n.replayGainTrack,
             ReplayGainMode.album: l10n.replayGainAlbum,
           }, (mode) => update((s) => s.copyWith(replayGain: mode))),
+          choice(
+            l10n.crossfade,
+            settings.crossfadeSeconds,
+            {
+              0: l10n.crossfadeOff,
+              // A value from a backup may lie in between.
+              for (final seconds in {2, 4, 6, 8, 10, 12, settings.crossfadeSeconds}.difference({0}))
+                seconds: l10n.seconds(seconds),
+            },
+            (seconds) => update((s) => s.copyWith(crossfadeSeconds: seconds)),
+            hint: l10n.crossfadeHint,
+          ),
           SwitchListTile(
             title: Text(l10n.rewindAfterPause),
             subtitle: Text(l10n.rewindAfterPauseHint),

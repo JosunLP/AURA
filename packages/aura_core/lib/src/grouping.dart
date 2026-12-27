@@ -33,6 +33,16 @@ int _byYearThenAlbum(MediaItem a, MediaItem b) {
   return album != 0 ? album : _byAlbumOrder(a, b);
 }
 
+/// Whether [next] comes right after [item] on the same album, where the transition is part of the work.
+bool followsOnAlbum(MediaItem item, MediaItem next) {
+  final (track, nextTrack) = (item.file.trackNumber, next.file.trackNumber);
+  return track != null &&
+      nextTrack == track + 1 &&
+      (item.file.discNumber ?? 1) == (next.file.discNumber ?? 1) &&
+      item.album != null &&
+      _keyOf(item, GroupKind.album) == _keyOf(next, GroupKind.album);
+}
+
 List<MediaItem> sortedByTitle(Iterable<MediaItem> items) {
   final keyed = [for (final item in items) (fold(item.title), item)];
   keyed.sort((a, b) {
