@@ -38,7 +38,7 @@ final class OpenedFiles {
     let files = FileManager.default
     let copies = files.temporaryDirectory.appendingPathComponent("opened")
     try? files.removeItem(at: copies)
-    guard inPlace else {
+    if !inPlace && isInInbox(url) {
       // The system has put a copy among the music, where it would stay forever.
       let copy = copies.appendingPathComponent(url.lastPathComponent)
       do {
@@ -54,5 +54,14 @@ final class OpenedFiles {
     var readable = url
     NSFileCoordinator().coordinate(readingItemAt: url, options: .withoutChanges, error: nil) { readable = $0 }
     return readable
+  }
+
+  /// Anything else is the only copy, whatever the system says about it, and has to stay where it is.
+  private func isInInbox(_ url: URL) -> Bool {
+    guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
+      return false
+    }
+    let inbox = documents.appendingPathComponent("Inbox").resolvingSymlinksInPath().path
+    return url.deletingLastPathComponent().resolvingSymlinksInPath().path == inbox
   }
 }

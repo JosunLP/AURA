@@ -32,8 +32,10 @@ void main() {
       final library = await getApplicationDocumentsDirectory();
       final files = iosOpenedFiles(library);
       // CI opens the file as soon as it exists.
-      File('${library.path}/Geöffnet.wav').writeAsStringSync('broken');
-      expect((await files.first).libraryPath, 'Geöffnet.wav');
+      final file = File('${library.path}/Geöffnet.wav')..writeAsStringSync('broken');
+      final opened = await files.first;
+      expect(file.existsSync(), isTrue, reason: 'music stays where it is');
+      expect(opened.libraryPath, 'Geöffnet.wav', reason: opened.file.path);
     }),
     skip: !Platform.isIOS,
     timeout: const Timeout(Duration(minutes: 2)),
