@@ -50,6 +50,8 @@ jobs:
         run: |
           apkanalyzer=$(find "$ANDROID_HOME/cmdline-tools" -name apkanalyzer | head -1)
           "$apkanalyzer" manifest permissions build/app/outputs/flutter-apk/app-release.apk | tee permissions.txt
+          # Proves that the list is complete enough to trust what is missing from it.
+          grep -qx android.permission.READ_MEDIA_AUDIO permissions.txt
           ! grep -qx android.permission.INTERNET permissions.txt
 
   ios:

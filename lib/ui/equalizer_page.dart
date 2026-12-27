@@ -18,10 +18,13 @@ final class EqualizerPage extends ConsumerStatefulWidget {
 final class _EqualizerPageState extends ConsumerState<EqualizerPage> {
   /// Settings being dragged; stored and applied on release, because changing filters is briefly audible.
   EqSettings? _draft;
+  double? _draftBalance;
 
   EqSettings get _stored {
     final stored = ref.watch(currentSettingsProvider.select((s) => s.equalizer));
-    return stored.bands.isEmpty ? stored.copyWith(bands: EqPreset.flat.bands) : stored;
+    return stored.bands.isEmpty && stored.layout == EqLayout.octave
+        ? stored.copyWith(bands: EqPreset.flat.bands)
+        : stored;
   }
 
   void _apply(EqSettings settings) {
@@ -34,8 +37,11 @@ final class _EqualizerPageState extends ConsumerState<EqualizerPage> {
     final l10n = AppLocalizations.of(context);
     final eq = _draft ?? _stored;
     final preset = eq.preset;
-    EqSettings withGain(int index, double gain) =>
-        eq.copyWith(bands: [for (final (i, band) in eq.bands.indexed) i == index ? band.copyWith(gainDb: gain) : band]);
+    final expert = ref.watch(currentSettingsProvider.select((s) => s.uiMode)) == UiMode.expert;
+    final double balance = _draftBalance ?? ref.watch(currentSettingsProvider.select((s) => s.balance));
+    EqSettings withBand(int index, EqBand changed) =>
+        eq.copyWith(bands: [for (final (i, band) in eq.bands.indexed) i == index ? changed : band]);
+    EqSettings withGain(int index, double gain) => withBand(index, eq.bands[index].copyWith(gainDb: gain));
     return Scaffold(
       appBar: AppBar(title: Text(l10n.equalizer)),
       body: ListView(
@@ -55,33 +61,72 @@ final class _EqualizerPageState extends ConsumerState<EqualizerPage> {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(
-              spacing: 8,
-              children: [
-                for (final option in EqPreset.values)
-                  ChoiceChip(
-                    label: Text(presetName(option, l10n)),
-                    selected: option == preset,
-                    onSelected: (_) => _apply(eq.copyWith(enabled: true, bands: option.bands)),
-                  ),
-                if (preset == null) ChoiceChip(label: Text(l10n.custom), selected: true, onSelected: (_) {}),
-              ],
+          // Whoever leaves the expert mode can still see and undo what was set there.
+          if (expert || eq.layout != EqLayout.octave)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  for (final (layout, name) in [
+                    (EqLayout.octave, l10n.eqBands(10)),
+                    (EqLayout.thirdOctave, l10n.eqBands(31)),
+                    (EqLayout.parametric, l10n.eqParametric),
+                  ])
+                    ChoiceChip(
+                      label: Text(name),
+                      selected: layout == eq.layout,
+                      onSelected: (_) {
+                        if (layout != eq.layout) _apply(eq.withLayout(layout));
+                      },
+                    ),
+                ],
+              ),
             ),
-          ),
+          if (eq.layout == EqLayout.octave)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  for (final option in EqPreset.values)
+                    ChoiceChip(
+                      label: Text(presetName(option, l10n)),
+                      selected: option == preset,
+                      onSelected: (_) => _apply(eq.copyWith(enabled: true, bands: option.bands)),
+                    ),
+                  if (preset == null) ChoiceChip(label: Text(l10n.custom), selected: true, onSelected: (_) {}),
+                ],
+              ),
+            ),
           const SizedBox(height: 16),
-          for (final (i, band) in eq.bands.indexed)
-            _GainSlider(
-              label: band.frequencyHz >= 1000
-                  ? '${(band.frequencyHz / 1000).round()} kHz'
-                  : '${band.frequencyHz.toStringAsFixed(band.frequencyHz < 100 && band.frequencyHz % 1 != 0 ? 1 : 0)} Hz',
-              value: band.gainDb,
-              min: -EqBand.maxGainDb,
-              max: EqBand.maxGainDb,
-              onChanged: (gain) => setState(() => _draft = withGain(i, gain)),
-              onChangeEnd: (gain) => _apply(withGain(i, gain)),
-            ),
+          if (eq.layout == EqLayout.parametric) ...[
+            for (final (i, band) in eq.bands.indexed)
+              _BandEditor(
+                // Without the count, a band would inherit the state of a deleted one.
+                key: ValueKey((eq.bands.length, i)),
+                number: i + 1,
+                band: band,
+                onChanged: (band) => setState(() => _draft = withBand(i, band)),
+                onChangeEnd: (band) => _apply(withBand(i, band)),
+                onDelete: () => _apply(eq.copyWith(bands: [...eq.bands]..removeAt(i))),
+              ),
+            if (eq.bands.length < EqSettings.maxParametricBands)
+              ListTile(
+                leading: const Icon(Icons.add),
+                title: Text(l10n.eqAddBand),
+                onTap: () => _apply(eq.copyWith(bands: [...eq.bands, const EqBand(1000, q: 1)])),
+              ),
+          ] else
+            for (final (i, band) in eq.bands.indexed)
+              _GainSlider(
+                label: formatFrequency(band.frequencyHz),
+                value: band.gainDb,
+                min: -EqBand.maxGainDb,
+                max: EqBand.maxGainDb,
+                onChanged: (gain) => setState(() => _draft = withGain(i, gain)),
+                onChangeEnd: (gain) => _apply(withGain(i, gain)),
+              ),
           const Divider(),
           _GainSlider(
             label: l10n.preamp,
@@ -90,6 +135,23 @@ final class _EqualizerPageState extends ConsumerState<EqualizerPage> {
             max: 0,
             onChanged: (gain) => setState(() => _draft = eq.copyWith(preampDb: gain)),
             onChangeEnd: (gain) => _apply(eq.copyWith(preampDb: gain)),
+          ),
+          _LabelledSlider(
+            label: l10n.balance,
+            value: balance,
+            min: -1,
+            max: 1,
+            divisions: 20,
+            format: (value) => switch ((value * 100).round()) {
+              0 => l10n.balanceCentre,
+              final percent when percent < 0 => l10n.balanceLeft(-percent),
+              final percent => l10n.balanceRight(percent),
+            },
+            onChanged: (value) => setState(() => _draftBalance = value),
+            onChangeEnd: (value) {
+              setState(() => _draftBalance = null);
+              ref.read(repositoryProvider).updateSettings((s) => s.copyWith(balance: value));
+            },
           ),
         ],
       ),
@@ -115,6 +177,40 @@ final class _GainSlider extends StatelessWidget {
   final ValueChanged<double> onChangeEnd;
 
   @override
+  Widget build(BuildContext context) => _LabelledSlider(
+    label: label,
+    value: value,
+    min: min,
+    max: max,
+    divisions: ((max - min) * 2).round(),
+    format: (value) => '${value.toStringAsFixed(1)} dB',
+    onChanged: onChanged,
+    onChangeEnd: onChangeEnd,
+  );
+}
+
+final class _LabelledSlider extends StatelessWidget {
+  const _LabelledSlider({
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.format,
+    required this.onChanged,
+    required this.onChangeEnd,
+    this.divisions,
+  });
+
+  final String label;
+  final double value;
+  final double min;
+  final double max;
+  final int? divisions;
+  final String Function(double) format;
+  final ValueChanged<double> onChanged;
+  final ValueChanged<double> onChangeEnd;
+
+  @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16),
     child: MergeSemantics(
@@ -127,20 +223,128 @@ final class _GainSlider extends StatelessWidget {
               value: value.clamp(min, max),
               min: min,
               max: max,
-              divisions: ((max - min) * 2).round(),
-              semanticFormatterCallback: (value) => '${value.toStringAsFixed(1)} dB',
+              divisions: divisions,
+              semanticFormatterCallback: format,
               onChanged: onChanged,
               onChangeEnd: onChangeEnd,
             ),
           ),
           Expanded(
             flex: 2,
-            child: ExcludeSemantics(child: Text('${value.toStringAsFixed(1)} dB', textAlign: TextAlign.end)),
+            child: ExcludeSemantics(child: Text(format(value), textAlign: TextAlign.end)),
           ),
         ],
       ),
     ),
   );
+}
+
+final class _BandEditor extends StatelessWidget {
+  const _BandEditor({
+    super.key,
+    required this.number,
+    required this.band,
+    required this.onChanged,
+    required this.onChangeEnd,
+    required this.onDelete,
+  });
+
+  final int number;
+  final EqBand band;
+  final ValueChanged<EqBand> onChanged;
+  final ValueChanged<EqBand> onChangeEnd;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final hasGain = band.type != FilterType.lowPass && band.type != FilterType.highPass;
+
+    // Both are perceived in ratios, so the sliders are logarithmic.
+    Widget logarithmic(
+      String label,
+      double value,
+      (double, double) range,
+      String Function(double) format,
+      EqBand Function(double) change,
+    ) => _LabelledSlider(
+      label: label,
+      value: log(value),
+      min: log(range.$1),
+      max: log(range.$2),
+      format: (value) => format(exp(value)),
+      onChanged: (value) => onChanged(change(exp(value))),
+      onChangeEnd: (value) => onChangeEnd(change(exp(value))),
+    );
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 16, right: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<FilterType>(
+                      key: ValueKey(band.type),
+                      initialValue: band.type,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.eqBand(number)),
+                      items: [
+                        for (final type in FilterType.values)
+                          DropdownMenuItem(value: type, child: Text(_typeName(type, l10n))),
+                      ],
+                      onChanged: (type) => onChangeEnd(band.copyWith(type: type)),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline),
+                    tooltip: l10n.eqRemoveBand(number),
+                    onPressed: onDelete,
+                  ),
+                ],
+              ),
+            ),
+            logarithmic(
+              l10n.eqFrequency,
+              band.frequencyHz,
+              (EqBand.minFrequencyHz, EqBand.maxFrequencyHz),
+              formatFrequency,
+              (value) =>
+                  band.copyWith(frequencyHz: value.clamp(EqBand.minFrequencyHz, EqBand.maxFrequencyHz).roundToDouble()),
+            ),
+            if (hasGain)
+              _GainSlider(
+                label: l10n.eqGain,
+                value: band.gainDb,
+                min: -EqBand.maxGainDb,
+                max: EqBand.maxGainDb,
+                onChanged: (gain) => onChanged(band.copyWith(gainDb: gain)),
+                onChangeEnd: (gain) => onChangeEnd(band.copyWith(gainDb: gain)),
+              ),
+            logarithmic(
+              l10n.eqQ,
+              band.q,
+              (EqBand.minQ, EqBand.maxQ),
+              (value) => value.toStringAsFixed(2),
+              (value) => band.copyWith(q: value.clamp(EqBand.minQ, EqBand.maxQ)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _typeName(FilterType type, AppLocalizations l10n) => switch (type) {
+    FilterType.peaking => l10n.eqTypePeaking,
+    FilterType.lowShelf => l10n.eqTypeLowShelf,
+    FilterType.highShelf => l10n.eqTypeHighShelf,
+    FilterType.lowPass => l10n.eqTypeLowPass,
+    FilterType.highPass => l10n.eqTypeHighPass,
+  };
 }
 
 final class _ResponseCurve extends CustomPainter {

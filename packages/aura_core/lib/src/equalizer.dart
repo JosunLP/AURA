@@ -83,27 +83,76 @@ final class EqBand {
 
 String _number(double value) => value.toStringAsFixed(3);
 
+enum EqLayout {
+  octave(1.41, [31.5, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]),
+  thirdOctave(4.32, [
+    20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, //
+    1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000,
+  ]),
+
+  /// Frequency, width and type of every band are free.
+  parametric(1, []);
+
+  const EqLayout(this._q, this._frequencies);
+
+  final double _q;
+  final List<double> _frequencies;
+
+  List<EqBand> get _flatBands => [for (final hz in _frequencies) EqBand(hz, q: _q)];
+}
+
 final class EqSettings {
-  const EqSettings({this.enabled = false, this.bands = const [], this.preampDb = 0});
+  const EqSettings({this.enabled = false, this.bands = const [], this.preampDb = 0, this.layout = EqLayout.octave});
 
   factory EqSettings.fromJson(Map<String, Object?> json) => EqSettings(
     enabled: json['enabled']! as bool,
     bands: [for (final band in json['bands']! as List) EqBand.fromJson(band as Map<String, Object?>)],
     preampDb: (json['preamp']! as num).toDouble().clamp(minPreampDb, 0),
+    layout: EqLayout.values.byName(json['layout'] as String? ?? EqLayout.octave.name),
   );
 
   static const minPreampDb = -12.0;
+  static const maxParametricBands = 10;
 
   final bool enabled;
   final List<EqBand> bands;
 
   /// Additional attenuation; never positive.
   final double preampDb;
+  final EqLayout layout;
+
+  /// The same curve, as closely as [target] can draw it.
+  EqSettings withLayout(EqLayout target) {
+    if (target == EqLayout.parametric) {
+      final used = bands.where((band) => !band.isNeutral).toList();
+      // Too many bands are first redrawn with one per octave, which always fit.
+      return used.length > maxParametricBands
+          ? withLayout(EqLayout.octave).withLayout(target)
+          : copyWith(layout: target, bands: used);
+    }
+    var result = copyWith(layout: target, bands: target._flatBands);
+    // Neighbouring bands overlap, so their gains are found by repeatedly correcting the remaining difference.
+    for (var i = 0; i < 12; i++) {
+      result = result.copyWith(
+        bands: [
+          for (final band in result.bands)
+            band.copyWith(
+              gainDb: (band.gainDb + 0.7 * (responseDb(band.frequencyHz) - result.responseDb(band.frequencyHz))).clamp(
+                -EqBand.maxGainDb,
+                EqBand.maxGainDb,
+              ),
+            ),
+        ],
+      );
+    }
+    return result;
+  }
 
   bool get isActive => enabled && (preampDb < 0 || bands.any((band) => !band.isNeutral));
 
   /// The preset these bands came from, or `null` if they were changed by hand.
   EqPreset? get preset {
+    if (layout != EqLayout.octave) return null;
     for (final preset in EqPreset.values) {
       final other = preset.bands;
       if (other.length != bands.length) continue;
@@ -128,21 +177,28 @@ final class EqSettings {
   /// FFmpeg filter graph, or an empty string when no processing is needed at all.
   String toFilterGraph() {
     if (!isActive) return '';
-    // Attenuating first keeps every later stage below full scale.
     return [
+      // FFmpeg refuses bands above half the sample rate, and spoken recordings often have only 22 kHz.
+      'aformat=sample_rates=44100|48000|88200|96000|176400|192000',
+      // Attenuating first keeps every later stage below full scale.
       'volume=${_number(preampDb + headroomDb)}dB:precision=float',
       for (final band in bands)
         if (!band.isNeutral) band._filter,
     ].join(',');
   }
 
-  EqSettings copyWith({bool? enabled, List<EqBand>? bands, double? preampDb}) =>
-      EqSettings(enabled: enabled ?? this.enabled, bands: bands ?? this.bands, preampDb: preampDb ?? this.preampDb);
+  EqSettings copyWith({bool? enabled, List<EqBand>? bands, double? preampDb, EqLayout? layout}) => EqSettings(
+    enabled: enabled ?? this.enabled,
+    bands: bands ?? this.bands,
+    preampDb: preampDb ?? this.preampDb,
+    layout: layout ?? this.layout,
+  );
 
   Map<String, Object?> toJson() => {
     'enabled': enabled,
     'bands': [for (final band in bands) band.toJson()],
     'preamp': preampDb,
+    'layout': layout.name,
   };
 }
 
@@ -164,8 +220,7 @@ enum EqPreset {
 
   final List<double> _gains;
 
-  /// ISO octave centres.
-  static const frequencies = [31.5, 63.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0];
-
-  List<EqBand> get bands => [for (final (i, hz) in frequencies.indexed) EqBand(hz, gainDb: _gains[i])];
+  List<EqBand> get bands => [
+    for (final (i, band) in EqLayout.octave._flatBands.indexed) band.copyWith(gainDb: _gains[i]),
+  ];
 }

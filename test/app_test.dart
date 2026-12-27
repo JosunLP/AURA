@@ -129,6 +129,66 @@ void main() {
     expect(find.text('Kapitel 1'), findsNothing);
   });
 
+  for (final (device, greeting) in [
+    ('en', 'Good morning'),
+    ('de', 'Guten Morgen'),
+    ('sv', 'God morgon'),
+    ('fr', 'Good morning'),
+  ]) {
+    testWidgets('a device set to $device', (tester) async {
+      await launch(tester, locale: Locale(device));
+      expect(find.text(greeting), findsOneWidget);
+    });
+  }
+
+  testWidgets('the language can be chosen in the app', (tester) async {
+    await launch(tester);
+    await tester.tap(find.byTooltip('Einstellungen'));
+    await settle(tester);
+    await tester.tap(find.text('System').first);
+    await settle(tester);
+    await tester.tap(find.text('Svenska').last);
+    await settle(tester);
+    expect(find.text('Inställningar'), findsOneWidget);
+  });
+
+  testWidgets('bookmarks, chapters and a repeated passage', (tester) async {
+    await launch(tester);
+    app.engine.fileChapters = [
+      const Chapter(title: 'Vorwort', start: Duration.zero),
+      const Chapter(title: '', start: Duration(minutes: 10)),
+    ];
+    final player = app.container.read(playbackProvider.notifier);
+    await player.playItems([app.container.read(libraryProvider).items.last]);
+    app.engine.listen(Duration.zero, const Duration(seconds: 65));
+    await settle(tester);
+    await tester.tap(find.text('Kapitel 1').last);
+    await settle(tester);
+    expect(find.text('Vorwort'), findsOneWidget);
+    await tester.tap(find.byTooltip('Lesezeichen und Kapitel'));
+    await settle(tester);
+    await tester.tap(find.text('Lesezeichen an dieser Stelle setzen'));
+    await settle(tester);
+    await player.seek(Duration.zero);
+    await tester.tap(find.widgetWithText(ListTile, '1:05'));
+    expect(app.engine.log.last, 'seek 65');
+    await tester.tap(find.byTooltip('Umbenennen'));
+    await settle(tester);
+    await tester.enterText(find.byType(EditableText), 'Zitat');
+    await settle(tester);
+    await tester.tap(find.text('Speichern'));
+    await settle(tester);
+    expect(find.text('Zitat'), findsOneWidget);
+    await tester.tap(find.byTooltip('Löschen'));
+    await settle(tester);
+    expect(find.text('Zitat'), findsNothing);
+    await tester.tap(find.text('Kapitel 2'));
+    expect(app.engine.log.last, 'seek 600');
+    await tester.tap(find.text('Abschnitt wiederholen (A–B)'));
+    await settle(tester);
+    expect(find.text('Beginnt bei 10:00. Am Ende erneut antippen'), findsOneWidget);
+  });
+
   // The matrix catches overflowing layouts, which fail a widget test by themselves.
   for (final (name, size, scale) in [
     ('small phone', const Size(320, 568), 1.0),
@@ -165,10 +225,25 @@ void main() {
       await settle(tester);
       await tester.tapAt(const Offset(5, 5));
       await settle(tester);
+      await tester.ensureVisible(find.byTooltip('Lesezeichen und Kapitel'));
+      await tester.tap(find.byTooltip('Lesezeichen und Kapitel'));
+      await settle(tester);
+      expect(find.text('Lesezeichen'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await settle(tester);
       await tester.ensureVisible(find.byTooltip('Equalizer'));
       await tester.tap(find.byTooltip('Equalizer'));
       await settle(tester);
       expect(find.text('Equalizer verwenden'), findsOneWidget);
+      for (final layout in ['31 Bänder', 'Parametrisch']) {
+        await tester.ensureVisible(find.text(layout));
+        await tester.tap(find.text(layout));
+        await settle(tester);
+      }
+      await tester.scrollUntilVisible(find.text('Band hinzufügen'), 100, scrollable: find.byType(Scrollable).last);
+      await tester.tap(find.text('Band hinzufügen'));
+      await settle(tester);
+      await tester.scrollUntilVisible(find.text('Balance'), 200, scrollable: find.byType(Scrollable).last);
     });
   }
 

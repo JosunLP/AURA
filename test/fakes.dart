@@ -32,6 +32,8 @@ final class FakeEngine implements PlayerEngine {
   String? next;
   String filterGraph = '';
   double volume = 1;
+  LoopRange? loop;
+  List<Chapter> fileChapters = [];
 
   final measured = StreamController<Duration>.broadcast(sync: true);
   final _playing = StreamController<bool>.broadcast(sync: true);
@@ -94,6 +96,10 @@ final class FakeEngine implements PlayerEngine {
 
   @override
   Future<void> seek(Duration position) async => log.add('seek ${position.inSeconds}');
+  @override
+  Future<void> setLoop(LoopRange? range) async => loop = range;
+  @override
+  Future<List<Chapter>> chapters() async => fileChapters;
   @override
   Future<void> setSpeed(double speed) async => log.add('speed $speed');
   @override

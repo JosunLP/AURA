@@ -1295,6 +1295,253 @@ class MediaStatsTableCompanion extends UpdateCompanion<MediaStatsRow> {
   }
 }
 
+class $BookmarksTable extends Bookmarks with TableInfo<$BookmarksTable, BookmarkRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BookmarksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _mediaIdMeta = const VerificationMeta('mediaId');
+  @override
+  late final GeneratedColumn<int> mediaId = GeneratedColumn<int>(
+    'media_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES media_items (id)'),
+  );
+  static const VerificationMeta _positionMsMeta = const VerificationMeta('positionMs');
+  @override
+  late final GeneratedColumn<int> positionMs = GeneratedColumn<int>(
+    'position_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, mediaId, positionMs, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bookmarks';
+  @override
+  VerificationContext validateIntegrity(Insertable<BookmarkRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('media_id')) {
+      context.handle(_mediaIdMeta, mediaId.isAcceptableOrUnknown(data['media_id']!, _mediaIdMeta));
+    } else if (isInserting) {
+      context.missing(_mediaIdMeta);
+    }
+    if (data.containsKey('position_ms')) {
+      context.handle(_positionMsMeta, positionMs.isAcceptableOrUnknown(data['position_ms']!, _positionMsMeta));
+    } else if (isInserting) {
+      context.missing(_positionMsMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {mediaId, positionMs},
+  ];
+  @override
+  BookmarkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BookmarkRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      mediaId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}media_id'])!,
+      positionMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}position_ms'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+    );
+  }
+
+  @override
+  $BookmarksTable createAlias(String alias) {
+    return $BookmarksTable(attachedDatabase, alias);
+  }
+}
+
+class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
+  final int id;
+  final int mediaId;
+  final int positionMs;
+  final String name;
+  const BookmarkRow({required this.id, required this.mediaId, required this.positionMs, required this.name});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['media_id'] = Variable<int>(mediaId);
+    map['position_ms'] = Variable<int>(positionMs);
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  BookmarksCompanion toCompanion(bool nullToAbsent) {
+    return BookmarksCompanion(id: Value(id), mediaId: Value(mediaId), positionMs: Value(positionMs), name: Value(name));
+  }
+
+  factory BookmarkRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BookmarkRow(
+      id: serializer.fromJson<int>(json['id']),
+      mediaId: serializer.fromJson<int>(json['mediaId']),
+      positionMs: serializer.fromJson<int>(json['positionMs']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'mediaId': serializer.toJson<int>(mediaId),
+      'positionMs': serializer.toJson<int>(positionMs),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  BookmarkRow copyWith({int? id, int? mediaId, int? positionMs, String? name}) => BookmarkRow(
+    id: id ?? this.id,
+    mediaId: mediaId ?? this.mediaId,
+    positionMs: positionMs ?? this.positionMs,
+    name: name ?? this.name,
+  );
+  BookmarkRow copyWithCompanion(BookmarksCompanion data) {
+    return BookmarkRow(
+      id: data.id.present ? data.id.value : this.id,
+      mediaId: data.mediaId.present ? data.mediaId.value : this.mediaId,
+      positionMs: data.positionMs.present ? data.positionMs.value : this.positionMs,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BookmarkRow(')
+          ..write('id: $id, ')
+          ..write('mediaId: $mediaId, ')
+          ..write('positionMs: $positionMs, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, mediaId, positionMs, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BookmarkRow &&
+          other.id == this.id &&
+          other.mediaId == this.mediaId &&
+          other.positionMs == this.positionMs &&
+          other.name == this.name);
+}
+
+class BookmarksCompanion extends UpdateCompanion<BookmarkRow> {
+  final Value<int> id;
+  final Value<int> mediaId;
+  final Value<int> positionMs;
+  final Value<String> name;
+  const BookmarksCompanion({
+    this.id = const Value.absent(),
+    this.mediaId = const Value.absent(),
+    this.positionMs = const Value.absent(),
+    this.name = const Value.absent(),
+  });
+  BookmarksCompanion.insert({
+    this.id = const Value.absent(),
+    required int mediaId,
+    required int positionMs,
+    this.name = const Value.absent(),
+  }) : mediaId = Value(mediaId),
+       positionMs = Value(positionMs);
+  static Insertable<BookmarkRow> custom({
+    Expression<int>? id,
+    Expression<int>? mediaId,
+    Expression<int>? positionMs,
+    Expression<String>? name,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (mediaId != null) 'media_id': mediaId,
+      if (positionMs != null) 'position_ms': positionMs,
+      if (name != null) 'name': name,
+    });
+  }
+
+  BookmarksCompanion copyWith({Value<int>? id, Value<int>? mediaId, Value<int>? positionMs, Value<String>? name}) {
+    return BookmarksCompanion(
+      id: id ?? this.id,
+      mediaId: mediaId ?? this.mediaId,
+      positionMs: positionMs ?? this.positionMs,
+      name: name ?? this.name,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (mediaId.present) {
+      map['media_id'] = Variable<int>(mediaId.value);
+    }
+    if (positionMs.present) {
+      map['position_ms'] = Variable<int>(positionMs.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BookmarksCompanion(')
+          ..write('id: $id, ')
+          ..write('mediaId: $mediaId, ')
+          ..write('positionMs: $positionMs, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PlaylistsTable extends Playlists with TableInfo<$PlaylistsTable, PlaylistRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -2089,6 +2336,7 @@ abstract class _$AuraDatabase extends GeneratedDatabase {
   $AuraDatabaseManager get managers => $AuraDatabaseManager(this);
   late final $MediaItemsTable mediaItems = $MediaItemsTable(this);
   late final $MediaStatsTableTable mediaStatsTable = $MediaStatsTableTable(this);
+  late final $BookmarksTable bookmarks = $BookmarksTable(this);
   late final $PlaylistsTable playlists = $PlaylistsTable(this);
   late final $PlaylistItemsTable playlistItems = $PlaylistItemsTable(this);
   late final $SmartPlaylistsTable smartPlaylists = $SmartPlaylistsTable(this);
@@ -2099,6 +2347,7 @@ abstract class _$AuraDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     mediaItems,
     mediaStatsTable,
+    bookmarks,
     playlists,
     playlistItems,
     smartPlaylists,
@@ -2169,6 +2418,19 @@ final class $$MediaItemsTableReferences extends BaseReferences<_$AuraDatabase, $
     ).filter((f) => f.mediaId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_mediaStatsTableRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$BookmarksTable, List<BookmarkRow>> _bookmarksRefsTable(_$AuraDatabase db) =>
+      MultiTypedResultKey.fromTable(db.bookmarks, aliasName: 'media_items__id__bookmarks__media_id');
+
+  $$BookmarksTableProcessedTableManager get bookmarksRefs {
+    final manager = $$BookmarksTableTableManager(
+      $_db,
+      $_db.bookmarks,
+    ).filter((f) => f.mediaId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_bookmarksRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
@@ -2257,6 +2519,24 @@ class $$MediaItemsTableFilterComposer extends Composer<_$AuraDatabase, $MediaIte
           $$MediaStatsTableTableFilterComposer(
             $db: $db,
             $table: $db.mediaStatsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> bookmarksRefs(Expression<bool> Function($$BookmarksTableFilterComposer f) f) {
+    final $$BookmarksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.bookmarks,
+      getReferencedColumn: (t) => t.mediaId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$BookmarksTableFilterComposer(
+            $db: $db,
+            $table: $db.bookmarks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -2417,6 +2697,24 @@ class $$MediaItemsTableAnnotationComposer extends Composer<_$AuraDatabase, $Medi
     return f(composer);
   }
 
+  Expression<T> bookmarksRefs<T extends Object>(Expression<T> Function($$BookmarksTableAnnotationComposer a) f) {
+    final $$BookmarksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.bookmarks,
+      getReferencedColumn: (t) => t.mediaId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$BookmarksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bookmarks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> playlistItemsRefs<T extends Object>(
     Expression<T> Function($$PlaylistItemsTableAnnotationComposer a) f,
   ) {
@@ -2451,7 +2749,7 @@ class $$MediaItemsTableTableManager
           $$MediaItemsTableUpdateCompanionBuilder,
           (MediaItemRow, $$MediaItemsTableReferences),
           MediaItemRow,
-          PrefetchHooks Function({bool mediaStatsTableRefs, bool playlistItemsRefs})
+          PrefetchHooks Function({bool mediaStatsTableRefs, bool bookmarksRefs, bool playlistItemsRefs})
         > {
   $$MediaItemsTableTableManager(_$AuraDatabase db, $MediaItemsTable table)
     : super(
@@ -2550,11 +2848,12 @@ class $$MediaItemsTableTableManager
                 (e) => (e.readTable<$MediaItemsTable, MediaItemRow>(table), $$MediaItemsTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({mediaStatsTableRefs = false, playlistItemsRefs = false}) {
+          prefetchHooksCallback: ({mediaStatsTableRefs = false, bookmarksRefs = false, playlistItemsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
                 if (mediaStatsTableRefs) db.mediaStatsTable,
+                if (bookmarksRefs) db.bookmarks,
                 if (playlistItemsRefs) db.playlistItems,
               ],
               addJoins: null,
@@ -2570,6 +2869,15 @@ class $$MediaItemsTableTableManager
                       currentTable: table,
                       referencedTable: $$MediaItemsTableReferences._mediaStatsTableRefsTable(db),
                       managerFromTypedResult: (p0) => $$MediaItemsTableReferences(db, table, p0).mediaStatsTableRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'media_id',
+                      typedResults: items,
+                    ),
+                  if (bookmarksRefs)
+                    await $_getPrefetchedDataByColumns<MediaItemRow, $MediaItemsTable, BookmarkRow, $BookmarksTable>(
+                      currentTable: table,
+                      referencedTable: $$MediaItemsTableReferences._bookmarksRefsTable(db),
+                      managerFromTypedResult: (p0) => $$MediaItemsTableReferences(db, table, p0).bookmarksRefs,
                       currentColumn: 'id',
                       referencedColumn: 'media_id',
                       typedResults: items,
@@ -2608,7 +2916,7 @@ typedef $$MediaItemsTableProcessedTableManager =
       $$MediaItemsTableUpdateCompanionBuilder,
       (MediaItemRow, $$MediaItemsTableReferences),
       MediaItemRow,
-      PrefetchHooks Function({bool mediaStatsTableRefs, bool playlistItemsRefs})
+      PrefetchHooks Function({bool mediaStatsTableRefs, bool bookmarksRefs, bool playlistItemsRefs})
     >;
 typedef $$MediaStatsTableTableCreateCompanionBuilder = MediaStatsTableCompanion Function({
   Value<int> mediaId,
@@ -2910,6 +3218,229 @@ typedef $$MediaStatsTableTableProcessedTableManager =
       $$MediaStatsTableTableUpdateCompanionBuilder,
       (MediaStatsRow, $$MediaStatsTableTableReferences),
       MediaStatsRow,
+      PrefetchHooks Function({bool mediaId})
+    >;
+typedef $$BookmarksTableCreateCompanionBuilder = BookmarksCompanion Function({
+  Value<int> id,
+  required int mediaId,
+  required int positionMs,
+  Value<String> name,
+});
+typedef $$BookmarksTableUpdateCompanionBuilder = BookmarksCompanion Function({
+  Value<int> id,
+  Value<int> mediaId,
+  Value<int> positionMs,
+  Value<String> name,
+});
+
+final class $$BookmarksTableReferences extends BaseReferences<_$AuraDatabase, $BookmarksTable, BookmarkRow> {
+  $$BookmarksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $MediaItemsTable _mediaIdTable(_$AuraDatabase db) =>
+      db.mediaItems.createAlias('bookmarks__media_id__media_items__id');
+
+  $$MediaItemsTableProcessedTableManager get mediaId {
+    final $_column = $_itemColumn<int>('media_id')!;
+
+    final manager = $$MediaItemsTableTableManager($_db, $_db.mediaItems).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_mediaIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$BookmarksTableFilterComposer extends Composer<_$AuraDatabase, $BookmarksTable> {
+  $$BookmarksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get positionMs =>
+      $composableBuilder(column: $table.positionMs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  $$MediaItemsTableFilterComposer get mediaId {
+    final $$MediaItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mediaId,
+      referencedTable: $db.mediaItems,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MediaItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.mediaItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BookmarksTableOrderingComposer extends Composer<_$AuraDatabase, $BookmarksTable> {
+  $$BookmarksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get positionMs =>
+      $composableBuilder(column: $table.positionMs, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  $$MediaItemsTableOrderingComposer get mediaId {
+    final $$MediaItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mediaId,
+      referencedTable: $db.mediaItems,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MediaItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.mediaItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BookmarksTableAnnotationComposer extends Composer<_$AuraDatabase, $BookmarksTable> {
+  $$BookmarksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get positionMs => $composableBuilder(column: $table.positionMs, builder: (column) => column);
+
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  $$MediaItemsTableAnnotationComposer get mediaId {
+    final $$MediaItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mediaId,
+      referencedTable: $db.mediaItems,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MediaItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.mediaItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BookmarksTableTableManager
+    extends
+        RootTableManager<
+          _$AuraDatabase,
+          $BookmarksTable,
+          BookmarkRow,
+          $$BookmarksTableFilterComposer,
+          $$BookmarksTableOrderingComposer,
+          $$BookmarksTableAnnotationComposer,
+          $$BookmarksTableCreateCompanionBuilder,
+          $$BookmarksTableUpdateCompanionBuilder,
+          (BookmarkRow, $$BookmarksTableReferences),
+          BookmarkRow,
+          PrefetchHooks Function({bool mediaId})
+        > {
+  $$BookmarksTableTableManager(_$AuraDatabase db, $BookmarksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$BookmarksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$BookmarksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$BookmarksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> mediaId = const Value.absent(),
+            Value<int> positionMs = const Value.absent(),
+            Value<String> name = const Value.absent(),
+          }) => BookmarksCompanion(id: id, mediaId: mediaId, positionMs: positionMs, name: name),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int mediaId,
+            required int positionMs,
+            Value<String> name = const Value.absent(),
+          }) => BookmarksCompanion.insert(id: id, mediaId: mediaId, positionMs: positionMs, name: name),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable<$BookmarksTable, BookmarkRow>(table), $$BookmarksTableReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: ({mediaId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (mediaId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.mediaId,
+                        referencedTable: $$BookmarksTableReferences._mediaIdTable(db),
+                        referencedColumn: $$BookmarksTableReferences._mediaIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$BookmarksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AuraDatabase,
+      $BookmarksTable,
+      BookmarkRow,
+      $$BookmarksTableFilterComposer,
+      $$BookmarksTableOrderingComposer,
+      $$BookmarksTableAnnotationComposer,
+      $$BookmarksTableCreateCompanionBuilder,
+      $$BookmarksTableUpdateCompanionBuilder,
+      (BookmarkRow, $$BookmarksTableReferences),
+      BookmarkRow,
       PrefetchHooks Function({bool mediaId})
     >;
 typedef $$PlaylistsTableCreateCompanionBuilder = PlaylistsCompanion Function({
@@ -3640,6 +4171,7 @@ class $AuraDatabaseManager {
   $$MediaItemsTableTableManager get mediaItems => $$MediaItemsTableTableManager(_db, _db.mediaItems);
   $$MediaStatsTableTableTableManager get mediaStatsTable =>
       $$MediaStatsTableTableTableManager(_db, _db.mediaStatsTable);
+  $$BookmarksTableTableManager get bookmarks => $$BookmarksTableTableManager(_db, _db.bookmarks);
   $$PlaylistsTableTableManager get playlists => $$PlaylistsTableTableManager(_db, _db.playlists);
   $$PlaylistItemsTableTableManager get playlistItems => $$PlaylistItemsTableTableManager(_db, _db.playlistItems);
   $$SmartPlaylistsTableTableManager get smartPlaylists => $$SmartPlaylistsTableTableManager(_db, _db.smartPlaylists);

@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:aura_core/aura_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
 import 'fixtures.dart';
@@ -71,6 +73,44 @@ void main() {
     expect(await repo.loadSession(), isNull);
   });
 
+  test('bookmarks are sorted, unique per position and kept in private mode', () async {
+    final repo = open();
+    await repo.applyScan([file('A'), file('B')]);
+    final a = (await ids(repo))['A']!;
+    await repo.updateSettings((s) => s.copyWith(privateMode: true));
+    await repo.addBookmark(a, const Duration(seconds: 9));
+    await repo.addBookmark(a, const Duration(seconds: 4), name: 'early');
+    await repo.addBookmark(a, const Duration(seconds: 4), name: 'again');
+    var marks = await repo.watchBookmarks(a).first;
+    expect([for (final mark in marks) (mark.position.inSeconds, mark.name)], [(4, 'early'), (9, '')]);
+    await repo.renameBookmark(marks.last.id, 'late');
+    await repo.deleteBookmark(marks.first.id);
+    marks = await repo.watchBookmarks(a).first;
+    expect(marks.single.name, 'late');
+    expect(await repo.watchBookmarks((await ids(repo))['B']!).first, isEmpty);
+  });
+
+  test('a database from before there were bookmarks is upgraded with its content', () async {
+    final dir = Directory.systemTemp.createTempSync('aura_db');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final path = File('${dir.path}/library.sqlite');
+    var repo = LibraryRepository(NativeDatabase(path));
+    await repo.applyScan([file('A')]);
+    final a = (await ids(repo))['A']!;
+    await repo.setFavorite(a, true);
+    await repo.close();
+    // Version 1 differed only in lacking this table.
+    sqlite3.open(path.path)
+      ..execute('DROP TABLE bookmarks; PRAGMA user_version = 1;')
+      ..close();
+
+    repo = LibraryRepository(NativeDatabase(path));
+    addTearDown(repo.close);
+    expect((await stats(repo, a)).favorite, isTrue);
+    await repo.addBookmark(a, const Duration(seconds: 1));
+    expect(await repo.watchBookmarks(a).first, hasLength(1));
+  });
+
   test('clearing the history removes counts, progress and session but keeps favourites', () async {
     final repo = open();
     await repo.applyScan([file('A')]);
@@ -97,6 +137,7 @@ void main() {
     await source.setRating(old['OnlyHere']!, 5);
     await source.createPlaylist('Mix', [old['B']!, old['A']!]);
     await source.createSmartPlaylist('Neu', Mix.newMusic.definition);
+    await source.addBookmark(old['A']!, const Duration(seconds: 7), name: 'here');
     await source.updateSettings((s) => s.copyWith(theme: AppTheme.amoled));
     final backup = await source.exportBackup();
 
@@ -110,8 +151,16 @@ void main() {
     expect((await stats(target, fresh['B']!)).playCount, 1);
     expect((await stats(target, fresh['B']!)).lastPlayedAtMs, now.millisecondsSinceEpoch);
     expect((await target.watchPlaylists().first).single.mediaIds, [fresh['B'], fresh['A']]);
+    final mark = (await target.watchBookmarks(fresh['A']!).first).single;
+    expect((mark.position.inSeconds, mark.name), (7, 'here'));
     expect((await target.watchSmartPlaylists().first).single.name, 'Neu');
     expect((await target.watchSettings().first).theme, AppTheme.amoled);
+  });
+
+  test('a backup without bookmarks can still be read', () async {
+    final repo = open();
+    final old = jsonDecode(await repo.exportBackup()) as Map<String, Object?>;
+    expect(await repo.importBackup(jsonEncode(old..remove('bookmarks'))), 0);
   });
 
   test('invalid backups are rejected without side effects', () async {

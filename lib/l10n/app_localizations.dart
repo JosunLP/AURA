@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_sv.dart';
 
 // ignore_for_file: type=lint
 
@@ -87,7 +88,7 @@ abstract class AppLocalizations {
   ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('de'), Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('de'), Locale('sv')];
 
   /// No description provided for @greetingMorning.
   ///
@@ -1022,7 +1023,7 @@ abstract class AppLocalizations {
   /// No description provided for @clearHistoryText.
   ///
   /// In en, this message translates to:
-  /// **'Play counts, positions and the queue are deleted. Favourites, ratings and playlists stay.'**
+  /// **'Play counts, positions and the queue are deleted. Favourites, ratings, bookmarks and playlists stay.'**
   String get clearHistoryText;
 
   /// No description provided for @backup.
@@ -1040,7 +1041,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportBackupHint.
   ///
   /// In en, this message translates to:
-  /// **'Playlists, favourites, history and settings as a file'**
+  /// **'Playlists, bookmarks, favourites, history and settings as a file'**
   String get exportBackupHint;
 
   /// No description provided for @importBackup.
@@ -1180,6 +1181,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 star} other{{count} stars}}'**
   String stars(int count);
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @mono.
+  ///
+  /// In en, this message translates to:
+  /// **'Mono'**
+  String get mono;
+
+  /// No description provided for @monoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays both channels on both sides, for listening with one ear'**
+  String get monoHint;
+
+  /// No description provided for @balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get balance;
+
+  /// No description provided for @balanceCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Centre'**
+  String get balanceCentre;
+
+  /// No description provided for @balanceLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'L {percent} %'**
+  String balanceLeft(int percent);
+
+  /// No description provided for @balanceRight.
+  ///
+  /// In en, this message translates to:
+  /// **'R {percent} %'**
+  String balanceRight(int percent);
+
+  /// No description provided for @marks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks and chapters'**
+  String get marks;
+
+  /// No description provided for @bookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get bookmarks;
+
+  /// No description provided for @addBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark this position'**
+  String get addBookmark;
+
+  /// No description provided for @chapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters'**
+  String get chapters;
+
+  /// No description provided for @chapterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number}'**
+  String chapterNumber(int number);
+
+  /// No description provided for @loop.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat a passage (A–B)'**
+  String get loop;
+
+  /// No description provided for @loopSetStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap where the passage begins'**
+  String get loopSetStart;
+
+  /// No description provided for @loopSetEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at {start}. Tap where it ends'**
+  String loopSetEnd(String start);
+
+  /// No description provided for @loopActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating {start} to {end}. Tap to stop'**
+  String loopActive(String start, String end);
+
+  /// No description provided for @eqBands.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bands'**
+  String eqBands(int count);
+
+  /// No description provided for @eqParametric.
+  ///
+  /// In en, this message translates to:
+  /// **'Parametric'**
+  String get eqParametric;
+
+  /// No description provided for @eqAddBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Add band'**
+  String get eqAddBand;
+
+  /// No description provided for @eqBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Band {number}'**
+  String eqBand(int number);
+
+  /// No description provided for @eqRemoveBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove band {number}'**
+  String eqRemoveBand(int number);
+
+  /// No description provided for @eqFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get eqFrequency;
+
+  /// No description provided for @eqGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain'**
+  String get eqGain;
+
+  /// No description provided for @eqQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Q factor'**
+  String get eqQ;
+
+  /// No description provided for @eqTypePeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Bell'**
+  String get eqTypePeaking;
+
+  /// No description provided for @eqTypeLowShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Low shelf'**
+  String get eqTypeLowShelf;
+
+  /// No description provided for @eqTypeHighShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'High shelf'**
+  String get eqTypeHighShelf;
+
+  /// No description provided for @eqTypeLowPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-pass'**
+  String get eqTypeLowPass;
+
+  /// No description provided for @eqTypeHighPass.
+  ///
+  /// In en, this message translates to:
+  /// **'High-pass'**
+  String get eqTypeHighPass;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -1191,7 +1366,7 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['de', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['de', 'en', 'sv'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -1204,6 +1379,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'sv':
+      return AppLocalizationsSv();
   }
 
   throw FlutterError(

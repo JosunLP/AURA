@@ -477,7 +477,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearHistoryText =>
-      'Play counts, positions and the queue are deleted. Favourites, ratings and playlists stay.';
+      'Play counts, positions and the queue are deleted. Favourites, ratings, bookmarks and playlists stay.';
 
   @override
   String get backup => 'Backup';
@@ -486,7 +486,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportBackup => 'Export data';
 
   @override
-  String get exportBackupHint => 'Playlists, favourites, history and settings as a file';
+  String get exportBackupHint => 'Playlists, bookmarks, favourites, history and settings as a file';
 
   @override
   String get importBackup => 'Import data';
@@ -574,4 +574,107 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count stars', one: '1 star');
     return '$_temp0';
   }
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get mono => 'Mono';
+
+  @override
+  String get monoHint => 'Plays both channels on both sides, for listening with one ear';
+
+  @override
+  String get balance => 'Balance';
+
+  @override
+  String get balanceCentre => 'Centre';
+
+  @override
+  String balanceLeft(int percent) {
+    return 'L $percent %';
+  }
+
+  @override
+  String balanceRight(int percent) {
+    return 'R $percent %';
+  }
+
+  @override
+  String get marks => 'Bookmarks and chapters';
+
+  @override
+  String get bookmarks => 'Bookmarks';
+
+  @override
+  String get addBookmark => 'Bookmark this position';
+
+  @override
+  String get chapters => 'Chapters';
+
+  @override
+  String chapterNumber(int number) {
+    return 'Chapter $number';
+  }
+
+  @override
+  String get loop => 'Repeat a passage (A–B)';
+
+  @override
+  String get loopSetStart => 'Tap where the passage begins';
+
+  @override
+  String loopSetEnd(String start) {
+    return 'Starts at $start. Tap where it ends';
+  }
+
+  @override
+  String loopActive(String start, String end) {
+    return 'Repeating $start to $end. Tap to stop';
+  }
+
+  @override
+  String eqBands(int count) {
+    return '$count bands';
+  }
+
+  @override
+  String get eqParametric => 'Parametric';
+
+  @override
+  String get eqAddBand => 'Add band';
+
+  @override
+  String eqBand(int number) {
+    return 'Band $number';
+  }
+
+  @override
+  String eqRemoveBand(int number) {
+    return 'Remove band $number';
+  }
+
+  @override
+  String get eqFrequency => 'Frequency';
+
+  @override
+  String get eqGain => 'Gain';
+
+  @override
+  String get eqQ => 'Q factor';
+
+  @override
+  String get eqTypePeaking => 'Bell';
+
+  @override
+  String get eqTypeLowShelf => 'Low shelf';
+
+  @override
+  String get eqTypeHighShelf => 'High shelf';
+
+  @override
+  String get eqTypeLowPass => 'Low-pass';
+
+  @override
+  String get eqTypeHighPass => 'High-pass';
 }

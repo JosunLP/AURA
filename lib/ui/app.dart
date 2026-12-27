@@ -15,15 +15,17 @@ import 'theme.dart';
 final class AuraApp extends ConsumerWidget {
   const AuraApp({super.key, this.locale});
 
+  /// Stands in for the language of the device in tests.
   final Locale? locale;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final language = ref.watch(currentSettingsProvider.select((s) => s.language));
     final theme = ref.watch(currentSettingsProvider.select((s) => s.theme));
     return MaterialApp(
       title: 'AURA',
       debugShowCheckedModeBanner: false,
-      locale: locale,
+      locale: language == AppLanguage.system ? locale : Locale(language.name),
       localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
       theme: auraLight,

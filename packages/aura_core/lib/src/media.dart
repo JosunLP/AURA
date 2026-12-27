@@ -107,6 +107,28 @@ final class MediaStats {
   final int resumePositionMs;
 }
 
+/// A chapter stored in the file itself.
+final class Chapter {
+  const Chapter({required this.title, required this.start});
+
+  /// Empty if the file does not name it.
+  final String title;
+  final Duration start;
+}
+
+/// Index of the chapter playing at [position], or -1 before the first one.
+int chapterIndexAt(List<Chapter> chapters, Duration position) =>
+    chapters.lastIndexWhere((chapter) => chapter.start <= position);
+
+final class Bookmark {
+  const Bookmark({required this.id, required this.mediaId, required this.position, this.name = ''});
+
+  final int id;
+  final int mediaId;
+  final Duration position;
+  final String name;
+}
+
 /// An immutable view of the library; every feature works on this rather than on the database.
 final class LibrarySnapshot {
   LibrarySnapshot(this.items, [this._stats = const {}]);

@@ -9,6 +9,13 @@ String formatDuration(Duration duration) {
   return duration.inHours > 0 ? '${duration.inHours}:${two(minutes)}:$seconds' : '$minutes:$seconds';
 }
 
+String formatFrequency(double hz) {
+  String short(double value, int digits) => value.toStringAsFixed(digits).replaceFirst(RegExp(r'\.?0+$'), '');
+  // Whole numbers must keep their zeros.
+  String number(double value, int digits) => value % 1 == 0 ? value.toStringAsFixed(0) : short(value, digits);
+  return hz >= 1000 ? '${number(hz / 1000, 2)} kHz' : '${number(hz, 1)} Hz';
+}
+
 String artistOf(MediaItem item, AppLocalizations l10n) => item.artist ?? l10n.unknownArtist;
 
 String mixName(Mix mix, AppLocalizations l10n) => switch (mix) {

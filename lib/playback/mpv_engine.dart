@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
-import 'package:aura_core/aura_core.dart' show ReplayGainMode;
+import 'package:aura_core/aura_core.dart' show Chapter, ReplayGainMode;
 import 'package:media_kit/media_kit.dart';
 
 import 'player_engine.dart';
@@ -44,12 +45,16 @@ final class MpvEngine implements PlayerEngine {
   bool _loaded = false;
   bool _pauseRequested = false;
 
+  LoopRange? _loop;
+  bool _insideLoop = false;
+  Duration _lastHeard = Duration.zero;
+
   NativePlayer get _native => _player.platform! as NativePlayer;
 
   @override
   Stream<bool> get playing => _playing.stream.distinct();
   @override
-  Stream<Duration> get position => _player.stream.position;
+  Stream<Duration> get position => _player.stream.position.map(_heardPosition);
   @override
   Stream<Duration> get duration => _player.stream.duration;
   @override
@@ -58,6 +63,22 @@ final class MpvEngine implements PlayerEngine {
   Stream<void> get completed => _completed.stream;
   @override
   Stream<String> get failures => _failures.stream;
+
+  /// mpv jumps back while the end of the passage is still in the output buffer, and then reports positions that
+  /// lie before the passage by as much as is still to be heard. The jump itself is announced with its exact target.
+  Duration _heardPosition(Duration reported) {
+    final loop = _loop;
+    if (loop == null) return reported;
+    if (_insideLoop && reported == loop.start) return _lastHeard;
+    return _lastHeard = _withinLoop(reported, loop);
+  }
+
+  Duration _withinLoop(Duration reported, LoopRange loop) {
+    final early = loop.start - reported;
+    if (_insideLoop && early > Duration.zero && early < const Duration(seconds: 1)) return loop.end - early;
+    _insideLoop = reported >= loop.start && reported <= loop.end;
+    return reported;
+  }
 
   Future<void> _configure(Map<String, String> options) async {
     for (final MapEntry(:key, :value) in options.entries) {
@@ -151,7 +172,51 @@ final class MpvEngine implements PlayerEngine {
     _playing.add(false);
   });
   @override
-  Future<void> seek(Duration position) => _player.seek(position);
+  Future<void> seek(Duration position) {
+    _insideLoop = false;
+    return _player.seek(position);
+  }
+
+  @override
+  Future<void> setLoop(LoopRange? range) async {
+    await _ready;
+    _loop = range;
+    _insideLoop = false;
+    String seconds(Duration? time) => time == null ? 'no' : '${time.inMilliseconds / 1000}';
+    await _native.setProperty('ab-loop-a', seconds(range?.start));
+    await _native.setProperty('ab-loop-b', seconds(range?.end));
+  }
+
+  /// Waits until mpv plays the file it was last told to; before that, its properties describe the previous one.
+  Future<bool> _opened() async {
+    for (var i = 0; i < 100; i++) {
+      await _pending;
+      if (!_loaded) return false;
+      final playing = await _native.getProperty('playlist-playing-pos');
+      if (playing == await _native.getProperty('playlist-pos') &&
+          int.tryParse(playing) != -1 &&
+          (await _native.getProperty('time-pos')).isNotEmpty) {
+        return true;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    return false;
+  }
+
+  @override
+  Future<List<Chapter>> chapters() async {
+    if (!await _opened()) return const [];
+    final json = await _native.getProperty('chapter-list');
+    return [
+      for (final chapter in json.isEmpty ? const <Object?>[] : jsonDecode(json) as List)
+        if (chapter case {'time': final num time})
+          Chapter(
+            title: chapter['title'] as String? ?? '',
+            start: Duration(milliseconds: (time * 1000).round()),
+          ),
+    ];
+  }
+
   @override
   Future<void> setSpeed(double speed) => _player.setRate(speed);
 

@@ -15,7 +15,7 @@ Version 0.1 ist der erste durchgängige Schnitt durch das Produkt: Medien finden
 | `packages/aura_core` | Reines Dart ohne Flutter: Bibliothek, Scan-Abgleich, Suche, Playlists, Zufall, Warteschlange, Equalizer, SQLite |
 | `lib/playback` | Wiedergabesteuerung, libmpv-Anbindung, Sperrbildschirm und Audiofokus |
 | `lib/library` | Medienquellen: MediaStore (Android), App-Ordner (iOS, Desktop) |
-| `lib/ui` | Oberfläche; Texte in `lib/l10n/*.arb` (Deutsch, Englisch) |
+| `lib/ui` | Oberfläche; Texte in `lib/l10n/*.arb` (Englisch als Vorgabe, Deutsch, Schwedisch) |
 | `android/app/src/main/kotlin` | Zugriff auf den MediaStore |
 
 Die Entscheidungen dahinter stehen in [docs/architecture.md](docs/architecture.md).
