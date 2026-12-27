@@ -32,7 +32,8 @@ final class _AudioInfo extends ConsumerWidget {
     final speed = ref.watch(playbackProvider.select((state) => state.speed));
     final equalizer = settings.equalizer.isActive;
     final replayGain = settings.replayGain != ReplayGainMode.off;
-    final processed = equalizer || replayGain || speed != 1 || path.isResampled;
+    final channels = settings.mono || settings.balance != 0;
+    final processed = equalizer || channels || replayGain || speed != 1 || path.isResampled;
     String state(bool on) => on ? l10n.on : l10n.off;
     String? khz(int? rate) => rate == null ? null : '${(rate / 1000).toStringAsFixed(rate % 1000 == 0 ? 0 : 1)} kHz';
 
@@ -78,6 +79,7 @@ final class _AudioInfo extends ConsumerWidget {
             ]),
             section(l10n.processing, [
               (l10n.equalizer, state(equalizer)),
+              ('${l10n.balance} / ${l10n.mono}', state(channels)),
               ('ReplayGain', state(replayGain)),
               (l10n.speed, '$speed×'),
               (l10n.resampling, state(path.isResampled)),

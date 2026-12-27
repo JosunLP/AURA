@@ -25,6 +25,8 @@ final class PlaybackState {
     this.sleepAfterTrack = false,
     this.failures = 0,
     this.measuredDuration = Duration.zero,
+    this.chapters = const [],
+    this.loop,
   });
 
   final PlayQueue queue;
@@ -40,6 +42,12 @@ final class PlaybackState {
   /// Zero until the engine has opened the current file.
   final Duration measuredDuration;
 
+  /// Chapters of the current file; empty until the engine has opened it.
+  final List<Chapter> chapters;
+
+  /// The passage being repeated. Without an end, only its beginning has been marked so far.
+  final ({Duration start, Duration? end})? loop;
+
   int? get currentId => queue.current?.mediaId;
   bool get hasSleepTimer => sleepAt != null || sleepAfterTrack;
 
@@ -51,6 +59,8 @@ final class PlaybackState {
     int? failures,
     Duration? measuredDuration,
     ({DateTime? at, bool afterTrack})? sleep,
+    List<Chapter>? chapters,
+    ({Duration start, Duration? end})? Function()? loop,
   }) => PlaybackState(
     queue: queue ?? this.queue,
     repeat: repeat ?? this.repeat,
@@ -58,6 +68,8 @@ final class PlaybackState {
     speed: speed ?? this.speed,
     failures: failures ?? this.failures,
     measuredDuration: measuredDuration ?? this.measuredDuration,
+    chapters: chapters ?? this.chapters,
+    loop: loop == null ? this.loop : loop(),
     sleepAt: sleep == null ? sleepAt : sleep.at,
     sleepAfterTrack: sleep == null ? sleepAfterTrack : sleep.afterTrack,
   );
@@ -90,6 +102,7 @@ final durationProvider = Provider<Duration>((ref) {
 /// Owns the queue and tells the engine what to play. The engine only ever knows the current and the next file.
 final class PlaybackController extends Notifier<PlaybackState> {
   static const _progressInterval = Duration(seconds: 10);
+  static const _shortestLoop = Duration(seconds: 1);
 
   /// Whether the engine holds the current item. Not the case after a restart or once the queue has ended.
   bool _loaded = false;
@@ -136,7 +149,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
       }
     });
     ref
-      ..listen(currentSettingsProvider.select((s) => s.equalizer.toFilterGraph()), fireImmediately: true, (_, graph) {
+      ..listen(currentSettingsProvider.select((s) => s.filterGraph), fireImmediately: true, (_, graph) {
         engine.setFilterGraph(graph);
       })
       ..listen(currentSettingsProvider.select((s) => s.replayGain), fireImmediately: true, (_, mode) {
@@ -222,6 +235,50 @@ final class PlaybackController extends Notifier<PlaybackState> {
   }
 
   Future<void> seekBy(Duration offset) => seek(_position + offset);
+
+  /// Goes to the next chapter, or to the next item after the last one.
+  Future<void> nextChapter() async {
+    final next = chapterIndexAt(state.chapters, _position) + 1;
+    next < state.chapters.length ? await seek(state.chapters[next].start) : await this.next();
+  }
+
+  /// Like [previous], for chapters: first to the beginning of this one, then to the one before.
+  Future<void> previousChapter() async {
+    final current = chapterIndexAt(state.chapters, _position);
+    if (current < 0) return previous();
+    final atStart = _position - state.chapters[current].start <= const Duration(seconds: 3);
+    if (!atStart) return seek(state.chapters[current].start);
+    current == 0 ? await previous() : await seek(state.chapters[current - 1].start);
+  }
+
+  /// Marks the beginning of a passage, then its end, from where on it repeats, and finally ends the repetition.
+  Future<void> cycleLoop() async {
+    final loop = state.loop;
+    if (loop == null || (loop.end == null && _position < loop.start + _shortestLoop)) {
+      state = state.copyWith(loop: () => (start: _position, end: null));
+    } else if (loop.end == null) {
+      final end = _position;
+      state = state.copyWith(loop: () => (start: loop.start, end: end));
+      await _engine.setLoop((start: loop.start, end: end));
+      await seek(loop.start);
+    } else {
+      await _endLoop();
+    }
+  }
+
+  Future<void> _endLoop() async {
+    final repeating = state.loop?.end != null;
+    if (state.loop != null) state = state.copyWith(loop: () => null);
+    if (repeating) await _engine.setLoop(null);
+  }
+
+  Future<void> _loadChapters() async {
+    final entry = state.queue.current?.uid;
+    final chapters = await _engine.chapters();
+    if (ref.mounted && chapters.isNotEmpty && state.queue.current?.uid == entry) {
+      state = state.copyWith(chapters: chapters);
+    }
+  }
 
   Future<void> setSpeed(double speed) async {
     state = state.copyWith(speed: speed);
@@ -322,6 +379,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
     final start = at ?? _savedStart(item);
     _begin(at: start);
     await _engine.load(_uri(item), start: start, next: _nextUri());
+    unawaited(_loadChapters());
     unawaited(saveProgress());
   }
 
@@ -331,7 +389,8 @@ final class PlaybackController extends Notifier<PlaybackState> {
     _listened = Duration.zero;
     _lastProgressSave = at;
     _resumeAt = Duration.zero;
-    state = state.copyWith(measuredDuration: Duration.zero);
+    unawaited(_endLoop());
+    state = state.copyWith(measuredDuration: Duration.zero, chapters: const []);
     ref.read(positionProvider.notifier).set(at);
   }
 
@@ -366,6 +425,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
     }
     _begin();
     _prepareNext();
+    unawaited(_loadChapters());
     unawaited(saveProgress());
   }
 

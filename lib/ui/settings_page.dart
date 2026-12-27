@@ -40,6 +40,13 @@ final class SettingsPage extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           _Header(l10n.appearance),
+          choice(l10n.language, settings.language, {
+            AppLanguage.system: l10n.themeSystem,
+            // Everyone finds their own language, whichever one is set.
+            AppLanguage.en: 'English',
+            AppLanguage.de: 'Deutsch',
+            AppLanguage.sv: 'Svenska',
+          }, (language) => update((s) => s.copyWith(language: language))),
           choice(l10n.theme, settings.theme, {
             AppTheme.system: l10n.themeSystem,
             AppTheme.light: l10n.themeLight,
@@ -62,6 +69,12 @@ final class SettingsPage extends ConsumerWidget {
             subtitle: Text(l10n.rewindAfterPauseHint),
             value: settings.rewindAfterPause,
             onChanged: (value) => update((s) => s.copyWith(rewindAfterPause: value)),
+          ),
+          SwitchListTile(
+            title: Text(l10n.mono),
+            subtitle: Text(l10n.monoHint),
+            value: settings.mono,
+            onChanged: (value) => update((s) => s.copyWith(mono: value)),
           ),
           if (settings.uiMode == UiMode.expert) ...[_Header(l10n.smartShuffle), _Weights(settings.shuffleWeights)],
           _Header(l10n.privacy),

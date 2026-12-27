@@ -15,7 +15,7 @@ void main() {
   late List<String> events;
   final clock = Stopwatch()..start();
 
-  String generate(String name, double seconds, {int rate = 44100}) {
+  String generate(String name, double seconds, {int rate = 44100, int channels = 2}) {
     final path = '${dir.path}/$name';
     final result = Process.runSync('ffmpeg', [
       '-v',
@@ -26,7 +26,7 @@ void main() {
       '-i',
       'sine=f=440:d=$seconds:r=$rate',
       '-ac',
-      '2',
+      '$channels',
       if (name.contains('alac')) ...['-c:a', 'alac'],
       path, //
     ]);
@@ -84,6 +84,10 @@ void main() {
       events.clear();
       await engine.load(path);
       if (!events.contains('completed')) await engine.completed.first.timeout(const Duration(seconds: 5));
+      // The reason comes through mpv's log and may arrive a little after the end.
+      for (var i = 0; i < 100 && !events.contains('failed'); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
       expect(events.where((event) => event == 'failed'), hasLength(1), reason: path);
     }
   });
@@ -103,6 +107,79 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     expect(events, isNot(contains('completed')));
     expect(events.last, 'paused');
+  });
+
+  test('reports chapters and repeats a passage', () async {
+    final meta = File('${dir.path}/chapters.txt')
+      ..writeAsStringSync(
+        ';FFMETADATA1\n'
+        '[CHAPTER]\nTIMEBASE=1/1000\nSTART=0\nEND=2000\ntitle=One "1"\n'
+        '[CHAPTER]\nTIMEBASE=1/1000\nSTART=2000\nEND=4000\ntitle=Zwölf\n',
+      );
+    final book = '${dir.path}/book.m4a';
+    final result = Process.runSync('ffmpeg', [
+      '-v', 'error', '-y', '-i', generate('plain.m4a', 4), '-i', meta.path, '-map_metadata', '1', '-c', 'copy', book, //
+    ]);
+    expect(result.exitCode, 0, reason: '${result.stderr}');
+    await engine.load(book, start: const Duration(seconds: 1));
+    Future<List<(String, int)>> chapters() async => [
+      for (final chapter in await engine.chapters()) (chapter.title, chapter.start.inSeconds),
+    ];
+    const expected = [('One "1"', 0), ('Zwölf', 2)];
+    expect(await chapters(), expected, reason: 'asked before mpv has opened the file');
+    final plain = generate('plain.mp3', 1);
+    await engine.load(plain, next: book);
+    expect(await chapters(), isEmpty, reason: 'not those of the previous file');
+    await engine.advanced.first;
+    expect(await chapters(), expected, reason: 'after a gapless transition');
+
+    await engine.setLoop((start: const Duration(seconds: 2), end: const Duration(seconds: 3)));
+    await engine.seek(const Duration(seconds: 2));
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final positions = <int>[];
+    final subscription = engine.position.listen((p) => positions.add(p.inMilliseconds));
+    await Future<void>.delayed(const Duration(milliseconds: 2500));
+    await subscription.cancel();
+    expect(positions, everyElement(inInclusiveRange(1950, 3050)));
+    var returns = 0;
+    for (var i = 1; i < positions.length; i++) {
+      if (positions[i] < positions[i - 1]) returns++;
+    }
+    expect(returns, inInclusiveRange(2, 3), reason: '$positions');
+
+    await engine.setLoop(null);
+    await engine.completed.first.timeout(const Duration(seconds: 4));
+  });
+
+  test('sound settings also work for mono recordings with a low sample rate', () async {
+    final source = generate('speech.wav', 0.6, rate: 22050, channels: 1);
+    Future<List<double>> levels(String name, AppSettings settings) async {
+      final output = '${dir.path}/low_$name.wav';
+      final recorder = MpvEngine(options: {'ao': 'pcm', 'ao-pcm-file': output, 'audio-format': 'float'});
+      await recorder.setFilterGraph(settings.filterGraph);
+      final completed = recorder.completed.first;
+      await recorder.load(source);
+      await completed.timeout(const Duration(seconds: 5));
+      await recorder.dispose();
+      return [
+        for (final channel in [0, 1])
+          () {
+            final result = Process.runSync('ffmpeg', [
+              '-hide_banner', '-ss', '0.2', '-t', '0.2', '-i', output, //
+              '-af', 'aformat=channel_layouts=stereo,pan=mono|c0=c$channel,volumedetect', '-f', 'null', '-',
+            ]);
+            return double.parse(RegExp(r'mean_volume: (\S+) dB').firstMatch('${result.stderr}')!.group(1)!);
+          }(),
+      ];
+    }
+
+    // Boosting only the 16 kHz band lowers everything else by the headroom, so a refused band would show.
+    final treble = EqSettings(enabled: true, bands: [const EqBand(440, gainDb: 6), const EqBand(16000, gainDb: 12)]);
+    final [flat, _] = await levels('flat', const AppSettings());
+    final [boosted, _] = await levels('treble', AppSettings(equalizer: treble));
+    expect(boosted - flat, closeTo(treble.responseDb(440) + treble.headroomDb, 0.3));
+    final [left, right] = await levels('balance', const AppSettings(balance: -0.5));
+    expect(left - right, closeTo(6, 0.2));
   });
 
   test('the equalizer changes the sound exactly as predicted', () async {

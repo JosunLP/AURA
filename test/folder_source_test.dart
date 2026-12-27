@@ -18,14 +18,25 @@ void main() {
     write('A/Song.MP3');
     write('Hörbücher/Buch/01.mp3');
     write('Podcasts/Folge.ogg');
+    write('Ljudböcker/Bok/01.mp3');
     write('B/Book.m4b');
     write('B/cover.jpg');
     write('.trash/Old.mp3');
     write('A/import.mp3.part');
     final files = {for (final file in scanFolder(root, const {})) file.path: file};
-    expect(files.keys, unorderedEquals(['A/Song.MP3', 'Hörbücher/Buch/01.mp3', 'Podcasts/Folge.ogg', 'B/Book.m4b']));
+    expect(
+      files.keys,
+      unorderedEquals([
+        'A/Song.MP3',
+        'Hörbücher/Buch/01.mp3',
+        'Ljudböcker/Bok/01.mp3',
+        'Podcasts/Folge.ogg',
+        'B/Book.m4b',
+      ]),
+    );
     expect(files['A/Song.MP3']!.title, 'Song');
     expect(files['Hörbücher/Buch/01.mp3']!.kind, MediaKind.audiobook);
+    expect(files['Ljudböcker/Bok/01.mp3']!.kind, MediaKind.audiobook);
     expect(files['B/Book.m4b']!.kind, MediaKind.audiobook);
     expect(files['Podcasts/Folge.ogg']!.kind, MediaKind.podcast);
     expect(readArtwork(File('${root.path}/A/Song.MP3')), isNull);

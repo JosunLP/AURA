@@ -96,6 +96,52 @@ void main() {
     expect(app.engine.next, isNull);
   });
 
+  test('chapters are found and stepped through', () async {
+    await start([testFile('Book', kind: MediaKind.audiobook, minutes: 10), testFile('A')]);
+    app.engine.fileChapters = [
+      const Chapter(title: 'One', start: Duration.zero),
+      const Chapter(title: 'Two', start: Duration(seconds: 60)),
+    ];
+    await player.playItems(list(['Book', 'A']));
+    app.engine.listen(Duration.zero, s * 5);
+    await settle();
+    expect(state().chapters, hasLength(2));
+    await player.nextChapter();
+    expect(app.engine.log.last, 'seek 60');
+    app.engine.listen(s * 60, s * 65);
+    await player.previousChapter();
+    expect(app.engine.log.last, 'seek 60');
+    await player.previousChapter();
+    expect(app.engine.log.last, 'seek 0');
+    await player.seek(s * 61);
+    app.engine.fileChapters = [];
+    await player.nextChapter();
+    expect(current(), 'A');
+    expect(state().chapters, isEmpty);
+  });
+
+  test('a passage repeats until it is ended or another file starts', () async {
+    await start([testFile('A'), testFile('B')]);
+    await player.playItems(list(['A', 'B']));
+    app.engine.listen(Duration.zero, s * 10);
+    await player.cycleLoop();
+    await player.cycleLoop();
+    expect((state().loop, app.engine.loop), ((start: s * 10, end: null), null), reason: 'too short to repeat');
+    app.engine.listen(s * 11, s * 15);
+    await player.cycleLoop();
+    expect(app.engine.loop, (start: s * 10, end: s * 15));
+    expect(app.engine.log.last, 'seek 10');
+    await player.cycleLoop();
+    expect((state().loop, app.engine.loop), (null, null));
+
+    await player.cycleLoop();
+    app.engine.listen(s * 11, s * 15);
+    await player.cycleLoop();
+    expect(app.engine.loop, isNotNull);
+    await player.next();
+    expect((state().loop, app.engine.loop), (null, null));
+  });
+
   test('previous restarts first, then goes back', () async {
     await start([testFile('A'), testFile('B')]);
     await player.playItems(list(['A', 'B']), startIndex: 1);

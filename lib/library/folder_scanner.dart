@@ -19,8 +19,8 @@ const audioTypes = {
   '.aiff': 'audio/aiff',
 };
 
-final _audiobookFolder = RegExp(r'(^|/)(audiobooks?|hörbuch|hörbücher)/', caseSensitive: false);
-final _podcastFolder = RegExp(r'(^|/)podcasts?/', caseSensitive: false);
+final _audiobookFolder = RegExp(r'(^|/)(audiobooks?|hörbuch|hörbücher|ljudbok|ljudböcker)/', caseSensitive: false);
+final _podcastFolder = RegExp(r'(^|/)(podcasts?|poddar)/', caseSensitive: false);
 
 const _maxArtworkBytes = 20 * 1024 * 1024;
 
@@ -86,7 +86,7 @@ ScannedFile _describe(File file, String path, String type, int size, int modifie
       _
           when path.toLowerCase().endsWith('.m4b') ||
               _audiobookFolder.hasMatch(path) ||
-              const {'audiobook', 'hörbuch'}.contains(genre?.toLowerCase()) =>
+              const {'audiobook', 'hörbuch', 'ljudbok'}.contains(genre?.toLowerCase()) =>
         MediaKind.audiobook,
       _ => MediaKind.music,
     },

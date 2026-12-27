@@ -25,6 +25,9 @@ final class AudioPath {
   bool get isResampled => sourceRate != null && outputRate != null && sourceRate != outputRate;
 }
 
+/// A passage to repeat.
+typedef LoopRange = ({Duration start, Duration end});
+
 /// Plays one file and knows at most one successor, which it prepares for a gapless transition. Everything about
 /// queues stays outside, so queue length never matters here.
 abstract interface class PlayerEngine {
@@ -47,6 +50,12 @@ abstract interface class PlayerEngine {
   Future<void> pause();
   Future<void> stop();
   Future<void> seek(Duration position);
+
+  /// Repeats [range] without a gap until it is `null`; loading a file does not end this.
+  Future<void> setLoop(LoopRange? range);
+
+  /// Chapters of the current file, once it has been opened; empty if it has none or cannot be opened.
+  Future<List<Chapter>> chapters();
 
   /// Changes tempo while keeping the pitch.
   Future<void> setSpeed(double speed);

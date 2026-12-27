@@ -36,7 +36,7 @@ Future<void> main() async {
   );
   // Playback has to survive the app being closed from the background at any time.
   AppLifecycleListener(onHide: () => container.read(playbackProvider.notifier).saveProgress());
-  if (isMobile) unawaited(connectToSystem(container, channelName: 'AURA'));
+  if (isMobile) unawaited(connectToSystem(container, channelName: 'AURA', cache: await getTemporaryDirectory()));
   runApp(UncontrolledProviderScope(container: container, child: const AuraApp()));
 }
 

@@ -152,6 +152,38 @@ final class LibraryRepository {
     await (_db.delete(_db.settings)..where((t) => t.key.equals(_sessionKey))).go();
   });
 
+  // ---- Bookmarks
+
+  Stream<List<Bookmark>> watchBookmarks(int mediaId) =>
+      (_db.select(_db.bookmarks)
+            ..where((t) => t.mediaId.equals(mediaId))
+            ..orderBy([(t) => OrderingTerm.asc(t.positionMs)]))
+          .watch()
+          .map(
+            (rows) => [
+              for (final row in rows)
+                Bookmark(
+                  id: row.id,
+                  mediaId: row.mediaId,
+                  position: Duration(milliseconds: row.positionMs),
+                  name: row.name,
+                ),
+            ],
+          );
+
+  /// Marking the same position twice changes nothing.
+  Future<void> addBookmark(int mediaId, Duration position, {String name = ''}) => _db
+      .into(_db.bookmarks)
+      .insert(
+        BookmarksCompanion.insert(mediaId: mediaId, positionMs: position.inMilliseconds, name: Value(name)),
+        mode: InsertMode.insertOrIgnore,
+      );
+
+  Future<void> renameBookmark(int id, String name) =>
+      (_db.update(_db.bookmarks)..where((t) => t.id.equals(id))).write(BookmarksCompanion(name: Value(name)));
+
+  Future<void> deleteBookmark(int id) => (_db.delete(_db.bookmarks)..where((t) => t.id.equals(id))).go();
+
   // ---- Playlists
 
   Future<int> createPlaylist(String name, [List<int> mediaIds = const []]) => _db.transaction(() async {
@@ -209,6 +241,10 @@ final class LibraryRepository {
       'media': [
         for (final row in await _db.select(_db.mediaStatsTable).get())
           {'path': paths[row.mediaId], ...row.toJson()..remove('mediaId')},
+      ],
+      'bookmarks': [
+        for (final row in await _db.select(_db.bookmarks).get())
+          {'path': paths[row.mediaId], 'positionMs': row.positionMs, 'name': row.name},
       ],
       'playlists': [
         for (final list in playlists)
@@ -273,6 +309,13 @@ final class LibraryRepository {
               resumePositionMs: [backup.resumePositionMs, 0].max,
             ),
           );
+    }
+
+    // Backups made before there were bookmarks lack them.
+    for (final mark in json['bookmarks'] == null ? const <Map<String, Object?>>[] : objects('bookmarks')) {
+      final id = idOf(mark['path']! as String);
+      final position = Duration(milliseconds: [mark['positionMs']! as int, 0].max);
+      if (id != null) await addBookmark(id, position, name: mark['name']! as String);
     }
 
     // Importing the same backup twice must not duplicate playlists.

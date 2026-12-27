@@ -51,6 +51,20 @@ class MediaStatsTable extends Table {
   Set<Column> get primaryKey => {mediaId};
 }
 
+/// Positions the listener marked. Deliberate, so they are kept in private mode too.
+@DataClassName('BookmarkRow')
+class Bookmarks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get mediaId => integer().references(MediaItems, #id)();
+  IntColumn get positionMs => integer()();
+  TextColumn get name => text().withDefault(const Constant(''))();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {mediaId, positionMs},
+  ];
+}
+
 @DataClassName('PlaylistRow')
 class Playlists extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -84,13 +98,18 @@ class Settings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [MediaItems, MediaStatsTable, Playlists, PlaylistItems, SmartPlaylists, Settings])
+@DriftDatabase(tables: [MediaItems, MediaStatsTable, Bookmarks, Playlists, PlaylistItems, SmartPlaylists, Settings])
 class AuraDatabase extends _$AuraDatabase {
   AuraDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
-  MigrationStrategy get migration => MigrationStrategy(beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'));
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, _) async {
+      if (from < 2) await m.createTable(bookmarks);
+    },
+    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+  );
 }

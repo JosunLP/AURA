@@ -478,7 +478,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get clearHistoryText =>
-      'Abspielzähler, Positionen und die Warteschlange werden gelöscht. Favoriten, Bewertungen und Playlists bleiben.';
+      'Abspielzähler, Positionen und die Warteschlange werden gelöscht. Favoriten, Bewertungen, Lesezeichen und Playlists bleiben.';
 
   @override
   String get backup => 'Sicherung';
@@ -487,7 +487,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exportBackup => 'Daten exportieren';
 
   @override
-  String get exportBackupHint => 'Playlists, Favoriten, Verlauf und Einstellungen als Datei';
+  String get exportBackupHint => 'Playlists, Lesezeichen, Favoriten, Verlauf und Einstellungen als Datei';
 
   @override
   String get importBackup => 'Daten importieren';
@@ -575,4 +575,107 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Sterne', one: '1 Stern');
     return '$_temp0';
   }
+
+  @override
+  String get language => 'Sprache';
+
+  @override
+  String get mono => 'Mono';
+
+  @override
+  String get monoHint => 'Gibt beide Kanäle auf beiden Seiten aus, zum Hören mit einem Ohr';
+
+  @override
+  String get balance => 'Balance';
+
+  @override
+  String get balanceCentre => 'Mitte';
+
+  @override
+  String balanceLeft(int percent) {
+    return 'L $percent %';
+  }
+
+  @override
+  String balanceRight(int percent) {
+    return 'R $percent %';
+  }
+
+  @override
+  String get marks => 'Lesezeichen und Kapitel';
+
+  @override
+  String get bookmarks => 'Lesezeichen';
+
+  @override
+  String get addBookmark => 'Lesezeichen an dieser Stelle setzen';
+
+  @override
+  String get chapters => 'Kapitel';
+
+  @override
+  String chapterNumber(int number) {
+    return 'Kapitel $number';
+  }
+
+  @override
+  String get loop => 'Abschnitt wiederholen (A–B)';
+
+  @override
+  String get loopSetStart => 'Am Anfang des Abschnitts antippen';
+
+  @override
+  String loopSetEnd(String start) {
+    return 'Beginnt bei $start. Am Ende erneut antippen';
+  }
+
+  @override
+  String loopActive(String start, String end) {
+    return '$start bis $end wird wiederholt. Antippen zum Beenden';
+  }
+
+  @override
+  String eqBands(int count) {
+    return '$count Bänder';
+  }
+
+  @override
+  String get eqParametric => 'Parametrisch';
+
+  @override
+  String get eqAddBand => 'Band hinzufügen';
+
+  @override
+  String eqBand(int number) {
+    return 'Band $number';
+  }
+
+  @override
+  String eqRemoveBand(int number) {
+    return 'Band $number entfernen';
+  }
+
+  @override
+  String get eqFrequency => 'Frequenz';
+
+  @override
+  String get eqGain => 'Pegel';
+
+  @override
+  String get eqQ => 'Güte (Q)';
+
+  @override
+  String get eqTypePeaking => 'Glocke';
+
+  @override
+  String get eqTypeLowShelf => 'Tiefen-Shelf';
+
+  @override
+  String get eqTypeHighShelf => 'Höhen-Shelf';
+
+  @override
+  String get eqTypeLowPass => 'Tiefpass';
+
+  @override
+  String get eqTypeHighPass => 'Hochpass';
 }

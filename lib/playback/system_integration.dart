@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:audio_service/audio_service.dart' as system;
 import 'package:audio_session/audio_session.dart';
@@ -6,10 +8,15 @@ import 'package:aura_core/aura_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers.dart';
+import '../ui/artwork.dart';
 import 'playback_controller.dart';
 
 /// Connects playback to lock screen, notification, headset buttons and other apps' audio.
-Future<void> connectToSystem(ProviderContainer container, {required String channelName}) async {
+Future<void> connectToSystem(
+  ProviderContainer container, {
+  required String channelName,
+  required Directory cache,
+}) async {
   final session = await AudioSession.instance;
   await session.configure(const AudioSessionConfiguration.music());
   final controller = container.read(playbackProvider.notifier);
@@ -31,9 +38,39 @@ Future<void> connectToSystem(ProviderContainer container, {required String chann
       androidNotificationChannelName: channelName,
       androidStopForegroundOnPause: true,
       androidNotificationIcon: 'drawable/ic_notification',
+      artDownscaleWidth: 512,
+      artDownscaleHeight: 512,
     ),
   );
-  handler.follow(container);
+  handler.follow(container, CoverFile(cache));
+}
+
+/// The cover of the current item as a file, because the system cannot be handed an image directly. There is never
+/// more than one.
+final class CoverFile {
+  CoverFile(Directory cache) : _directory = Directory('${cache.path}/lock_screen');
+
+  final Directory _directory;
+  Future<void> _last = Future.value();
+  int _request = 0;
+
+  /// Replaces the previous cover. Returns `null` if there is no image or a later call has overtaken this one.
+  Future<Uri?> replace(int? mediaId, Future<Uint8List?> Function() load) {
+    final request = ++_request;
+    final result = _last.then((_) async {
+      if (request != _request) return null;
+      if (await _directory.exists()) await _directory.delete(recursive: true);
+      final image = mediaId == null ? null : await load();
+      if (image == null || request != _request) return null;
+      await _directory.create(recursive: true);
+      // The system caches by name, so every cover needs its own.
+      final file = File('${_directory.path}/$mediaId-$request');
+      await file.writeAsBytes(image);
+      return file.uri;
+    });
+    _last = result.then((_) {}, onError: (Object _) {});
+    return result;
+  }
 }
 
 final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
@@ -41,7 +78,8 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
 
   final PlaybackController _controller;
 
-  void follow(ProviderContainer container) {
+  void follow(ProviderContainer container, CoverFile coverFile) {
+    Uri? cover;
     void publishState() {
       final state = container.read(playbackProvider);
       final spoken = (container.read(currentItemProvider)?.file.kind ?? MediaKind.music) != MediaKind.music;
@@ -77,14 +115,36 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
                 artist: private ? null : item.artist,
                 album: private ? null : item.album,
                 duration: container.read(durationProvider),
+                artUri: cover,
               ),
       );
     }
 
+    // The text appears at once; the cover follows when it is ready.
+    Future<void> changeItem() async {
+      cover = null;
+      publishItem();
+      final item = container.read(currentItemProvider);
+      final private = container.read(currentSettingsProvider).privateMode;
+      try {
+        final uri = await coverFile.replace(
+          private ? null : item?.id,
+          () => container.read(artworkCacheProvider).of(item!.file),
+        );
+        if (uri == null) return;
+        cover = uri;
+        publishItem();
+      } on FileSystemException {
+        // Without space for the file there is simply no cover.
+      }
+    }
+
     container
-      ..listen(currentItemProvider, fireImmediately: true, (_, _) => publishItem())
+      ..listen(currentItemProvider.select((item) => (item?.id, item?.file)), fireImmediately: true, (_, _) {
+        changeItem();
+      })
       ..listen(durationProvider, (_, _) => publishItem())
-      ..listen(currentSettingsProvider.select((s) => s.privateMode), (_, _) => publishItem())
+      ..listen(currentSettingsProvider.select((s) => s.privateMode), (_, _) => changeItem())
       ..listen(playbackProvider, fireImmediately: true, (_, _) => publishState())
       // The system extrapolates the position itself; it only has to hear about jumps.
       ..listen(positionProvider, (previous, position) {

@@ -155,10 +155,10 @@
   "privateModeHint": "Listening is not recorded, and the lock screen does not show what is playing",
   "storedData": "Stored on this device",
   "clearHistory": "Delete listening history",
-  "clearHistoryText": "Play counts, positions and the queue are deleted. Favourites, ratings and playlists stay.",
+  "clearHistoryText": "Play counts, positions and the queue are deleted. Favourites, ratings, bookmarks and playlists stay.",
   "backup": "Backup",
   "exportBackup": "Export data",
-  "exportBackupHint": "Playlists, favourites, history and settings as a file",
+  "exportBackupHint": "Playlists, bookmarks, favourites, history and settings as a file",
   "importBackup": "Import data",
   "importBackupHint": "Adds to what is there; replaces only the settings",
   "backupInvalid": "This file is not a readable AURA backup. Nothing was changed.",
@@ -240,5 +240,93 @@
         "type": "int"
       }
     }
-  }
+  },
+  "language": "Language",
+  "mono": "Mono",
+  "monoHint": "Plays both channels on both sides, for listening with one ear",
+  "balance": "Balance",
+  "balanceCentre": "Centre",
+  "balanceLeft": "L {percent} %",
+  "@balanceLeft": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "balanceRight": "R {percent} %",
+  "@balanceRight": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "marks": "Bookmarks and chapters",
+  "bookmarks": "Bookmarks",
+  "addBookmark": "Bookmark this position",
+  "chapters": "Chapters",
+  "chapterNumber": "Chapter {number}",
+  "@chapterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "loop": "Repeat a passage (A–B)",
+  "loopSetStart": "Tap where the passage begins",
+  "loopSetEnd": "Starts at {start}. Tap where it ends",
+  "@loopSetEnd": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      }
+    }
+  },
+  "loopActive": "Repeating {start} to {end}. Tap to stop",
+  "@loopActive": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "eqBands": "{count} bands",
+  "@eqBands": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eqParametric": "Parametric",
+  "eqAddBand": "Add band",
+  "eqBand": "Band {number}",
+  "@eqBand": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "eqRemoveBand": "Remove band {number}",
+  "@eqRemoveBand": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "eqFrequency": "Frequency",
+  "eqGain": "Gain",
+  "eqQ": "Q factor",
+  "eqTypePeaking": "Bell",
+  "eqTypeLowShelf": "Low shelf",
+  "eqTypeHighShelf": "High shelf",
+  "eqTypeLowPass": "Low-pass",
+  "eqTypeHighPass": "High-pass"
 }

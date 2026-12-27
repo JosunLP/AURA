@@ -27,6 +27,46 @@ void main() {
     }
   });
 
+  test('changing the layout keeps the curve', () {
+    for (final preset in EqPreset.values) {
+      final original = EqSettings(enabled: true, bands: preset.bands);
+      final fine = original.withLayout(EqLayout.thirdOctave);
+      expect(fine.bands, hasLength(31));
+      final free = original.withLayout(EqLayout.parametric);
+      final back = fine.withLayout(EqLayout.octave);
+      for (final band in original.bands) {
+        final hz = band.frequencyHz;
+        expect(fine.responseDb(hz), closeTo(original.responseDb(hz), 0.5), reason: '$preset, 31 bands, $hz Hz');
+        expect(free.responseDb(hz), closeTo(original.responseDb(hz), 0.01), reason: '$preset, parametric, $hz Hz');
+        expect(back.responseDb(hz), closeTo(original.responseDb(hz), 0.5), reason: '$preset, back again, $hz Hz');
+      }
+      final many = fine.withLayout(EqLayout.parametric);
+      expect(many.bands.length, lessThanOrEqualTo(EqSettings.maxParametricBands));
+      for (final band in original.bands) {
+        final hz = band.frequencyHz;
+        expect(many.responseDb(hz), closeTo(original.responseDb(hz), 0.5), reason: '$preset, 31 to parametric, $hz Hz');
+      }
+    }
+    final stored = EqSettings.fromJson(const EqSettings(layout: EqLayout.parametric).toJson());
+    expect(stored.layout, EqLayout.parametric);
+    expect(stored.bands, isEmpty);
+  });
+
+  test('settings from before there were layouts stay valid', () {
+    final json = EqSettings(bands: EqPreset.rock.bands).toJson()..remove('layout');
+    expect(EqSettings.fromJson(json).preset, EqPreset.rock);
+  });
+
+  test('balance and mono work without the equalizer', () {
+    expect(const AppSettings().filterGraph, isEmpty);
+    expect(const AppSettings(balance: -0.5).filterGraph, endsWith('pan=stereo|c0=1.000*c0|c1=0.500*c1'));
+    expect(
+      const AppSettings(balance: 1, mono: true).filterGraph,
+      endsWith('pan=stereo|c0=0.000*c0+0.000*c1|c1=0.500*c0+0.500*c1'),
+    );
+    expect(AppSettings.fromJson({'balance': 7}).balance, 1);
+  });
+
   test('imported values are clamped', () {
     final band = EqBand.fromJson({'hz': 1e9, 'gain': 500, 'q': 0, 'type': 'peaking'});
     expect((band.frequencyHz, band.gainDb, band.q), (20000, 12, 0.1));

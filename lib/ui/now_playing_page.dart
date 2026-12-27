@@ -9,6 +9,7 @@ import 'artwork.dart';
 import 'audio_info_sheet.dart';
 import 'equalizer_page.dart';
 import 'format.dart';
+import 'marks_sheet.dart';
 import 'media_tile.dart';
 import 'queue_sheet.dart';
 
@@ -142,11 +143,16 @@ final class _Controls extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 8),
+        const _ChapterName(),
         const _SeekBar(),
         _FittedRow(
           children: [
             if (spoken)
-              IconButton(icon: const Icon(Icons.skip_previous), tooltip: l10n.previous, onPressed: player.previous)
+              IconButton(
+                icon: const Icon(Icons.skip_previous),
+                tooltip: l10n.previous,
+                onPressed: player.previousChapter,
+              )
             else
               IconButton(
                 icon: Icon(state.queue.shuffle == ShuffleMode.smart ? Icons.shuffle_on_outlined : Icons.shuffle),
@@ -178,7 +184,7 @@ final class _Controls extends ConsumerWidget {
               onPressed: spoken ? () => player.seekBy(const Duration(seconds: 30)) : player.next,
             ),
             if (spoken)
-              IconButton(icon: const Icon(Icons.skip_next), tooltip: l10n.next, onPressed: player.next)
+              IconButton(icon: const Icon(Icons.skip_next), tooltip: l10n.next, onPressed: player.nextChapter)
             else
               IconButton(
                 icon: Icon(state.repeat == QueueRepeat.one ? Icons.repeat_one : Icons.repeat),
@@ -207,6 +213,14 @@ final class _Controls extends ConsumerWidget {
               tooltip: l10n.sleepTimer,
               onPressed: () => _chooseSleep(context, ref),
             ),
+            if (mode != UiMode.simple || spoken)
+              IconButton(
+                icon: Icon(state.loop == null ? Icons.bookmark_border : Icons.repeat_on),
+                color: state.loop == null ? null : activeColor,
+                isSelected: state.loop != null,
+                tooltip: l10n.marks,
+                onPressed: () => showMarks(context),
+              ),
             if (mode != UiMode.simple)
               IconButton(
                 icon: const Icon(Icons.equalizer),
@@ -224,6 +238,23 @@ final class _Controls extends ConsumerWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+final class _ChapterName extends ConsumerWidget {
+  const _ChapterName();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final chapters = ref.watch(playbackProvider.select((state) => state.chapters));
+    final index = ref.watch(positionProvider.select((position) => chapterIndexAt(chapters, position)));
+    if (index < 0) return const SizedBox.shrink();
+    return Text(
+      chapterName(chapters[index], index, AppLocalizations.of(context)),
+      style: Theme.of(context).textTheme.titleSmall,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

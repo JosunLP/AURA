@@ -1,0 +1,680 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Swedish (`sv`).
+class AppLocalizationsSv extends AppLocalizations {
+  AppLocalizationsSv([String locale = 'sv']) : super(locale);
+
+  @override
+  String get greetingMorning => 'God morgon';
+
+  @override
+  String get greetingDay => 'Hej';
+
+  @override
+  String get greetingEvening => 'God kväll';
+
+  @override
+  String get home => 'Hem';
+
+  @override
+  String get library => 'Bibliotek';
+
+  @override
+  String get search => 'Sök';
+
+  @override
+  String get playlistsAndMixes => 'Mixar';
+
+  @override
+  String get settings => 'Inställningar';
+
+  @override
+  String get welcomeTitle => 'Välkommen till AURA';
+
+  @override
+  String get welcomeText => 'Din musik.\nDina medier.\nDin integritet.';
+
+  @override
+  String get promiseNoAds => 'Ingen reklam';
+
+  @override
+  String get promiseNoAccount => 'Inget konto behövs';
+
+  @override
+  String get promiseOffline => 'Fungerar helt offline';
+
+  @override
+  String get chooseMedia => 'Ge åtkomst till musik';
+
+  @override
+  String get importFiles => 'Importera filer';
+
+  @override
+  String get accessDenied => 'AURA kan inte se din musik än. Du kan också tillåta åtkomst i systeminställningarna.';
+
+  @override
+  String get emptyLibrary => 'Ingen musik hittades';
+
+  @override
+  String get emptyLibraryHint => 'Kopiera musik till enheten och sök sedan igen.';
+
+  @override
+  String get emptyImportHint => 'Importera filer här eller kopiera dem till mappen AURA i appen Filer.';
+
+  @override
+  String get scanAgain => 'Sök igen';
+
+  @override
+  String get scanning => 'Söker efter musik …';
+
+  @override
+  String get scanFailed => 'Biblioteket kunde inte uppdateras.';
+
+  @override
+  String get continueListening => 'Fortsätt lyssna';
+
+  @override
+  String get recentlyAdded => 'Nyligen tillagt';
+
+  @override
+  String get recentlyPlayed => 'Nyligen spelat';
+
+  @override
+  String get songs => 'Låtar';
+
+  @override
+  String get albums => 'Album';
+
+  @override
+  String get artists => 'Artister';
+
+  @override
+  String get genres => 'Genrer';
+
+  @override
+  String get folders => 'Mappar';
+
+  @override
+  String get audiobooks => 'Ljudböcker och poddar';
+
+  @override
+  String get unknown => 'Okänt';
+
+  @override
+  String get unknownArtist => 'Okänd artist';
+
+  @override
+  String get searchHint => 'Låtar, artister, album, mappar';
+
+  @override
+  String get noResults => 'Inget hittades';
+
+  @override
+  String get play => 'Spela';
+
+  @override
+  String get pause => 'Pausa';
+
+  @override
+  String get next => 'Nästa';
+
+  @override
+  String get previous => 'Föregående';
+
+  @override
+  String get shuffle => 'Blanda';
+
+  @override
+  String get shuffleOff => 'Blandning av';
+
+  @override
+  String get shuffleRandom => 'Blandning: slumpmässig';
+
+  @override
+  String get shuffleSmart => 'Blandning: smart';
+
+  @override
+  String get repeatOff => 'Upprepning av';
+
+  @override
+  String get repeatAll => 'Upprepa alla';
+
+  @override
+  String get repeatOne => 'Upprepa låten';
+
+  @override
+  String get back15 => '15 sekunder bakåt';
+
+  @override
+  String get forward30 => '30 sekunder framåt';
+
+  @override
+  String get nowPlaying => 'Spelas nu';
+
+  @override
+  String get close => 'Stäng';
+
+  @override
+  String get position => 'Position';
+
+  @override
+  String get queue => 'Kö';
+
+  @override
+  String get removeFromQueue => 'Ta bort från kön';
+
+  @override
+  String get speed => 'Hastighet';
+
+  @override
+  String get sleepTimer => 'Insomningstimer';
+
+  @override
+  String get sleepOff => 'Av';
+
+  @override
+  String get sleepEndOfTrack => 'När låten är slut';
+
+  @override
+  String get equalizer => 'Equalizer';
+
+  @override
+  String get audioInfo => 'Ljudinformation';
+
+  @override
+  String get playNext => 'Spela härnäst';
+
+  @override
+  String get addToQueue => 'Lägg till i kön';
+
+  @override
+  String get addToPlaylist => 'Lägg till i spellista';
+
+  @override
+  String get favorite => 'Favorit';
+
+  @override
+  String get addFavorite => 'Lägg till i favoriter';
+
+  @override
+  String get removeFavorite => 'Ta bort från favoriter';
+
+  @override
+  String get rating => 'Betyg';
+
+  @override
+  String get exclude => 'Uteslut från blandning och mixar';
+
+  @override
+  String get more => 'Mer';
+
+  @override
+  String get newPlaylist => 'Ny spellista';
+
+  @override
+  String get newSmartPlaylist => 'Ny smart spellista';
+
+  @override
+  String get playlistName => 'Namn';
+
+  @override
+  String get create => 'Skapa';
+
+  @override
+  String get cancel => 'Avbryt';
+
+  @override
+  String get delete => 'Ta bort';
+
+  @override
+  String get rename => 'Byt namn';
+
+  @override
+  String get save => 'Spara';
+
+  @override
+  String get playlists => 'Spellistor';
+
+  @override
+  String get mixes => 'Mixar';
+
+  @override
+  String get smartPlaylists => 'Smarta spellistor';
+
+  @override
+  String get emptyList => 'Här finns inget än';
+
+  @override
+  String get removeFromPlaylist => 'Ta bort från spellistan';
+
+  @override
+  String get mixNewMusic => 'Ny musik';
+
+  @override
+  String get mixFavorites => 'Favoriter';
+
+  @override
+  String get mixMostPlayed => 'Mest spelat';
+
+  @override
+  String get mixForgotten => 'Bortglömda pärlor';
+
+  @override
+  String get mixUndiscovered => 'Oupptäckt musik';
+
+  @override
+  String get mixTopRated => 'Fyra stjärnor eller mer';
+
+  @override
+  String get mixLossless => 'Förlustfritt';
+
+  @override
+  String get mixShortTrip => 'Kort resa (20 min)';
+
+  @override
+  String get matchAll => 'Alla regler stämmer';
+
+  @override
+  String get matchAny => 'Någon regel stämmer';
+
+  @override
+  String get addRule => 'Lägg till regel';
+
+  @override
+  String get removeRule => 'Ta bort regel';
+
+  @override
+  String get fieldTitle => 'Titeln innehåller';
+
+  @override
+  String get fieldArtist => 'Artisten innehåller';
+
+  @override
+  String get fieldAlbum => 'Albumet innehåller';
+
+  @override
+  String get fieldGenre => 'Genren innehåller';
+
+  @override
+  String get fieldFolder => 'Mappen innehåller';
+
+  @override
+  String get fieldYearFrom => 'År från och med';
+
+  @override
+  String get fieldYearTo => 'År till och med';
+
+  @override
+  String get fieldRatingFrom => 'Minst antal stjärnor';
+
+  @override
+  String get fieldAddedWithin => 'Tillagt de senaste … dagarna';
+
+  @override
+  String get fieldNotPlayedFor => 'Senast spelat för mer än … dagar sedan';
+
+  @override
+  String get fieldFavorite => 'Är favorit';
+
+  @override
+  String get fieldLossless => 'Är förlustfri';
+
+  @override
+  String get value => 'Värde';
+
+  @override
+  String get sortBy => 'Sortera efter';
+
+  @override
+  String get sortTitle => 'Titel';
+
+  @override
+  String get sortRecentlyAdded => 'Nyligen tillagt';
+
+  @override
+  String get sortMostPlayed => 'Mest spelat';
+
+  @override
+  String get sortLeastRecentlyPlayed => 'Längst sedan det spelades';
+
+  @override
+  String get sortRating => 'Betyg';
+
+  @override
+  String get sortRandom => 'Slumpmässigt';
+
+  @override
+  String get limitItems => 'Högsta antal låtar';
+
+  @override
+  String get eqEnabled => 'Använd equalizer';
+
+  @override
+  String get preset => 'Förinställning';
+
+  @override
+  String get custom => 'Egen';
+
+  @override
+  String get preamp => 'Förförstärkning';
+
+  @override
+  String get presetFlat => 'Neutral';
+
+  @override
+  String get presetBassBoost => 'Basförstärkning';
+
+  @override
+  String get presetClassical => 'Klassisk';
+
+  @override
+  String get presetAcoustic => 'Akustisk';
+
+  @override
+  String get presetVocal => 'Sång';
+
+  @override
+  String get presetSpeech => 'Tal';
+
+  @override
+  String get presetNight => 'Natt';
+
+  @override
+  String get bass => 'Bas';
+
+  @override
+  String get treble => 'Diskant';
+
+  @override
+  String get appearance => 'Utseende';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Ljust';
+
+  @override
+  String get themeDark => 'Mörkt';
+
+  @override
+  String get themeAmoled => 'Svart (AMOLED)';
+
+  @override
+  String get uiMode => 'Gränssnitt';
+
+  @override
+  String get modeSimple => 'Enkelt';
+
+  @override
+  String get modeStandard => 'Standard';
+
+  @override
+  String get modeExpert => 'Expert';
+
+  @override
+  String get playback => 'Uppspelning';
+
+  @override
+  String get replayGain => 'Jämna ut ljudnivån (ReplayGain)';
+
+  @override
+  String get replayGainOff => 'Av';
+
+  @override
+  String get replayGainTrack => 'Per låt';
+
+  @override
+  String get replayGainAlbum => 'Per album';
+
+  @override
+  String get rewindAfterPause => 'Spola tillbaka ljudböcker efter paus';
+
+  @override
+  String get rewindAfterPauseHint => '3 till 20 sekunder, beroende på hur lång pausen var';
+
+  @override
+  String get smartShuffle => 'Smart blandning';
+
+  @override
+  String get weightRecent => 'Undvik nyligen spelat';
+
+  @override
+  String get weightFrequent => 'Undvik ofta spelat';
+
+  @override
+  String get weightSkipped => 'Undvik överhoppat';
+
+  @override
+  String get weightFavorites => 'Prioritera favoriter';
+
+  @override
+  String get privacy => 'Integritet';
+
+  @override
+  String get privacyText =>
+      'Allt som AURA vet stannar på den här enheten. Appen har ingen reklam, inga spårare och inget konto.';
+
+  @override
+  String get privateMode => 'Privat läge';
+
+  @override
+  String get privateModeHint => 'Ingen lyssningshistorik sparas och låsskärmen visar inte vad som spelas';
+
+  @override
+  String get storedData => 'Lagrat på den här enheten';
+
+  @override
+  String get clearHistory => 'Ta bort lyssningshistorik';
+
+  @override
+  String get clearHistoryText =>
+      'Antal uppspelningar, positioner och kön tas bort. Favoriter, betyg, bokmärken och spellistor finns kvar.';
+
+  @override
+  String get backup => 'Säkerhetskopia';
+
+  @override
+  String get exportBackup => 'Exportera data';
+
+  @override
+  String get exportBackupHint => 'Spellistor, bokmärken, favoriter, historik och inställningar som fil';
+
+  @override
+  String get importBackup => 'Importera data';
+
+  @override
+  String get importBackupHint => 'Kompletterar det som finns; ersätter bara inställningarna';
+
+  @override
+  String get backupInvalid => 'Filen är inte en läsbar säkerhetskopia från AURA. Inget har ändrats.';
+
+  @override
+  String get done => 'Klart';
+
+  @override
+  String get about => 'Om AURA';
+
+  @override
+  String get source => 'Källfil';
+
+  @override
+  String get processing => 'Bearbetning';
+
+  @override
+  String get output => 'Utgång';
+
+  @override
+  String get on => 'På';
+
+  @override
+  String get off => 'Av';
+
+  @override
+  String get resampling => 'Omsampling';
+
+  @override
+  String get bitPerfect => 'Bitexakt utmatning';
+
+  @override
+  String get bitPerfectUnconfirmed => 'Inte bekräftat';
+
+  @override
+  String get bitPerfectNo => 'Nej, signalen bearbetas';
+
+  @override
+  String get playbackFailed => 'En fil kunde inte spelas upp.';
+
+  @override
+  String songCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count låtar', one: '1 låt');
+    return '$_temp0';
+  }
+
+  @override
+  String remaining(String time) {
+    return '$time kvar';
+  }
+
+  @override
+  String minutes(int count) {
+    return '$count minuter';
+  }
+
+  @override
+  String deleteQuestion(String name) {
+    return 'Ta bort ”$name”?';
+  }
+
+  @override
+  String addedTo(String name) {
+    return 'Tillagt i ”$name”';
+  }
+
+  @override
+  String importedWithMissing(int count) {
+    return 'Importerat. $count filer från säkerhetskopian finns inte i det här biblioteket.';
+  }
+
+  @override
+  String historySummary(int items, int played) {
+    return '$items filer, varav $played med lyssningshistorik';
+  }
+
+  @override
+  String stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count stjärnor', one: '1 stjärna');
+    return '$_temp0';
+  }
+
+  @override
+  String get language => 'Språk';
+
+  @override
+  String get mono => 'Mono';
+
+  @override
+  String get monoHint => 'Spelar båda kanalerna på båda sidorna, för den som lyssnar med ett öra';
+
+  @override
+  String get balance => 'Balans';
+
+  @override
+  String get balanceCentre => 'Mitten';
+
+  @override
+  String balanceLeft(int percent) {
+    return 'V $percent %';
+  }
+
+  @override
+  String balanceRight(int percent) {
+    return 'H $percent %';
+  }
+
+  @override
+  String get marks => 'Bokmärken och kapitel';
+
+  @override
+  String get bookmarks => 'Bokmärken';
+
+  @override
+  String get addBookmark => 'Sätt bokmärke här';
+
+  @override
+  String get chapters => 'Kapitel';
+
+  @override
+  String chapterNumber(int number) {
+    return 'Kapitel $number';
+  }
+
+  @override
+  String get loop => 'Upprepa ett avsnitt (A–B)';
+
+  @override
+  String get loopSetStart => 'Tryck där avsnittet börjar';
+
+  @override
+  String loopSetEnd(String start) {
+    return 'Börjar vid $start. Tryck igen där det slutar';
+  }
+
+  @override
+  String loopActive(String start, String end) {
+    return 'Upprepar $start till $end. Tryck för att avsluta';
+  }
+
+  @override
+  String eqBands(int count) {
+    return '$count band';
+  }
+
+  @override
+  String get eqParametric => 'Parametrisk';
+
+  @override
+  String get eqAddBand => 'Lägg till band';
+
+  @override
+  String eqBand(int number) {
+    return 'Band $number';
+  }
+
+  @override
+  String eqRemoveBand(int number) {
+    return 'Ta bort band $number';
+  }
+
+  @override
+  String get eqFrequency => 'Frekvens';
+
+  @override
+  String get eqGain => 'Nivå';
+
+  @override
+  String get eqQ => 'Q-värde';
+
+  @override
+  String get eqTypePeaking => 'Klocka';
+
+  @override
+  String get eqTypeLowShelf => 'Låghylla';
+
+  @override
+  String get eqTypeHighShelf => 'Höghylla';
+
+  @override
+  String get eqTypeLowPass => 'Lågpass';
+
+  @override
+  String get eqTypeHighPass => 'Högpass';
+}
