@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'cue_tracks.dart';
 import 'folder_scanner.dart';
 import 'lyrics_loader.dart';
+import 'music_folders.dart';
 import 'tag_edit.dart';
 
 /// Where media comes from on this platform.
@@ -285,9 +286,12 @@ final class MediaStoreSource implements MediaSource {
 ///
 /// Files are identified relative to [root] because iOS moves the app's container on every update.
 final class FolderSource implements MediaSource {
-  const FolderSource(this.root, {required this.canImport});
+  const FolderSource(this.root, {required this.canImport, this._folders});
 
   final Directory root;
+
+  /// Further ones. A file in there has a path like `@id/Album/Song.mp3`.
+  final MusicFolders? _folders;
 
   @override
   final bool canImport;
@@ -305,16 +309,32 @@ final class FolderSource implements MediaSource {
   Future<bool> requestVideoAccess() async => true;
 
   @override
-  Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) {
+  Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) async {
+    await _folders?.refresh();
     final path = root.path;
-    return Isolate.run(() => scanFolder(Directory(path), known));
+    final others = [...?_folders?.current];
+    return Isolate.run(
+      () => [
+        ...scanFolder(Directory(path), known),
+        for (final (:id, name: _, path: other) in others)
+          if (other != null) ...scanFolder(Directory(other), known, prefix: '@$id/'),
+      ],
+    );
   }
 
   @override
   String playableUri(ScannedFile file) => file.isPassage ? passageUri(_pathOf(file), file) : _pathOf(file);
 
   /// Files opened from other apps are not below [root] and have an absolute path.
-  String _pathOf(ScannedFile file) => p.join(root.path, file.audioPath);
+  String _pathOf(ScannedFile file) {
+    final path = file.audioPath;
+    for (final folder in _folders?.current ?? const <MusicFolder>[]) {
+      final prefix = '@${folder.id}/';
+      // One that is gone leads nowhere, which the player notices.
+      if (path.startsWith(prefix)) return p.join(folder.path ?? '/', path.substring(prefix.length));
+    }
+    return p.join(root.path, path);
+  }
 
   @override
   Future<Uint8List?> artwork(ScannedFile file) {

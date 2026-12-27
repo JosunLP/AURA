@@ -18,6 +18,8 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 9 | Schnellaktionen am App-Symbol: Weitermachen, Zufall, Suche |
 | 19 | Android Auto: Mixe, Playlists, Bibliothek, Hörbücher, Cover, Suche und Sprachbefehle; auf die Bibliothek zugreifen dürfen nur Android Auto, der Google Assistant und das System selbst |
 | 9, 19 | Android: Widget für den Startbildschirm mit Cover, Titel und Tasten; im privaten Modus ohne Titel |
+| 9, 19 | iOS: Widget mit Tasten (ab iOS 17) und CarPlay mit denselben Listen wie Android Auto |
+| 6 | Weitere Ordner: unter Android findet das System auch die auf SD-Karten, unter iOS lassen sich Ordner hinzufügen, etwa von einem USB-Stick |
 | 11 | Erster Start ohne Einrichtung |
 | 12 | Beschriftungen für Screenreader, 48-dp-Flächen, Kontrast und doppelte Schriftgröße automatisch getestet |
 | 13 | App-Sperre mit Gesicht, Fingerabdruck oder Gerätecode, verdeckte Vorschau im App-Umschalter, Tresor mit verschlüsselten Kopien samt Import und Export |
@@ -34,10 +36,10 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
   für Android und iOS von den Klangfiltern aus FFmpeg nur `equalizer`. Nötig wäre ein eigener Build von libmpv.
 - **Audio:** Sind unter Android mehrere Geräte zugleich verbunden, rät AURA, welches spielt (Bluetooth vor Kabel vor
   Lautsprecher).
-- **Bibliothek:** weitere Ordner und SD-Karten unter iOS bzw. ohne MediaStore.
 - **Video:** Bild im Bild unter iOS (das ginge nur mit dem Systemplayer), Vorschaubilder beim Spulen; HDR und 4K sind
   ungeprüft.
-- **System:** Widgets unter iOS, CarPlay. Das Cover auf dem Sperrbildschirm ist
+- **System:** CarPlay und das iOS-Widget sind programmiert und werden in der CI gebaut, aber noch nie benutzt worden.
+  CarPlay braucht außerdem eine Freigabe von Apple. Das Cover auf dem Sperrbildschirm ist
   eingebaut, aber noch auf keinem Gerät gesehen worden.
 - **Sicherheit:** SBOM.
 - **Netzwerk:** SMB 3 und dessen Verschlüsselung, Cover und Tags von Dateien, die noch auf dem Server liegen, WebDAV mit

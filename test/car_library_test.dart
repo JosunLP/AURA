@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:aura/playback/car_library.dart';
 import 'package:aura/playback/playback_controller.dart';
 import 'package:aura/providers.dart';
@@ -88,6 +90,16 @@ void main() {
     final albums = await car.children('group/album');
     expect(albums.first.artUri, songs.first.artUri);
     expect((await car.children('root')).map((area) => area.artUri), everyElement(isNull));
+  });
+
+  test('covers can be fetched for songs and for lists', () async {
+    final image = Uint8List.fromList([1, 2, 3]);
+    await start(files);
+    final [first, ...] = await car.children('songs');
+    app.source.covers[first.title] = image;
+    expect(await car.cover(first.id), image);
+    expect(await car.cover('songs'), image);
+    expect(await car.cover('playlists'), isNull);
   });
 
   test('mixes and playlists play, and what is gone does no harm', () async {

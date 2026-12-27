@@ -371,5 +371,9 @@
   "syncNow": "Synkronisera nu",
   "syncRunning": "Synkroniserar …",
   "syncFailed": "Synkroniseringen misslyckades.",
-  "syncLast": "Senast {date}"
+  "syncLast": "Senast {date}",
+  "folderAdd": "Lägg till mapp",
+  "folderAddHint": "Spelar musik från andra platser, till exempel ett USB-minne, utan att kopiera den",
+  "folderRemove": "Ta bort från biblioteket",
+  "folderUnavailable": "Kan inte nås just nu"
 }

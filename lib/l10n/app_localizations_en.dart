@@ -1230,4 +1230,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return 'Last on $dateString';
   }
+
+  @override
+  String get folderAdd => 'Add folder';
+
+  @override
+  String get folderAddHint => 'Plays music from other places, such as a USB stick, without copying it';
+
+  @override
+  String get folderRemove => 'Remove from the library';
+
+  @override
+  String get folderUnavailable => 'Not reachable at the moment';
 }

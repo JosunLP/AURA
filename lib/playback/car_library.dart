@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:audio_service/audio_service.dart' as system;
@@ -7,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
+import '../ui/artwork.dart';
 import '../ui/format.dart';
 import 'playback_controller.dart';
 
@@ -118,6 +120,14 @@ final class CarLibrary {
       ['spoken'] => groups(_container.read(spokenProvider), path),
       _ => [for (final item in _items(path)) _song(item, path)],
     };
+  }
+
+  /// The cover of what [children] has listed as [id].
+  Future<Uint8List?> cover(String id) async {
+    await _load();
+    final path = _split(id);
+    final item = _items(path).firstOrNull ?? _container.read(libraryProvider)[int.tryParse(path.last) ?? 0];
+    return item == null ? null : _container.read(artworkCacheProvider).of(item.file);
   }
 
   Future<List<system.MediaItem>> search(String query) async => [

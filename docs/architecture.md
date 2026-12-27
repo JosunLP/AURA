@@ -61,6 +61,11 @@ klappt es auf jeder Plattform mit jedem Format. `analyzeSound` leitet daraus Wel
 Equalizer und Lautstärke sind darin nicht enthalten. Für den laufenden Titel geschieht das nur, wenn eine Ansicht es
 zeigt, für die ganze Bibliothek nur auf Wunsch. Titel über 20 Minuten bleiben außen vor.
 
+**iOS ohne Fenster.** Widget und CarPlay können die App starten, ohne dass sie auf dem iPhone zu sehen ist. Deshalb gehört
+die Flutter-Engine dem `AppDelegate` und nicht dem Fenster. CarPlay zeigt dieselben Listen wie Android Auto; beide
+kommen aus `car_library.dart`. Das Widget liest einen kleinen Zustand aus dem gemeinsamen Ordner der App-Gruppe
+`group.app.aura.player`; seine Tasten laufen als `AudioPlaybackIntent` in der App.
+
 **Videos sind Einträge wie alle anderen.** Sie laufen durch dieselbe Warteschlange und dieselbe Engine; der Player zeigt
 nur zusätzlich ein Bild (`VideoPlayback`). Dadurch gelten Sleep-Timer, Lesezeichen, Fortsetzen und Sperrbildschirm ohne
 eigenen Code. Bilder werden nur dekodiert, solange sie jemand sieht. In Mixen und intelligenten Playlists kommen Videos

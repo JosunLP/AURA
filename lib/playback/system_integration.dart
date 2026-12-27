@@ -53,6 +53,12 @@ Future<void> connectToSystem(
       artDownscaleHeight: 512,
     ),
   );
+  if (Platform.isIOS) {
+    _car.setMethodCallHandler((call) => handler.onCarPlay(call.method, call.arguments));
+    _widget.setMethodCallHandler((call) => handler.onWidget(call.method));
+    _car.invokeMethod<void>('ready').ignore();
+  }
+  // Tells the widget that somebody listens now.
   handler.follow(container, CoverFile(cache));
   // Lets those in who have been waiting for the library.
   if (Platform.isAndroid) _car.setMethodCallHandler((_) async => null);
@@ -105,7 +111,7 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
         spoken: (item?.file.kind ?? MediaKind.music) != MediaKind.music,
         cover: cover?.toFilePath(),
       );
-      if (!Platform.isAndroid || state == onWidget) return;
+      if (state == onWidget) return;
       onWidget = state;
       _widget.invokeMethod<void>('show', {
         'title': state.title,
@@ -190,6 +196,28 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
         if (step < Duration.zero || step > const Duration(seconds: 2)) publishState();
       });
   }
+
+  /// See CarLibrary.swift.
+  Future<Object?> onCarPlay(String method, Object? id) async => switch (method) {
+    'children' => [
+      for (final item in await getChildren(id! as String))
+        {'id': item.id, 'title': item.title, 'subtitle': item.artist, 'folder': !(item.playable ?? true)},
+    ],
+    'cover' => await _library.cover(id! as String),
+    'play' => await playFromMediaId(id! as String).then((_) => null),
+    _ => null,
+  };
+
+  /// What the buttons of the widget for iOS say; see PlayerState.swift.
+  Future<void> onWidget(String command) => switch (command) {
+    'play' => playFromSearch(''),
+    'pause' => pause(),
+    'previous' => skipToPrevious(),
+    'next' => skipToNext(),
+    'back' => rewind(),
+    'forward' => fastForward(),
+    _ => Future.value(),
+  };
 
   // An error would not reach whoever asks, but end the app.
   @override

@@ -2321,6 +2321,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last on {date}'**
   String syncLast(DateTime date);
+
+  /// No description provided for @folderAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add folder'**
+  String get folderAdd;
+
+  /// No description provided for @folderAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays music from other places, such as a USB stick, without copying it'**
+  String get folderAddHint;
+
+  /// No description provided for @folderRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the library'**
+  String get folderRemove;
+
+  /// No description provided for @folderUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reachable at the moment'**
+  String get folderUnavailable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

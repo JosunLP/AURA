@@ -46,13 +46,13 @@ final _podcastFolder = RegExp(r'(^|/)(podcasts?|poddar)/', caseSensitive: false)
 const _maxArtworkBytes = 20 * 1024 * 1024;
 
 /// Lists all audio and video files below [root]. Files in [known] with unchanged size and date are not opened again.
-/// Blocking; run it in an isolate.
-List<ScannedFile> scanFolder(Directory root, Map<String, ScannedFile> known) {
+/// Every path begins with [prefix]. Blocking; run it in an isolate.
+List<ScannedFile> scanFolder(Directory root, Map<String, ScannedFile> known, {String prefix = ''}) {
   final result = <ScannedFile>[];
   for (final entity in _listFiles(root)) {
     final type = mediaTypeOf(entity.path);
     if (type == null) continue;
-    final path = p.posix.joinAll(p.split(p.relative(entity.path, from: root.path)));
+    final path = prefix + p.posix.joinAll(p.split(p.relative(entity.path, from: root.path)));
     final stat = entity.statSync();
     if (stat.type != FileSystemEntityType.file) continue; // vanished while scanning
     final modified = stat.modified.millisecondsSinceEpoch;

@@ -1,0 +1,52 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AURA connects to the servers you add, such as a NAS at home."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AURA verbindet sich mit Servern, die du hinzufügst, etwa einem NAS zu Hause."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AURA ansluter till servrar som du lägger till, till exempel en NAS hemma."
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AURA uses Face ID to unlock the app and the vault, if you turn that on."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AURA entsperrt mit Face ID die App und den Tresor, wenn du das einschaltest."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AURA använder Face ID för att låsa upp appen och valvet, om du slår på det."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,1 +1,3 @@
 #include "Generated.xcconfig"
+// Apple only signs the entitlement for CarPlay after granting it; see docs/release.md.
+AURA_ENTITLEMENTS = Runner/Runner.entitlements

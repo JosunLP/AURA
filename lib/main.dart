@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app_shortcuts.dart';
 import 'library/local_streams.dart';
 import 'library/media_source.dart';
+import 'library/music_folders.dart';
 import 'library/opened_files.dart';
 import 'network/servers.dart';
 import 'playback/audio_output.dart';
@@ -31,12 +32,17 @@ Future<void> main() async {
   final support = await getApplicationSupportDirectory();
   await support.create(recursive: true);
 
+  final folders = Platform.isIOS ? SystemMusicFolders() : null;
+  // What was played last may be in one of them.
+  await folders?.refresh();
+
   final container = ProviderContainer(
     overrides: [
       repositoryProvider.overrideWithValue(
         LibraryRepository(NativeDatabase.createInBackground(File(p.join(support.path, 'library.sqlite')))),
       ),
-      mediaSourceProvider.overrideWithValue(WithStreams(await _mediaSource())),
+      mediaSourceProvider.overrideWithValue(WithStreams(await _mediaSource(folders))),
+      musicFoldersProvider.overrideWithValue(folders),
       if (Platform.isAndroid) openedFilesProvider.overrideWithValue(androidOpenedFiles()),
       if (Platform.isIOS)
         openedFilesProvider.overrideWithValue(iosOpenedFiles(await getApplicationDocumentsDirectory())),
@@ -61,9 +67,9 @@ Future<void> main() async {
   runApp(UncontrolledProviderScope(container: container, child: const AuraApp()));
 }
 
-Future<MediaSource> _mediaSource() async {
+Future<MediaSource> _mediaSource(MusicFolders? folders) async {
   if (Platform.isAndroid) return const MediaStoreSource();
-  if (Platform.isIOS) return FolderSource(await getApplicationDocumentsDirectory(), canImport: true);
+  if (Platform.isIOS) return FolderSource(await getApplicationDocumentsDirectory(), canImport: true, folders: folders);
   // Desktop is for development.
   final folder = Platform.environment['AURA_MUSIC_DIR'] ?? p.join(Platform.environment['HOME'] ?? '.', 'Music');
   return FolderSource(Directory(folder), canImport: false);

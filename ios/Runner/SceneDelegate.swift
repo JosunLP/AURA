@@ -7,6 +7,15 @@ class SceneDelegate: FlutterSceneDelegate {
     willConnectTo session: UISceneSession,
     options connectionOptions: UIScene.ConnectionOptions
   ) {
+    guard let windowScene = scene as? UIWindowScene, let app = UIApplication.shared.delegate as? AppDelegate else {
+      return
+    }
+    registerSceneLifeCycle(with: app.engine)
+    // The one of an earlier window would keep the engine to itself.
+    app.engine.viewController = nil
+    window = UIWindow(windowScene: windowScene)
+    window?.rootViewController = FlutterViewController(engine: app.engine, nibName: nil, bundle: nil)
+    window?.makeKeyAndVisible()
     super.scene(scene, willConnectTo: session, options: connectionOptions)
     OpenedFiles.shared.offer(connectionOptions.urlContexts)
   }

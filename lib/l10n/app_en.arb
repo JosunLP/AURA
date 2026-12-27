@@ -608,5 +608,9 @@
         "format": "yMMMd+jm"
       }
     }
-  }
+  },
+  "folderAdd": "Add folder",
+  "folderAddHint": "Plays music from other places, such as a USB stick, without copying it",
+  "folderRemove": "Remove from the library",
+  "folderUnavailable": "Not reachable at the moment"
 }

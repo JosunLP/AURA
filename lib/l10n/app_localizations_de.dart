@@ -1234,4 +1234,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
     return 'Zuletzt am $dateString';
   }
+
+  @override
+  String get folderAdd => 'Ordner hinzufügen';
+
+  @override
+  String get folderAddHint => 'Spielt Musik von anderen Orten, etwa einem USB-Stick, ohne sie zu kopieren';
+
+  @override
+  String get folderRemove => 'Aus der Bibliothek entfernen';
+
+  @override
+  String get folderUnavailable => 'Gerade nicht erreichbar';
 }

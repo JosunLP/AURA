@@ -64,11 +64,11 @@ void main() {
   path = ${share.path}
   read only = no
 ''');
-      final password = await Process.start('smbpasswd', ['-c', config.path, '-L', '-a', '-s', user]);
+      final password = await Process.start('pdbedit', ['-s', config.path, '-a', '-t', '-u', user]);
       password.stdin.write('geheim ü\ngeheim ü\n');
       await password.stdin.close();
       expect(await password.exitCode, 0);
-      server = await Process.start('smbd', ['-F', '-s', config.path]);
+      server = await Process.start('smbd', ['-F', '-l', root.path, '-s', config.path]);
       for (var i = 0; i < 100; i++) {
         try {
           (await Socket.connect('127.0.0.1', port)).destroy();

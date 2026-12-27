@@ -1225,4 +1225,16 @@ class AppLocalizationsSv extends AppLocalizations {
 
     return 'Senast $dateString';
   }
+
+  @override
+  String get folderAdd => 'Lägg till mapp';
+
+  @override
+  String get folderAddHint => 'Spelar musik från andra platser, till exempel ett USB-minne, utan att kopiera den';
+
+  @override
+  String get folderRemove => 'Ta bort från biblioteket';
+
+  @override
+  String get folderUnavailable => 'Kan inte nås just nu';
 }

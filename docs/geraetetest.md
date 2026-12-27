@@ -64,6 +64,9 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Einstellungen → Eigene Server: NAS oder Nextcloud einrichten, Ordner öffnen, abspielen, vorspulen, einen Titel laden.
       iOS fragt dabei nach dem lokalen Netzwerk.
 - [ ] Auf zwei Geräten Synchronisation einschalten: Favorit und Playlist kommen auf dem anderen an.
+- [ ] iOS: Einstellungen → Ordner hinzufügen, etwa von einem USB-Stick; nach dem Neustart der App ist er noch da.
+- [ ] iOS 17 oder neuer: Widget hinzufügen. Die Tasten wirken auch, nachdem die App beendet wurde.
+- [ ] CarPlay (nach Apples Freigabe): Listen, Cover und Wiedergabe, auch wenn die App auf dem iPhone nicht läuft.
 - [ ] App-Sperre einschalten, App verlassen und zurückkehren: Es wird gefragt; im App-Umschalter ist nichts zu sehen.
 - [ ] Titel in den Tresor kopieren, dort abspielen, spulen und exportieren. Auf dem Sperrbildschirm steht kein Titel.
 - [ ] Eine Kopie über „Vom Gerät löschen“ löschen: Android fragt nach, danach ist sie weg.

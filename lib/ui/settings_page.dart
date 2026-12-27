@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../l10n/app_localizations.dart';
 import '../library/analysis.dart';
+import '../library/music_folders.dart';
 import '../providers.dart';
 import '../security/device_lock.dart';
 import 'dialogs.dart';
@@ -138,8 +139,9 @@ final class SettingsPage extends ConsumerWidget {
             onChanged: (value) => updateSound(ref, (s) => s.copyWith(mono: value)),
           ),
           if (settings.uiMode == UiMode.expert) ...[_Header(l10n.smartShuffle), _Weights(settings.shuffleWeights)],
+          if (settings.uiMode != UiMode.simple || ref.watch(musicFoldersProvider) != null) _Header(l10n.library),
+          if (ref.watch(musicFoldersProvider) case final folders?) _Folders(folders),
           if (settings.uiMode != UiMode.simple) ...[
-            _Header(l10n.library),
             ListTile(
               leading: const Icon(Icons.copy_all),
               title: Text(l10n.duplicates),
@@ -317,6 +319,50 @@ final class _Rainbow extends CustomPainter {
 
   @override
   bool shouldRepaint(_Rainbow oldDelegate) => false;
+}
+
+final class _Folders extends ConsumerStatefulWidget {
+  const _Folders(this.folders);
+
+  final MusicFolders folders;
+
+  @override
+  ConsumerState<_Folders> createState() => _FoldersState();
+}
+
+final class _FoldersState extends ConsumerState<_Folders> {
+  Future<void> _change(Future<void> change) async {
+    await change;
+    if (!mounted) return;
+    setState(() {});
+    await ref.read(scanProvider.notifier).refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      children: [
+        for (final folder in widget.folders.current)
+          ListTile(
+            leading: const Icon(Icons.folder_outlined),
+            title: Text(folder.name),
+            subtitle: folder.path == null ? Text(l10n.folderUnavailable) : null,
+            trailing: IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: l10n.folderRemove,
+              onPressed: () => _change(widget.folders.remove(folder.id)),
+            ),
+          ),
+        ListTile(
+          leading: const Icon(Icons.create_new_folder_outlined),
+          title: Text(l10n.folderAdd),
+          subtitle: Text(l10n.folderAddHint),
+          onTap: () => _change(widget.folders.add()),
+        ),
+      ],
+    );
+  }
 }
 
 final class _Analyze extends ConsumerWidget {
