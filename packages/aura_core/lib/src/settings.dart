@@ -24,6 +24,7 @@ final class AppSettings {
     this.replayGain = ReplayGainMode.off,
     this.shuffleWeights = const ShuffleWeights(),
     this.rewindAfterPause = true,
+    this.crossfadeSeconds = 0,
   });
 
   factory AppSettings.fromJson(Map<String, Object?> json) {
@@ -47,6 +48,7 @@ final class AppSettings {
       replayGain: read('replayGain', defaults.replayGain, ReplayGainMode.values.byName),
       shuffleWeights: read('shuffleWeights', defaults.shuffleWeights, ShuffleWeights.fromJson),
       rewindAfterPause: read('rewindAfterPause', defaults.rewindAfterPause, (bool value) => value),
+      crossfadeSeconds: read('crossfadeSeconds', defaults.crossfadeSeconds, (int value) => value.clamp(0, 12)),
     );
   }
 
@@ -66,6 +68,9 @@ final class AppSettings {
   final ReplayGainMode replayGain;
   final ShuffleWeights shuffleWeights;
   final bool rewindAfterPause;
+
+  /// Overlap between songs; 0 for none.
+  final int crossfadeSeconds;
 
   /// Everything done to the sound, as an FFmpeg filter graph; empty when it is left untouched.
   String get filterGraph =>
@@ -94,6 +99,7 @@ final class AppSettings {
     ReplayGainMode? replayGain,
     ShuffleWeights? shuffleWeights,
     bool? rewindAfterPause,
+    int? crossfadeSeconds,
   }) => AppSettings(
     language: language ?? this.language,
     theme: theme ?? this.theme,
@@ -105,6 +111,7 @@ final class AppSettings {
     replayGain: replayGain ?? this.replayGain,
     shuffleWeights: shuffleWeights ?? this.shuffleWeights,
     rewindAfterPause: rewindAfterPause ?? this.rewindAfterPause,
+    crossfadeSeconds: crossfadeSeconds ?? this.crossfadeSeconds,
   );
 
   Map<String, Object?> toJson() => {
@@ -118,5 +125,6 @@ final class AppSettings {
     'replayGain': replayGain.name,
     'shuffleWeights': shuffleWeights.toJson(),
     'rewindAfterPause': rewindAfterPause,
+    'crossfadeSeconds': crossfadeSeconds,
   };
 }

@@ -44,8 +44,15 @@ abstract interface class PlayerEngine {
   /// Technical reason why a file could not be played.
   Stream<String> get failures;
 
-  Future<void> load(String uri, {Duration start = Duration.zero, bool play = true, String? next});
-  Future<void> setNext(String? uri);
+  /// The successor begins [fade] before the end, if the engine can play two files at once, and else without a gap.
+  Future<void> load(
+    String uri, {
+    Duration start = Duration.zero,
+    bool play = true,
+    String? next,
+    Duration fade = Duration.zero,
+  });
+  Future<void> setNext(String? uri, {Duration fade = Duration.zero});
   Future<void> play();
   Future<void> pause();
   Future<void> stop();

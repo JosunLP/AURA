@@ -231,5 +231,9 @@
   "tagTrack": "Titelnummer",
   "tagDisc": "CD-Nummer",
   "lyrics": "Songtext",
-  "lyricsNone": "Diese Datei enthält keinen Songtext."
+  "lyricsNone": "Diese Datei enthält keinen Songtext.",
+  "crossfade": "Überblenden",
+  "crossfadeOff": "Aus",
+  "crossfadeHint": "Nicht zwischen aufeinanderfolgenden Albumtiteln, bei Hörbüchern oder Podcasts",
+  "seconds": "{count} Sekunden"
 }

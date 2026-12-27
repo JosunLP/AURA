@@ -142,6 +142,24 @@ void main() {
     expect((state().loop, app.engine.loop), (null, null));
   });
 
+  test('songs fade into each other, but not album neighbours or audiobooks', () async {
+    ScannedFile track(String title, int number) =>
+        ScannedFile(path: 'M/$title', uri: title, title: title, album: 'X', artist: 'Y', trackNumber: number);
+    await start([track('A1', 1), track('A2', 2), track('A4', 4), testFile('Buch', kind: MediaKind.audiobook)]);
+    await player.playItems(list(['A1', 'A2', 'A4', 'Buch']));
+    expect(app.engine.fade, Duration.zero);
+    await app.repository.updateSettings((settings) => settings.copyWith(crossfadeSeconds: 6));
+    await pumpEventQueue();
+    expect((app.engine.next, app.engine.fade), ('A2', Duration.zero));
+    await player.next();
+    expect((app.engine.next, app.engine.fade), ('A4', s * 6));
+    player.setRepeat(QueueRepeat.one);
+    expect((app.engine.next, app.engine.fade), ('A2', Duration.zero));
+    player.setRepeat(QueueRepeat.off);
+    await player.next();
+    expect((app.engine.next, app.engine.fade), ('Buch', Duration.zero));
+  });
+
   test('files are closed while they are edited, and playback goes on after that', () async {
     await start([testFile('A'), testFile('B')]);
     await player.playItems(list(['A', 'B']));

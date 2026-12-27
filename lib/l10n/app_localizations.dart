@@ -1481,6 +1481,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This file contains no lyrics.'**
   String get lyricsNone;
+
+  /// No description provided for @crossfade.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossfade'**
+  String get crossfade;
+
+  /// No description provided for @crossfadeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get crossfadeOff;
+
+  /// No description provided for @crossfadeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not between consecutive album tracks, audiobooks or podcasts'**
+  String get crossfadeHint;
+
+  /// No description provided for @seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} seconds'**
+  String seconds(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

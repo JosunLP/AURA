@@ -766,4 +766,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lyricsNone => 'This file contains no lyrics.';
+
+  @override
+  String get crossfade => 'Crossfade';
+
+  @override
+  String get crossfadeOff => 'Off';
+
+  @override
+  String get crossfadeHint => 'Not between consecutive album tracks, audiobooks or podcasts';
+
+  @override
+  String seconds(int count) {
+    return '$count seconds';
+  }
 }

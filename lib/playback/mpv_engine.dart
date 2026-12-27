@@ -124,7 +124,13 @@ final class MpvEngine implements PlayerEngine {
   });
 
   @override
-  Future<void> load(String uri, {Duration start = Duration.zero, bool play = true, String? next}) => _edit(() async {
+  Future<void> load(
+    String uri, {
+    Duration start = Duration.zero,
+    bool play = true,
+    String? next,
+    Duration fade = Duration.zero,
+  }) => _edit(() async {
     _pauseRequested = !play;
     await _player.open(
       Playlist([Media(uri, start: start > Duration.zero ? start : null), if (next != null) Media(next)]),
@@ -135,7 +141,7 @@ final class MpvEngine implements PlayerEngine {
   });
 
   @override
-  Future<void> setNext(String? uri) => _edit(() async {
+  Future<void> setNext(String? uri, {Duration fade = Duration.zero}) => _edit(() async {
     final Playlist(:medias, :index) = _player.state.playlist;
     if (medias.elementAtOrNull(index + 1)?.uri == uri) return;
     for (var i = medias.length - 1; i > index; i--) {
