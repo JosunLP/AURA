@@ -7,9 +7,9 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | Kapitel | Funktion |
 |---|---|
 | 2 | Bedienmodi Einfach, Standard, Experte |
-| 3 | P0-Formate, Hintergrundwiedergabe, Gapless, Warteschlange, Wiederholen, Tempo ohne Tonhöhenänderung, Sleep-Timer mit Ausblenden, ReplayGain, Fortsetzen nach Neustart, reiner und intelligenter Zufall, Kapitel, Lesezeichen, A-B-Wiederholung |
+| 3 | P0-Formate, Hintergrundwiedergabe, Gapless, Warteschlange, Wiederholen, Tempo ohne Tonhöhenänderung, Sleep-Timer mit Ausblenden, ReplayGain, Fortsetzen nach Neustart, reiner und intelligenter Zufall, Kapitel, Lesezeichen, A-B-Wiederholung, Songtexte aus Tags und LRC-Dateien, mitlaufend, wenn sie Zeitangaben enthalten |
 | 4 | Equalizer mit 10 Bändern und Presets, mit 31 Bändern und parametrisch (Expertenmodus), automatische Pegelkorrektur, Balance, Mono, Anzeige des tatsächlichen Audiopfads |
-| 6 | Inkrementeller Scan mit Erkennung verschobener Dateien, Alben, Künstler, Genres, Ordner, Hörbücher und Podcasts |
+| 6 | Inkrementeller Scan mit Erkennung verschobener Dateien, Alben, Künstler, Genres, Ordner, Hörbücher und Podcasts, Tag-Editor für MP3, FLAC und M4A/M4B (einzeln und je Album) |
 | 7 | Fehlertolerante Suche, eigene und intelligente Playlists mit visuellem Regel-Editor, automatische Mixe |
 | – | Deutsch, Englisch und Schwedisch; Englisch für alle anderen Gerätesprachen; Sprachwahl in der App |
 | 8–10 | Themes Hell, Dunkel, AMOLED; Navigation, Mini-Player, Now Playing, Quer- und Tablet-Layout |
@@ -23,9 +23,9 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 
 - **Vor einer Beta:** Test auf echten Geräten (Akku, Bluetooth, Unterbrechungen, Speicher), Signierung, App-Icon,
   Lizenzprüfung für libmpv/FFmpeg.
-- **Wiedergabe:** Crossfade, CUE, Songtexte, Stille überspringen.
+- **Wiedergabe:** Crossfade, CUE, Stille überspringen.
 - **Audio:** Geräteprofile.
-- **Bibliothek:** Tag-Editor, Duplikate, weitere Ordner und SD-Karten unter iOS bzw. ohne MediaStore.
+- **Bibliothek:** Tag-Editor für Ogg, Opus, WAV und AIFF, Cover ändern, Duplikate, weitere Ordner und SD-Karten unter iOS bzw. ohne MediaStore.
 - **Video** (Kapitel 5).
 - **System:** Widgets, Android Auto, CarPlay, Kurzbefehle, „Öffnen mit“. Das Cover auf dem Sperrbildschirm ist
   eingebaut, aber noch auf keinem Gerät gesehen worden.

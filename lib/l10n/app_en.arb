@@ -328,5 +328,54 @@
   "eqTypeLowShelf": "Low shelf",
   "eqTypeHighShelf": "High shelf",
   "eqTypeLowPass": "Low-pass",
-  "eqTypeHighPass": "High-pass"
+  "eqTypeHighPass": "High-pass",
+  "tagEdit": "Edit details",
+  "tagEditAlbum": "Edit album",
+  "tagHint": "Changes are written into the music file itself. Only fields you change are touched.",
+  "tagHintMany": "Changes are written into {count} music files. Only fields you change are touched.",
+  "@tagHintMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagSkipped": "{count, plural, =1{1 file is left out because its format cannot be edited.} other{{count} files are left out because their format cannot be edited.}}",
+  "@tagSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagDifferent": "Differs between the files",
+  "tagConfirm": "{count, plural, =1{Change 1 file?} other{Change {count} files?}}",
+  "@tagConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagRemoved": "(removed)",
+  "tagWrite": "Write to file",
+  "tagDenied": "Nothing was changed because access was not allowed.",
+  "tagFailed": "{count, plural, =1{1 file could not be edited safely and stays as it was.} other{{count} files could not be edited safely and stay as they were.}}",
+  "@tagFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagTitle": "Title",
+  "tagArtist": "Artist",
+  "tagAlbum": "Album",
+  "tagAlbumArtist": "Album artist",
+  "tagGenre": "Genre",
+  "tagYear": "Year",
+  "tagTrack": "Track number",
+  "tagDisc": "Disc number",
+  "lyrics": "Lyrics",
+  "lyricsNone": "This file contains no lyrics."
 }

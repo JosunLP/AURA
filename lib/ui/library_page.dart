@@ -136,6 +136,7 @@ final class _Groups extends StatelessWidget {
               CollectionPage(
                 title: name,
                 subtitle: group.subtitle,
+                canEdit: group.kind == GroupKind.album && group.name != null,
                 items: (ref) => find(ref).where((other) => other.key == group.key).firstOrNull?.items ?? const [],
               ),
             ),

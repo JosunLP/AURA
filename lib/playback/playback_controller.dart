@@ -333,6 +333,24 @@ final class PlaybackController extends Notifier<PlaybackState> {
     if (state.sleepAt == at) cancelSleep();
   }
 
+  /// Runs [action] while no file is open for playback, then goes on where it was.
+  Future<void> withoutOpenFiles(Future<void> Function() action) async {
+    if (!_loaded) return action();
+    final wasPlaying = state.playing;
+    final entry = state.queue.current?.uid;
+    _resumeAt = _position;
+    await saveProgress();
+    _loaded = false;
+    await _endLoop();
+    await _engine.stop();
+    try {
+      await action();
+    } finally {
+      // The listener may have chosen something else meanwhile.
+      if (wasPlaying && !_loaded && state.queue.current?.uid == entry) await play();
+    }
+  }
+
   /// Another app needs the audio output, or gives it back.
   Future<void> onInterruption({required bool begin, bool mayResume = true}) async {
     if (begin) {

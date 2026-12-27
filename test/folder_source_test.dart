@@ -50,6 +50,32 @@ void main() {
     expect(scanFolder(root, {first.path: first}).single, isNot(same(first)));
   });
 
+  test('an edit replaces the file or leaves it alone', () async {
+    final source = FolderSource(root, canImport: true);
+    final audio = [0xFF, 0xFB, 0x90, 0x44, ...List.filled(400, 1)];
+    File('${root.path}/a.mp3').writeAsBytesSync(audio);
+    write('b.mp3');
+    final before = {for (final file in scanFolder(root, const {})) file.path: file};
+    await source.editTags(before['a.mp3']!, {TagKey.title: 'Größer', TagKey.artist: 'Åsa'});
+    await expectLater(source.editTags(before['b.mp3']!, {TagKey.title: 'x'}), throwsA(isA<UneditableFileException>()));
+    final after = {for (final file in scanFolder(root, before)) file.path: file};
+    expect((after['a.mp3']!.title, after['a.mp3']!.artist), ('Größer', 'Åsa'));
+    expect(after['b.mp3'], same(before['b.mp3']));
+    expect(root.listSync(), hasLength(2), reason: 'no temporary files are left');
+  });
+
+  test('lyrics next to a file win over those inside, and unreadable ones are no error', () async {
+    final source = FolderSource(root, canImport: true);
+    write('a.mp3');
+    write('a.lrc', '[00:01]Zeile');
+    write('b.opus');
+    Future<Lyrics?> lyrics(String path) => source.lyrics(ScannedFile(path: path, uri: path, title: path));
+    expect((await lyrics('a.mp3'))!.lines, [(start: const Duration(seconds: 1), text: 'Zeile')]);
+    expect(await lyrics('b.opus'), isNull);
+    await expectLater(lyrics('gone.mp3'), throwsA(isA<FileSystemException>()));
+    await expectLater(lyrics('gone.opus'), throwsA(isA<FileSystemException>()));
+  });
+
   test('imports never overwrite and cannot leave the folder', () async {
     final source = FolderSource(root, canImport: true);
     final outside = Directory.systemTemp.createTempSync('aura_import');

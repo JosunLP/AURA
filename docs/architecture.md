@@ -35,6 +35,13 @@ keine Playlist zerstören. Verschobene Dateien werden an Name, Größe und Läng
 **Der Equalizer senkt den Pegel um seine eigene Anhebung.** So kann er nicht übersteuern. Neutrale Bänder und ein
 ausgeschalteter Equalizer erzeugen gar keinen Filter.
 
+**Ein eigener Tag-Editor.** Er ändert Dateien der Nutzer und darf dabei nichts verlieren. Die Bibliothek, die beim Scannen
+die Tags liest, verwirft beim Schreiben alles, was sie nicht kennt (Songtexte, ReplayGain, Kapitel). `copyWithTags`
+ersetzt nur die gewählten Felder, kopiert den Rest Byte für Byte und lehnt Dateien mit unerwartetem Aufbau ab.
+Geschrieben wird immer zuerst eine vollständige Kopie. In eigenen Ordnern ersetzt sie das Original in einem Schritt.
+Android erlaubt nur das Überschreiben an Ort und Stelle; dort bleibt das Original aufgehoben, bis alles geschrieben ist,
+und kehrt nach einem Abbruch zurück.
+
 ## Datenschutz
 
 - Release-Versionen haben unter Android **keine Internetberechtigung**; das Manifest entfernt sie auch dann, wenn eine

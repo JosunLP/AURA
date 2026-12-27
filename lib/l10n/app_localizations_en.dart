@@ -677,4 +677,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eqTypeHighPass => 'High-pass';
+
+  @override
+  String get tagEdit => 'Edit details';
+
+  @override
+  String get tagEditAlbum => 'Edit album';
+
+  @override
+  String get tagHint => 'Changes are written into the music file itself. Only fields you change are touched.';
+
+  @override
+  String tagHintMany(int count) {
+    return 'Changes are written into $count music files. Only fields you change are touched.';
+  }
+
+  @override
+  String tagSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files are left out because their format cannot be edited.',
+      one: '1 file is left out because its format cannot be edited.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagDifferent => 'Differs between the files';
+
+  @override
+  String tagConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Change $count files?',
+      one: 'Change 1 file?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagRemoved => '(removed)';
+
+  @override
+  String get tagWrite => 'Write to file';
+
+  @override
+  String get tagDenied => 'Nothing was changed because access was not allowed.';
+
+  @override
+  String tagFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files could not be edited safely and stay as they were.',
+      one: '1 file could not be edited safely and stays as it was.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagTitle => 'Title';
+
+  @override
+  String get tagArtist => 'Artist';
+
+  @override
+  String get tagAlbum => 'Album';
+
+  @override
+  String get tagAlbumArtist => 'Album artist';
+
+  @override
+  String get tagGenre => 'Genre';
+
+  @override
+  String get tagYear => 'Year';
+
+  @override
+  String get tagTrack => 'Track number';
+
+  @override
+  String get tagDisc => 'Disc number';
+
+  @override
+  String get lyrics => 'Lyrics';
+
+  @override
+  String get lyricsNone => 'This file contains no lyrics.';
 }

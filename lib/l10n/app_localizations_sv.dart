@@ -677,4 +677,88 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get eqTypeHighPass => 'Högpass';
+
+  @override
+  String get tagEdit => 'Redigera uppgifter';
+
+  @override
+  String get tagEditAlbum => 'Redigera albumet';
+
+  @override
+  String get tagHint => 'Ändringar skrivs direkt i musikfilen. Bara de fält du ändrar påverkas.';
+
+  @override
+  String tagHintMany(int count) {
+    return 'Ändringar skrivs direkt i $count musikfiler. Bara de fält du ändrar påverkas.';
+  }
+
+  @override
+  String tagSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filer utelämnas eftersom formatet inte kan redigeras.',
+      one: '1 fil utelämnas eftersom formatet inte kan redigeras.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagDifferent => 'Skiljer sig mellan filerna';
+
+  @override
+  String tagConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Ändra $count filer?', one: 'Ändra 1 fil?');
+    return '$_temp0';
+  }
+
+  @override
+  String get tagRemoved => '(tas bort)';
+
+  @override
+  String get tagWrite => 'Skriv till fil';
+
+  @override
+  String get tagDenied => 'Inget ändrades eftersom åtkomst inte tilläts.';
+
+  @override
+  String tagFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filer kunde inte redigeras säkert och är oförändrade.',
+      one: '1 fil kunde inte redigeras säkert och är oförändrad.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagTitle => 'Titel';
+
+  @override
+  String get tagArtist => 'Artist';
+
+  @override
+  String get tagAlbum => 'Album';
+
+  @override
+  String get tagAlbumArtist => 'Albumartist';
+
+  @override
+  String get tagGenre => 'Genre';
+
+  @override
+  String get tagYear => 'År';
+
+  @override
+  String get tagTrack => 'Spårnummer';
+
+  @override
+  String get tagDisc => 'Skivnummer';
+
+  @override
+  String get lyrics => 'Låttext';
+
+  @override
+  String get lyricsNone => 'Den här filen innehåller ingen låttext.';
 }

@@ -1355,6 +1355,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'High-pass'**
   String get eqTypeHighPass;
+
+  /// No description provided for @tagEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get tagEdit;
+
+  /// No description provided for @tagEditAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit album'**
+  String get tagEditAlbum;
+
+  /// No description provided for @tagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes are written into the music file itself. Only fields you change are touched.'**
+  String get tagHint;
+
+  /// No description provided for @tagHintMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes are written into {count} music files. Only fields you change are touched.'**
+  String tagHintMany(int count);
+
+  /// No description provided for @tagSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file is left out because its format cannot be edited.} other{{count} files are left out because their format cannot be edited.}}'**
+  String tagSkipped(int count);
+
+  /// No description provided for @tagDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'Differs between the files'**
+  String get tagDifferent;
+
+  /// No description provided for @tagConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Change 1 file?} other{Change {count} files?}}'**
+  String tagConfirm(int count);
+
+  /// No description provided for @tagRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'(removed)'**
+  String get tagRemoved;
+
+  /// No description provided for @tagWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to file'**
+  String get tagWrite;
+
+  /// No description provided for @tagDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was changed because access was not allowed.'**
+  String get tagDenied;
+
+  /// No description provided for @tagFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file could not be edited safely and stays as it was.} other{{count} files could not be edited safely and stay as they were.}}'**
+  String tagFailed(int count);
+
+  /// No description provided for @tagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get tagTitle;
+
+  /// No description provided for @tagArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get tagArtist;
+
+  /// No description provided for @tagAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get tagAlbum;
+
+  /// No description provided for @tagAlbumArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Album artist'**
+  String get tagAlbumArtist;
+
+  /// No description provided for @tagGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get tagGenre;
+
+  /// No description provided for @tagYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get tagYear;
+
+  /// No description provided for @tagTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Track number'**
+  String get tagTrack;
+
+  /// No description provided for @tagDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'Disc number'**
+  String get tagDisc;
+
+  /// No description provided for @lyrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get lyrics;
+
+  /// No description provided for @lyricsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This file contains no lyrics.'**
+  String get lyricsNone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

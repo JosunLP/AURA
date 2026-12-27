@@ -189,6 +189,79 @@ void main() {
     expect(find.text('Beginnt bei 10:00. Am Ende erneut antippen'), findsOneWidget);
   });
 
+  testWidgets('lyrics follow the song, and a tap on a line goes there', (tester) async {
+    await launch(tester);
+    app.source.words = parseLyrics([for (var i = 0; i < 60; i++) '[00:${'$i'.padLeft(2, '0')}]Zeile $i'].join('\n'));
+    await app.container.read(playbackProvider.notifier).playItems(app.container.read(songsProvider));
+    await settle(tester);
+    await tester.tap(find.byType(ListTile).last); // mini player
+    await settle(tester);
+    await tester.tap(find.byTooltip('Songtext'));
+    await settle(tester);
+    bool visible(int line) => find.text('Zeile $line').hitTestable().evaluate().isNotEmpty;
+    expect((visible(0), visible(40)), (true, false));
+    app.engine.listen(Duration.zero, const Duration(seconds: 40));
+    await settle(tester);
+    expect((visible(0), visible(40)), (false, true));
+
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, 5000));
+    await settle(tester);
+    app.engine.listen(const Duration(seconds: 41), const Duration(seconds: 41));
+    await settle(tester);
+    expect(visible(0), isTrue, reason: 'does not pull the reader away');
+    await tester.tap(find.text('Zeile 2'));
+    expect(app.engine.log.last, 'seek 2');
+
+    app.source.words = null;
+    await app.container.read(playbackProvider.notifier).next();
+    await settle(tester);
+    expect(find.text('Diese Datei enthält keinen Songtext.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('details of a file and of an album can be edited', (tester) async {
+    await launch(tester);
+    await tester.tap(find.text('Bibliothek'));
+    await settle(tester);
+    await tester.tap(find.text('Nacht'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Mehr').first);
+    await settle(tester);
+    await tester.tap(find.text('Angaben bearbeiten'));
+    await settle(tester);
+    Finder field(String label) => find.widgetWithText(TextField, label);
+    Future<void> save({required bool confirm}) async {
+      await tester.tap(find.text('Speichern'));
+      await settle(tester);
+      if (find.byType(AlertDialog).evaluate().isEmpty) return;
+      await tester.tap(find.text(confirm ? 'In Datei schreiben' : 'Abbrechen'));
+      await settle(tester);
+    }
+
+    await save(confirm: true);
+    expect(app.source.edits, isEmpty, reason: 'nothing was changed yet');
+    await tester.enterText(field('Titel'), 'Blaue Nacht');
+    await settle(tester);
+    await save(confirm: false);
+    expect(app.source.edits, isEmpty);
+    app.source.allowsEdit = false;
+    await save(confirm: true);
+    expect(app.source.edits, isEmpty);
+    app.source.allowsEdit = true;
+    await save(confirm: true);
+    expect(app.source.edits.single.$2, {TagKey.title: 'Blaue Nacht'});
+
+    app.source.edits.clear();
+    await tester.tap(find.byTooltip('Album bearbeiten'));
+    await settle(tester);
+    expect(field('Titel'), findsNothing);
+    await tester.enterText(field('Jahr'), '19x99');
+    await settle(tester);
+    await save(confirm: true);
+    expect([for (final (title, _) in app.source.edits) title], unorderedEquals(['Blaue Stunde', 'Zweites Lied']));
+    expect(app.source.edits.first.$2, {TagKey.year: '1999'});
+  });
+
   // The matrix catches overflowing layouts, which fail a widget test by themselves.
   for (final (name, size, scale) in [
     ('small phone', const Size(320, 568), 1.0),
@@ -267,6 +340,11 @@ void main() {
       await check();
       await tester.tap(find.byType(ListTile).last);
       await settle(tester);
+      await check();
+      app.source.words = parseLyrics('[00:00]Erste\n[00:09]Zweite');
+      await tester.tap(find.byTooltip('Songtext'));
+      await settle(tester);
+      expect(find.text('Zweite'), findsOneWidget);
       await check();
       semantics.dispose();
     });
