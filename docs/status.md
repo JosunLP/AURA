@@ -7,7 +7,7 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | Kapitel | Funktion |
 |---|---|
 | 2 | Bedienmodi Einfach, Standard, Experte |
-| 3 | P0-Formate, Hintergrundwiedergabe, Gapless, Warteschlange, Wiederholen, Tempo ohne Tonhöhenänderung, Sleep-Timer mit Ausblenden, ReplayGain, Fortsetzen nach Neustart, reiner und intelligenter Zufall, Kapitel, Lesezeichen, A-B-Wiederholung, Songtexte aus Tags und LRC-Dateien, mitlaufend, wenn sie Zeitangaben enthalten |
+| 3 | P0-Formate, Hintergrundwiedergabe, Gapless, Warteschlange, Wiederholen, Tempo ohne Tonhöhenänderung, Sleep-Timer mit Ausblenden, ReplayGain, Fortsetzen nach Neustart, reiner und intelligenter Zufall, Kapitel, Lesezeichen, A-B-Wiederholung, „Öffnen mit“ unter Android, Songtexte aus Tags und LRC-Dateien, mitlaufend, wenn sie Zeitangaben enthalten |
 | 4 | Equalizer mit 10 Bändern und Presets, mit 31 Bändern und parametrisch (Expertenmodus), automatische Pegelkorrektur, Balance, Mono, Anzeige des tatsächlichen Audiopfads |
 | 6 | Inkrementeller Scan mit Erkennung verschobener Dateien, Alben, Künstler, Genres, Ordner, Hörbücher und Podcasts, Tag-Editor für MP3, FLAC und M4A/M4B (einzeln und je Album) |
 | 7 | Fehlertolerante Suche, eigene und intelligente Playlists mit visuellem Regel-Editor, automatische Mixe |
@@ -27,7 +27,7 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 - **Audio:** Geräteprofile.
 - **Bibliothek:** Tag-Editor für Ogg, Opus, WAV und AIFF, Cover ändern, Duplikate, weitere Ordner und SD-Karten unter iOS bzw. ohne MediaStore.
 - **Video** (Kapitel 5).
-- **System:** Widgets, Android Auto, CarPlay, Kurzbefehle, „Öffnen mit“. Das Cover auf dem Sperrbildschirm ist
+- **System:** Widgets, Android Auto, CarPlay, Kurzbefehle, „Öffnen mit“ unter iOS. Das Cover auf dem Sperrbildschirm ist
   eingebaut, aber noch auf keinem Gerät gesehen worden.
 - **Design:** dynamische Coverfarben, hoher Kontrast, eigene Akzentfarben, weitere Player-Layouts, Waveform, Visualizer.
 - **Sicherheit:** App-Sperre, Tresor, SBOM.

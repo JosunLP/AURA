@@ -1,6 +1,7 @@
 import 'package:aura/playback/playback_controller.dart';
 import 'package:aura/providers.dart';
 import 'package:aura/ui/app.dart';
+import 'package:aura/ui/now_playing_page.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -187,6 +188,40 @@ void main() {
     await tester.tap(find.text('Abschnitt wiederholen (A–B)'));
     await settle(tester);
     expect(find.text('Beginnt bei 10:00. Am Ende erneut antippen'), findsOneWidget);
+  });
+
+  testWidgets('files from other apps play, from the library or as a guest that leaves no trace', (tester) async {
+    await launch(tester);
+    final items = app.container.read(libraryProvider).items;
+    final player = app.container.read(playbackProvider.notifier);
+    await player.playItems(items);
+    await settle(tester);
+
+    app.opened.add((file: testFile('Fremd'), libraryUri: null, libraryPath: items[1].file.path));
+    await settle(tester);
+    expect(app.container.read(currentItemProvider), items[1]);
+    expect(find.byTooltip('Mehr'), findsOneWidget);
+    expect(find.byTooltip('Zu Favoriten hinzufügen'), findsOneWidget);
+    await tester.runAsync(player.saveProgress);
+
+    app.opened.add((file: testFile('Sprachnachricht'), libraryUri: 'content://x/1', libraryPath: null));
+    await settle(tester);
+    expect(app.engine.log.last, 'load Sprachnachricht@0');
+    expect(find.text('Sprachnachricht'), findsOneWidget);
+    expect(find.byType(NowPlayingPage, skipOffstage: false), findsOneWidget);
+    expect(find.byTooltip('Mehr'), findsNothing);
+    expect(find.byTooltip('Zu Favoriten hinzufügen'), findsNothing);
+    await tester.tap(find.byTooltip('Lesezeichen und Kapitel'));
+    await settle(tester);
+    expect(find.text('Lesezeichen'), findsNothing);
+
+    app.engine.listen(Duration.zero, const Duration(minutes: 4));
+    app.engine.finish();
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(app.container.read(libraryProvider).items, hasLength(files.length));
+    final session = (await tester.runAsync(app.repository.loadSession))!;
+    expect(session.queue.current?.mediaId, items[1].id, reason: 'the session before the guest is kept');
   });
 
   testWidgets('lyrics follow the song, and a tap on a line goes there', (tester) async {

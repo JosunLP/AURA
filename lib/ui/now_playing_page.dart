@@ -14,21 +14,34 @@ import 'marks_sheet.dart';
 import 'media_tile.dart';
 import 'queue_sheet.dart';
 
-void openNowPlaying(BuildContext context) => Navigator.of(context, rootNavigator: true).push(
-  PageRouteBuilder<void>(
-    transitionDuration: const Duration(milliseconds: 280),
-    reverseTransitionDuration: const Duration(milliseconds: 220),
-    pageBuilder: (_, _, _) => const NowPlayingPage(),
-    transitionsBuilder: (context, animation, _, child) => MediaQuery.disableAnimationsOf(context)
-        ? child
-        : SlideTransition(
-            position: animation.drive(
-              Tween(begin: const Offset(0, 1), end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic)),
+const _playerRoute = 'player';
+
+void openNowPlaying(BuildContext context) {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  String? top;
+  // The only way to look at the top route; nothing is popped.
+  navigator.popUntil((route) {
+    top = route.settings.name;
+    return true;
+  });
+  if (top == _playerRoute) return;
+  navigator.push(
+    PageRouteBuilder<void>(
+      settings: const RouteSettings(name: _playerRoute),
+      transitionDuration: const Duration(milliseconds: 280),
+      reverseTransitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (_, _, _) => const NowPlayingPage(),
+      transitionsBuilder: (context, animation, _, child) => MediaQuery.disableAnimationsOf(context)
+          ? child
+          : SlideTransition(
+              position: animation.drive(
+                Tween(begin: const Offset(0, 1), end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic)),
+              ),
+              child: child,
             ),
-            child: child,
-          ),
-  ),
-);
+    ),
+  );
+}
 
 final class NowPlayingPage extends ConsumerWidget {
   const NowPlayingPage({super.key});
@@ -55,11 +68,12 @@ final class NowPlayingPage extends ConsumerWidget {
               tooltip: l10n.lyrics,
               onPressed: () => openLyrics(context),
             ),
-            IconButton(
-              icon: const Icon(Icons.more_horiz),
-              tooltip: l10n.more,
-              onPressed: () => showItemMenu(context, item),
-            ),
+            if (!item.isGuest)
+              IconButton(
+                icon: const Icon(Icons.more_horiz),
+                tooltip: l10n.more,
+                onPressed: () => showItemMenu(context, item),
+              ),
           ],
         ],
       ),
@@ -140,13 +154,14 @@ final class _Controls extends ConsumerWidget {
                 ],
               ),
             ),
-            IconButton(
-              icon: Icon(favorite ? Icons.favorite : Icons.favorite_border),
-              color: favorite ? activeColor : null,
-              isSelected: favorite,
-              tooltip: favorite ? l10n.removeFavorite : l10n.addFavorite,
-              onPressed: () => ref.read(repositoryProvider).setFavorite(item.id, !favorite),
-            ),
+            if (!item.isGuest)
+              IconButton(
+                icon: Icon(favorite ? Icons.favorite : Icons.favorite_border),
+                color: favorite ? activeColor : null,
+                isSelected: favorite,
+                tooltip: favorite ? l10n.removeFavorite : l10n.addFavorite,
+                onPressed: () => ref.read(repositoryProvider).setFavorite(item.id, !favorite),
+              ),
           ],
         ),
         const SizedBox(height: 8),

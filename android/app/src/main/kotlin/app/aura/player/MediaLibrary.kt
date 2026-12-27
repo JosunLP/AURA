@@ -255,7 +255,8 @@ class MediaLibrary(private val activity: Activity, messenger: BinaryMessenger) {
 
     /** `null` if there is no cover; that is common and not an error. */
     private fun artwork(uri: Uri): ByteArray? = try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        // Files opened from other apps are not in the index, which makes the thumbnails.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && uri.authority == MediaStore.AUTHORITY) {
             val bitmap = resolver.loadThumbnail(uri, Size(ARTWORK_PIXELS, ARTWORK_PIXELS), null)
             ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
         } else {

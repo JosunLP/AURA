@@ -67,6 +67,9 @@ final class MediaItem {
   final int addedAtMs;
   final bool missing;
 
+  /// Opened from another app and not part of the library, so nothing may be stored about it.
+  bool get isGuest => id < 0;
+
   String get title => file.title;
   String? get artist => file.artist;
   String? get album => file.album;
@@ -131,14 +134,17 @@ final class Bookmark {
 
 /// An immutable view of the library; every feature works on this rather than on the database.
 final class LibrarySnapshot {
-  LibrarySnapshot(this.items, [this._stats = const {}]);
+  LibrarySnapshot(this.items, [this._stats = const {}, this._guest]);
 
   static final empty = LibrarySnapshot(const []);
 
   final List<MediaItem> items;
   final Map<int, MediaStats> _stats;
+
+  /// Can be looked up, but does not appear among [items].
+  final MediaItem? _guest;
   late final Map<int, MediaItem> _byId = {for (final item in items) item.id: item};
 
-  MediaItem? operator [](int id) => _byId[id];
+  MediaItem? operator [](int id) => id == _guest?.id ? _guest : _byId[id];
   MediaStats statsOf(int id) => _stats[id] ?? MediaStats.none;
 }
