@@ -93,20 +93,20 @@ Uint8List _tone({required int rate, required int channels, required bool rightOn
 Future<(double, double)> _record(File source, String filters) async {
   final output = File('${source.path}.out');
   // ignore: avoid_print
-  void log(String step) => print('$step: $filters');
-  log('open');
+  void report(String step) => print('$step: $filters');
+  report('open');
   final engine = MpvEngine(
     options: {'ao': 'pcm', 'ao-pcm-file': output.path, 'ao-pcm-waveheader': 'no', 'audio-format': 'float'},
   );
   try {
     await engine.setFilters(filters);
-    log('load');
+    report('load');
     final completed = engine.completed.first;
     await engine.load(source.path);
-    log('wait');
+    report('wait');
     await completed.timeout(const Duration(seconds: 10));
   } finally {
-    log('close');
+    report('close');
     await engine.dispose();
   }
   final samples = output.readAsBytesSync().buffer.asFloat32List();
