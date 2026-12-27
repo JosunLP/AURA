@@ -61,6 +61,10 @@ Iterable<File> _listFiles(Directory directory) sync* {
   }
 }
 
+/// Describes a file that is not part of the library. Blocking; run it in an isolate.
+ScannedFile describeFile(File file) =>
+    _describe(file, file.path, audioTypes[p.extension(file.path).toLowerCase()] ?? '', 0, 0);
+
 ScannedFile _describe(File file, String path, String type, int size, int modified) {
   final tags = _readTags(file);
   final genre = _text(tags?.genres.firstOrNull);

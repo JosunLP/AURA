@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:aura/library/opened_files.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../test/sound_checks.dart';
 
@@ -23,5 +25,19 @@ void main() {
       await checkPassages();
     },
     timeout: const Timeout(Duration(minutes: 5)), // there is none by default
+  );
+  testWidgets(
+    'opened file',
+    (tester) => tester.runAsync(() async {
+      final library = await getApplicationDocumentsDirectory();
+      final files = iosOpenedFiles(library);
+      // CI opens the file as soon as it exists.
+      final file = File('${library.path}/Geöffnet.wav')..writeAsStringSync('broken');
+      final opened = await files.first;
+      expect(file.existsSync(), isTrue, reason: 'music stays where it is');
+      expect(opened.libraryPath, 'Geöffnet.wav', reason: opened.file.path);
+    }),
+    skip: !const bool.fromEnvironment('OPENED_FILE'), // needs someone to open it
+    timeout: const Timeout(Duration(minutes: 2)),
   );
 }

@@ -33,6 +33,8 @@ Future<void> main() async {
       ),
       mediaSourceProvider.overrideWithValue(await _mediaSource()),
       if (Platform.isAndroid) openedFilesProvider.overrideWithValue(androidOpenedFiles()),
+      if (Platform.isIOS)
+        openedFilesProvider.overrideWithValue(iosOpenedFiles(await getApplicationDocumentsDirectory())),
       engineProvider.overrideWithValue(CrossfadeEngine(MpvEngine.new)),
       if (isMobile) audioFocusProvider.overrideWithValue(() async => (await AudioSession.instance).setActive(true)),
     ],

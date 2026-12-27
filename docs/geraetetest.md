@@ -43,6 +43,7 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Titel im Dateimanager mit AURA öffnen, während AURA geschlossen ist.
 - [ ] Dasselbe, während AURA etwas anderes spielt.
 - [ ] Audiodatei aus einem Messenger öffnen: Sie spielt, erscheint danach aber nicht in der Bibliothek.
+- [ ] iOS: Titel aus der Dateien-App über „Teilen“ mit AURA öffnen, auch einen, der nur in der iCloud liegt.
 
 ### 4. Klang, Überblenden und Songtexte
 - [ ] Überblenden auf 6 Sekunden stellen: Der Übergang klingt sauber, auch bei ausgeschaltetem Bildschirm.

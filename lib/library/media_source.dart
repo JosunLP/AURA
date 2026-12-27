@@ -227,7 +227,8 @@ final class FolderSource implements MediaSource {
   @override
   String playableUri(ScannedFile file) => file.isPassage ? passageUri(_pathOf(file), file) : _pathOf(file);
 
-  String _pathOf(ScannedFile file) => '${root.path}/${file.audioPath}';
+  /// Files opened from other apps are not below [root] and have an absolute path.
+  String _pathOf(ScannedFile file) => p.join(root.path, file.audioPath);
 
   @override
   Future<Uint8List?> artwork(ScannedFile file) {
