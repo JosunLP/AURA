@@ -116,8 +116,12 @@ final class ScanController extends Notifier<ScanState> {
     await refresh();
   }
 
-  Future<void> refresh() async {
-    if (state.scanning) return;
+  Future<void>? _running;
+
+  /// Joins a scan that is already running.
+  Future<void> refresh() => _running ??= _refresh().whenComplete(() => _running = null);
+
+  Future<void> _refresh() async {
     if (!await _source.hasAccess()) {
       // The library stays as it is: missing access does not mean that files are gone.
       state = (access: LibraryAccess.denied, scanning: false, failed: false);

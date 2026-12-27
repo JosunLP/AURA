@@ -39,6 +39,7 @@ final class CarLibrary {
         ..listen(libraryProvider, (_, _) {})
         ..listen(playlistsProvider, (_, _) {})
         ..listen(smartPlaylistsProvider, (_, _) {});
+      if ((await _container.read(itemsProvider.future)).isEmpty) await _container.read(scanProvider.notifier).refresh();
     }
     await _container.read(settingsProvider.future);
     await _container.read(itemsProvider.future);
@@ -57,6 +58,8 @@ final class CarLibrary {
     ];
 
     final path = _split(parentId);
+    // Every car begins here. New music is otherwise only looked for when the app is opened.
+    if (path case [system.AudioService.browsableRootId]) _container.read(scanProvider.notifier).refresh().ignore();
     return switch (path) {
       // A car has room for four of them.
       [system.AudioService.browsableRootId] => [

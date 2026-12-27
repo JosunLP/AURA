@@ -45,9 +45,11 @@ kotlin {
 dependencies {
     // The version audio_service uses.
     implementation("androidx.media:media:1.7.0")
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test:rules:1.6.1")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    // Flutter's integration_test puts old versions of these into debug builds, which tests may not exceed.
+    for (library in listOf("androidx.test:runner:1.6.2", "androidx.test:rules:1.6.1", "androidx.test.ext:junit:1.2.1")) {
+        debugImplementation(library)
+        androidTestImplementation(library)
+    }
 }
 
 flutter {
