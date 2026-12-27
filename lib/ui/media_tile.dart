@@ -10,61 +10,103 @@ import 'artwork.dart';
 import 'collection_page.dart';
 import 'dialogs.dart';
 import 'format.dart';
+import 'groups.dart';
 import 'tag_editor_page.dart';
+import 'track_selection.dart';
 import 'vault_page.dart';
 
 /// Fixed row height for the current text size, which lets long lists scroll without measuring every row.
 double tileExtent(BuildContext context) => 40 + MediaQuery.textScalerOf(context).scale(32);
 
 final class MediaTile extends ConsumerWidget {
-  const MediaTile({super.key, required this.item, required this.onTap, this.extraActions = const []});
+  const MediaTile({
+    super.key,
+    required this.item,
+    required this.onTap,
+    this.extraActions = const [],
+    this.detail,
+    this.dragIndex,
+  });
 
   final MediaItem item;
   final VoidCallback onTap;
   final List<ItemAction> extraActions;
 
+  /// Takes the place of artist and album, where these are known anyway.
+  final String? detail;
+
+  /// Place in a list whose order can be changed; adds a handle for that.
+  final int? dragIndex;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final current = ref.watch(playbackProvider.select((state) => state.currentId == item.id));
+    final selection = TrackSelection.of(context);
+    final selecting = selection?.isActive ?? false;
+    final selected = selection?.contains(item.id) ?? false;
+    void openMenu() => showItemMenu(
+      context,
+      item,
+      extraActions: extraActions,
+      onSelect: selection == null ? null : () => selection.toggle(item.id),
+    );
+    final menu = IconButton(icon: const Icon(Icons.more_vert), tooltip: l10n.more, onPressed: openMenu);
     return ListTile(
-      selected: current,
-      leading: Artwork(item, size: 48),
+      selected: selecting ? selected : current,
+      leading: selecting
+          ? SizedBox.square(dimension: 48, child: Icon(selected ? Icons.check_circle : Icons.circle_outlined))
+          : Artwork(item, size: 48),
       title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
-        item.file.kind == MediaKind.video && item.artist == null
-            ? formatDuration(item.file.duration)
-            : [artistOf(item, l10n), ?item.album].join(' · '),
+        detail ??
+            (item.file.kind == MediaKind.video && item.artist == null
+                ? formatDuration(item.file.duration)
+                : [artistOf(item, l10n), ?item.album].join(' · ')),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: IconButton(
-        icon: const Icon(Icons.more_vert),
-        tooltip: l10n.more,
-        onPressed: () => showItemMenu(context, item, extraActions: extraActions),
-      ),
-      onTap: onTap,
-      onLongPress: () => showItemMenu(context, item, extraActions: extraActions),
+      trailing: selecting
+          ? null
+          : dragIndex == null
+          ? menu
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                menu,
+                ReorderableDragStartListener(
+                  index: dragIndex!,
+                  child: const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.drag_handle)),
+                ),
+              ],
+            ),
+      onTap: selecting ? () => selection!.toggle(item.id) : onTap,
+      onLongPress: selecting ? null : openMenu,
     );
   }
 }
 
 typedef ItemAction = ({IconData icon, String label, VoidCallback run});
 
-Future<void> showItemMenu(BuildContext context, MediaItem item, {List<ItemAction> extraActions = const []}) =>
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _ItemMenu(item: item, extraActions: extraActions, pageContext: context),
-    );
+Future<void> showItemMenu(
+  BuildContext context,
+  MediaItem item, {
+  List<ItemAction> extraActions = const [],
+  VoidCallback? onSelect,
+}) => showModalBottomSheet<void>(
+  context: context,
+  useRootNavigator: true,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (_) => _ItemMenu(item: item, extraActions: extraActions, onSelect: onSelect, pageContext: context),
+);
 
 final class _ItemMenu extends ConsumerWidget {
-  const _ItemMenu({required this.item, required this.extraActions, required this.pageContext});
+  const _ItemMenu({required this.item, required this.extraActions, this.onSelect, required this.pageContext});
 
   final MediaItem item;
   final List<ItemAction> extraActions;
+  final VoidCallback? onSelect;
   final BuildContext pageContext;
 
   @override
@@ -74,11 +116,17 @@ final class _ItemMenu extends ConsumerWidget {
     final hasSimilar = ref.watch(similarProvider(item.id)).isNotEmpty;
     final repository = ref.read(repositoryProvider);
     final player = ref.read(playbackProvider.notifier);
+    final album = groupOf(ref, item, GroupKind.album);
+    final artist = groupOf(ref, item, GroupKind.artist);
     final actions = <ItemAction>[
       (icon: Icons.playlist_play, label: l10n.playNext, run: () => player.playNext([item])),
       (icon: Icons.add_to_queue, label: l10n.addToQueue, run: () => player.addToQueue([item])),
       (icon: Icons.playlist_add, label: l10n.addToPlaylist, run: () => showAddToPlaylist(pageContext, [item.id])),
       ...extraActions,
+      if (onSelect case final select?) (icon: Icons.check_circle_outline, label: l10n.select, run: select),
+      if (album != null) (icon: Icons.album_outlined, label: l10n.goToAlbum, run: () => openGroup(pageContext, album)),
+      if (artist != null)
+        (icon: Icons.person_outline, label: l10n.goToArtist, run: () => openGroup(pageContext, artist)),
       if (item.file.kind == MediaKind.music)
         (
           icon: Icons.graphic_eq,
@@ -173,12 +221,13 @@ Future<void> deleteFromDevice(BuildContext context, MediaItem item) async {
   if (context.mounted) showMessage(context, deleted ? l10n.done : l10n.deleteFailed);
 }
 
-Future<void> showAddToPlaylist(BuildContext context, List<int> mediaIds) async {
+/// Whether they have been added.
+Future<bool> showAddToPlaylist(BuildContext context, List<int> mediaIds) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final repository = container.read(repositoryProvider);
   final l10n = AppLocalizations.of(context);
   final playlists = await repository.watchPlaylists().first;
-  if (!context.mounted) return;
+  if (!context.mounted) return false;
   final choice = await showDialog<int>(
     context: context,
     builder: (context) => SimpleDialog(
@@ -199,11 +248,11 @@ Future<void> showAddToPlaylist(BuildContext context, List<int> mediaIds) async {
       ],
     ),
   );
-  if (choice == null || !context.mounted) return;
+  if (choice == null || !context.mounted) return false;
   final String name;
   if (choice == -1) {
     final entered = await askForName(context, title: l10n.newPlaylist, action: l10n.create);
-    if (entered == null) return;
+    if (entered == null) return false;
     name = entered;
     await repository.createPlaylist(name, mediaIds);
   } else {
@@ -211,4 +260,5 @@ Future<void> showAddToPlaylist(BuildContext context, List<int> mediaIds) async {
     await repository.addToPlaylist(choice, mediaIds);
   }
   if (context.mounted) showMessage(context, l10n.addedTo(name));
+  return true;
 }

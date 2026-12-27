@@ -1240,4 +1240,61 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'Integritetspolicy';
+
+  @override
+  String get sortDuration => 'Längd';
+
+  @override
+  String get showAsGrid => 'Visa som omslag';
+
+  @override
+  String get showAsList => 'Visa som lista';
+
+  @override
+  String get select => 'Välj';
+
+  @override
+  String get selectAll => 'Välj alla';
+
+  @override
+  String selectedCount(int count) {
+    return '$count valda';
+  }
+
+  @override
+  String get undo => 'Ångra';
+
+  @override
+  String get removed => 'Borttaget';
+
+  @override
+  String queued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count låtar köade', one: '1 låt köad');
+    return '$_temp0';
+  }
+
+  @override
+  String get queueSave => 'Spara som spellista';
+
+  @override
+  String get queueClear => 'Ta bort det som kommer sedan';
+
+  @override
+  String get goToAlbum => 'Gå till albumet';
+
+  @override
+  String get goToArtist => 'Gå till artisten';
+
+  @override
+  String get keepListening => 'Fortsätt lyssna';
+
+  @override
+  String heard(int percent) {
+    return '$percent % lyssnat';
+  }
+
+  @override
+  String disc(int number) {
+    return 'Skiva $number';
+  }
 }

@@ -15,6 +15,7 @@ dependencies:
   audio_session: ^0.2.4
   aura_core:
     path: packages/aura_core
+  collection: ^1.19.0
   crypto: ^3.0.6
   cryptography: ^2.9.0
   drift: ^2.36.0

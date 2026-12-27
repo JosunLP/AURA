@@ -77,6 +77,13 @@ Future<bool> confirmDeletion(BuildContext context, {required String title, Strin
   return confirmed ?? false;
 }
 
-void showMessage(BuildContext context, String message) => ScaffoldMessenger.of(context)
+/// With [undo], offers to take back what the message is about.
+void showMessage(BuildContext context, String message, {VoidCallback? undo}) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(message)));
+  ..showSnackBar(
+    SnackBar(
+      content: Text(message),
+      persist: false,
+      action: undo == null ? null : SnackBarAction(label: AppLocalizations.of(context).undo, onPressed: undo),
+    ),
+  );

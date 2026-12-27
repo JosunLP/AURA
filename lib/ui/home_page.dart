@@ -1,4 +1,5 @@
 import 'package:aura_core/aura_core.dart';
+import 'package:collection/collection.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import '../playback/playback_controller.dart';
 import '../providers.dart';
 import 'artwork.dart';
 import 'collection_page.dart';
+import 'cover_card.dart';
 import 'format.dart';
 import 'settings_page.dart';
 
@@ -188,10 +190,11 @@ final class _Overview extends ConsumerWidget {
                 ),
               ),
             ),
+          const _Begun(),
           _Shelf(title: l10n.recentlyAdded, items: added),
           _Shelf(title: l10n.recentlyPlayed, items: played),
           _Shelf(title: l10n.mixFavorites, items: favorites),
-          _SectionTitle(l10n.mixes),
+          SectionTitle(l10n.mixes),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Wrap(
@@ -216,67 +219,57 @@ final class _Overview extends ConsumerWidget {
   }
 }
 
-final class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title);
-
-  final String title;
+/// Books and podcasts that have been begun, the last one heard first.
+final class _Begun extends ConsumerWidget {
+  const _Begun();
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
-    child: Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final library = ref.watch(libraryProvider);
+    final begun = [
+      for (final group in ref.watch(spokenProvider))
+        if (group.name != null)
+          if (resumePoint(group.items, library) case final point?) (group: group, point: point),
+    ];
+    int lastPlayed(MediaGroup group) => group.items.map((item) => library.statsOf(item.id).lastPlayedAtMs ?? 0).max;
+    begun.sort((a, b) => lastPlayed(b.group).compareTo(lastPlayed(a.group)));
+    return CoverShelf(
+      title: l10n.keepListening,
+      itemCount: begun.length,
+      itemBuilder: (_, i) {
+        final (:group, :point) = begun[i];
+        return CoverCard(
+          item: group.items[point.index],
+          title: group.name!,
+          subtitle: group.items.length > 1 ? group.items[point.index].title : group.subtitle ?? l10n.unknownArtist,
+          progress: point.progress,
+          onTap: () => ref.read(playbackProvider.notifier).playItems(group.items, startIndex: point.index),
+        );
+      },
+    );
+  }
 }
 
 final class _Shelf extends ConsumerWidget {
   const _Shelf({required this.title, required this.items});
-
-  static const _width = 136.0;
 
   final String title;
   final List<MediaItem> items;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (items.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final shown = items.take(20).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SectionTitle(title),
-        SizedBox(
-          height: _width + 12 + MediaQuery.textScalerOf(context).scale(42),
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: shown.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (_, i) => SizedBox(
-              width: _width,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => ref.read(playbackProvider.notifier).playItems(shown, startIndex: i),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Artwork(shown[i], size: _width, radius: 12),
-                    const SizedBox(height: 6),
-                    Text(shown[i].title, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodyMedium),
-                    Text(
-                      artistOf(shown[i], l10n),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+    return CoverShelf(
+      title: title,
+      itemCount: shown.length,
+      itemBuilder: (_, i) => CoverCard(
+        item: shown[i],
+        title: shown[i].title,
+        subtitle: artistOf(shown[i], l10n),
+        onTap: () => ref.read(playbackProvider.notifier).playItems(shown, startIndex: i),
+      ),
     );
   }
 }

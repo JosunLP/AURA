@@ -12,6 +12,9 @@ The first version.
   account of what happens to the sound
 - **Library:** albums, artists, genres, folders, audiobooks and podcasts, forgiving search, smart playlists, mixes,
   duplicates, and a tag editor that also changes covers
+- **Albums** are recognised across several discs, samplers, inconsistent tags and numbered folders without any
+- **Browsing:** covers or lists in the order you like, several songs at once, playlists and queue that can be rearranged,
+  saved and restored, and books that go on where you left them
 - **Videos:** several sound and subtitle tracks, gestures, sound in the background, picture in picture (Android)
 - **Design:** simple, standard and expert mode, five themes, eight player views, layouts for tablets; made for screen
   readers and large text

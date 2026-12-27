@@ -68,6 +68,20 @@ final songsProvider = Provider<List<MediaItem>>(
       sortedByTitle((ref.watch(itemsProvider).value ?? const []).where((item) => item.file.kind == MediaKind.music)),
 );
 
+/// [songsProvider] in the order chosen for the list of all songs.
+final sortedSongsProvider = Provider<List<MediaItem>>((ref) {
+  final sort = ref.watch(currentSettingsProvider.select((s) => s.songSort));
+  final songs = ref.watch(songsProvider);
+  return sort == SongSort.title ? songs : sortSongs(songs, sort);
+});
+
+final sortedAlbumsProvider = Provider<List<MediaGroup>>(
+  (ref) => sortAlbums(
+    ref.watch(groupsProvider(GroupKind.album)),
+    ref.watch(currentSettingsProvider.select((s) => s.albumSort)),
+  ),
+);
+
 final spokenProvider = Provider<List<MediaGroup>>((ref) {
   final items = (ref.watch(itemsProvider).value ?? const []).where(
     (item) => item.file.kind == MediaKind.audiobook || item.file.kind == MediaKind.podcast,
@@ -98,6 +112,37 @@ final searchIndexProvider = FutureProvider<SearchIndex>((ref) async {
   final items = await ref.watch(itemsProvider.future);
   return _buildIndex(items);
 });
+
+enum SearchArea { artists, albums, spoken }
+
+typedef GroupSearch = ({List<MediaGroup> groups, SearchIndex index});
+
+/// Finds whole albums and artists by the rules that apply to songs. The index knows them by their place in the list.
+final groupSearchProvider = FutureProvider.family<GroupSearch, SearchArea>((ref, area) async {
+  final groups = [
+    for (final group in ref.watch(switch (area) {
+      SearchArea.artists => groupsProvider(GroupKind.artist),
+      SearchArea.albums => groupsProvider(GroupKind.album),
+      SearchArea.spoken => spokenProvider,
+    }))
+      if (group.name != null) group,
+  ];
+  return (
+    groups: groups,
+    index: await _buildIndex([for (final (i, group) in groups.indexed) _named(i, group.name!, group.subtitle)]),
+  );
+});
+
+final playlistSearchProvider = Provider<SearchIndex>(
+  (ref) => SearchIndex([
+    for (final playlist in ref.watch(playlistsProvider).value ?? const <Playlist>[]) _named(playlist.id, playlist.name),
+  ]),
+);
+
+MediaItem _named(int id, String name, [String? artist]) => MediaItem(
+  id: id,
+  file: ScannedFile(path: '', uri: '', title: name, artist: artist),
+);
 
 // A top-level function, so that the closure sent to the isolate captures nothing but the items.
 Future<SearchIndex> _buildIndex(List<MediaItem> items) =>

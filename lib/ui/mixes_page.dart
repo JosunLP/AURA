@@ -1,4 +1,5 @@
 import 'package:aura_core/aura_core.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,7 +52,7 @@ final class MixesPage extends ConsumerWidget {
               leading: const Icon(Icons.queue_music),
               title: Text(playlist.name),
               subtitle: Text(l10n.songCount(playlist.mediaIds.length)),
-              onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => _PlaylistPage(playlist.id))),
+              onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => PlaylistPage(playlist.id))),
             ),
           if (!simple) ...[
             header(
@@ -103,31 +104,56 @@ final class MixesPage extends ConsumerWidget {
   }
 }
 
-final class _PlaylistPage extends ConsumerWidget {
-  const _PlaylistPage(this.id);
+final class PlaylistPage extends ConsumerStatefulWidget {
+  const PlaylistPage(this.id, {super.key});
 
   final int id;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PlaylistPage> createState() => _PlaylistPageState();
+}
+
+final class _PlaylistPageState extends ConsumerState<PlaylistPage> {
+  int get id => widget.id;
+
+  /// Shown until the change is stored, so that a moved entry does not jump back for a moment.
+  List<int>? _pending;
+
+  Future<void> _store(List<int> mediaIds) async {
+    setState(() => _pending = mediaIds);
+    await ref.read(repositoryProvider).setPlaylistItems(id, mediaIds);
+  }
+
+  void _remove(List<int> before, List<int> after) {
+    final repository = ref.read(repositoryProvider);
+    _store(after);
+    showMessage(context, AppLocalizations.of(context).removed, undo: () => repository.setPlaylistItems(id, before));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(playlistsProvider, (_, _) => setState(() => _pending = null));
     final l10n = AppLocalizations.of(context);
     final repository = ref.read(repositoryProvider);
     final playlist = (ref.watch(playlistsProvider).value ?? const []).where((other) => other.id == id).firstOrNull;
     if (playlist == null) return const Scaffold(); // just deleted
+    final mediaIds = _pending ?? playlist.mediaIds;
     final library = ref.watch(libraryProvider);
     // Entries whose file is missing are hidden, but stay in the playlist.
     final positions = [
-      for (final (position, mediaId) in playlist.mediaIds.indexed)
+      for (final (position, mediaId) in mediaIds.indexed)
         if (library[mediaId] != null) position,
     ];
     return CollectionPage(
       title: playlist.name,
-      items: (_) => [for (final position in positions) library[playlist.mediaIds[position]]!],
+      items: (_) => [for (final position in positions) library[mediaIds[position]]!],
+      onReorder: (from, to) => _store(moveShown(mediaIds, positions, from, to)),
+      onRemove: (ids) => _remove(mediaIds, mediaIds.whereNot(ids.contains).toList()),
       itemActions: (index) => [
         (
           icon: Icons.playlist_remove,
           label: l10n.removeFromPlaylist,
-          run: () => repository.setPlaylistItems(id, [...playlist.mediaIds]..removeAt(positions[index])),
+          run: () => _remove(mediaIds, [...mediaIds]..removeAt(positions[index])),
         ),
       ],
       actions: [

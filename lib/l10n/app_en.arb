@@ -613,5 +613,49 @@
   "folderAddHint": "Plays music from other places, such as a USB stick, without copying it",
   "folderRemove": "Remove from the library",
   "folderUnavailable": "Not reachable at the moment",
-  "privacyPolicy": "Privacy policy"
+  "privacyPolicy": "Privacy policy",
+  "sortDuration": "Length",
+  "showAsGrid": "Show as covers",
+  "showAsList": "Show as list",
+  "select": "Select",
+  "selectAll": "Select all",
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "undo": "Undo",
+  "removed": "Removed",
+  "queued": "{count, plural, =1{1 song queued} other{{count} songs queued}}",
+  "@queued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueSave": "Save as playlist",
+  "queueClear": "Clear what comes next",
+  "goToAlbum": "Go to album",
+  "goToArtist": "Go to artist",
+  "keepListening": "Keep listening",
+  "heard": "{percent} % heard",
+  "@heard": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "disc": "Disc {number}",
+  "@disc": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
 }

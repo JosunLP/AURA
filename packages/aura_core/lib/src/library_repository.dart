@@ -159,6 +159,12 @@ final class LibraryRepository {
   Future<void> setFavorite(int id, bool favorite) =>
       _updateStats(id, MediaStatsTableCompanion(favorite: Value(favorite)));
 
+  Future<void> setFavorites(Iterable<int> ids, bool favorite) => _db.transaction(() async {
+    for (final id in ids) {
+      await setFavorite(id, favorite);
+    }
+  });
+
   Future<void> setRating(int id, int rating) =>
       _updateStats(id, MediaStatsTableCompanion(rating: Value(rating.clamp(0, 5))));
 

@@ -45,6 +45,13 @@ mit dem Pfad `Datei#Nummer`, Anfang und Länge. Abgespielt werden sie als Aussch
 andere sind es gewöhnliche Dateien, und der Übergang ist lückenlos. Verschwindet die CUE-Datei, kehrt der Eintrag für die
 ganze Datei samt Favorit und Verlauf zurück.
 
+**Alben erkennt `findAlbums` aus Tags und Ordnern zusammen.** Tags allein genügen nicht: CDs haben eigene Titel („X (CD 2)“)
+oder Ordner, der Albumkünstler fehlt bei einzelnen Titeln oder heißt bei jedem anders, und manche Ordner haben gar keine
+Tags. Ein Ordner, der nur ein Album enthält, gilt als starker Hinweis; widersprechen sich die Titelnummern, bleiben
+gleichnamige Alben getrennt. Nummerierte Ordner ohne Tags werden zu Alben, Sammelordner wie „Download“ nicht. Im Zweifel
+bleibt getrennt, was sich nicht belegen lässt: Ein Sampler, der ohne Albumkünstler auf Ordner je Interpret verteilt ist,
+wird nicht zusammengefügt. An den Dateien ändert das nichts.
+
 **Ein eigener Tag-Editor.** Er ändert Dateien der Nutzer und darf dabei nichts verlieren. Die Bibliothek, die beim Scannen
 die Tags liest, verwirft beim Schreiben alles, was sie nicht kennt (Songtexte, ReplayGain, Kapitel). `copyWithTags`
 ersetzt nur die gewählten Felder, kopiert den Rest Byte für Byte und lehnt Dateien mit unerwartetem Aufbau ab.

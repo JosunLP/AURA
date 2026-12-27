@@ -312,8 +312,20 @@ final class PlaybackController extends Notifier<PlaybackState> {
 
   void playNext(List<MediaItem> items) => _addToQueue(items, (queue, ids) => queue.playNext(ids));
   void addToQueue(List<MediaItem> items) => _addToQueue(items, (queue, ids) => queue.append(ids));
-  void removeFromQueue(int uid) => _changeQueue(state.queue.remove(uid));
+
+  /// Returns what takes it back, unless the queue has been changed again until then.
+  void Function() removeFromQueue(int uid) => _changeWithUndo((queue) => queue.remove(uid));
+
+  /// Leaves nothing after the current item. Returns what takes it back, like [removeFromQueue].
+  void Function() clearUpcoming() => _changeWithUndo((queue) => queue.clearUpcoming());
   void moveInQueue(int from, int to) => _changeQueue(state.queue.move(from, to));
+
+  void Function() _changeWithUndo(PlayQueue Function(PlayQueue) change) {
+    final before = state.queue;
+    final after = change(before);
+    _changeQueue(after);
+    return () => _changeQueue(state.queue.undo(before: before, after: after));
+  }
 
   void _addToQueue(List<MediaItem> items, PlayQueue Function(PlayQueue, List<int>) add) {
     if (state.queue.isEmpty) {
@@ -519,11 +531,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
 
   String _uri(MediaItem item) => ref.read(mediaSourceProvider).playableUri(item.file);
 
-  Duration _savedStart(MediaItem item) => startPosition(
-    item.file.kind,
-    Duration(milliseconds: _library.statsOf(item.id).resumePositionMs),
-    item.file.duration,
-  );
+  Duration _savedStart(MediaItem item) => savedStart(item, _library);
 
   List<int> _shuffleOrder(ShuffleMode mode, List<int> ids) {
     if (mode != ShuffleMode.smart) return [...ids]..shuffle(Random());

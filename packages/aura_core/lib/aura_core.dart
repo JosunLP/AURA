@@ -1,6 +1,7 @@
 /// Platform-independent logic of AURA.
 library;
 
+export 'src/albums.dart' show discOf;
 export 'src/cover_color.dart';
 export 'src/cue_sheet.dart';
 export 'src/duplicates.dart';
