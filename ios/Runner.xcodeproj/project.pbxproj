@@ -99,6 +99,7 @@
 		A0A0A000300000010000001A /* AuraWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AuraWidget.entitlements; sourceTree = "<group>"; };
 		A0A0A000300000010000001B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A0A0A000300000010000001C /* AuraWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AuraWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0A0A0003000000100009001 /* AuraWidget.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = AuraWidget.xcconfig; path = Flutter/AuraWidget.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -136,6 +137,7 @@
 				9740EEB21CF90195004384FC /* Debug.xcconfig */,
 				7AFA3C8E1D35360C0083082E /* Release.xcconfig */,
 				9740EEB31CF90195004384FC /* Generated.xcconfig */,
+				A0A0A0003000000100009001 /* AuraWidget.xcconfig */,
 			);
 			name = Flutter;
 			sourceTree = "<group>";
@@ -719,7 +721,7 @@
 		};
 		A0A0A0003000000100000031 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			baseConfigurationReference = A0A0A0003000000100009001 /* AuraWidget.xcconfig */;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = AuraWidget/AuraWidget.entitlements;
@@ -744,7 +746,7 @@
 		};
 		A0A0A0003000000100000032 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			baseConfigurationReference = A0A0A0003000000100009001 /* AuraWidget.xcconfig */;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = AuraWidget/AuraWidget.entitlements;
@@ -768,7 +770,7 @@
 		};
 		A0A0A0003000000100000033 /* Profile */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			baseConfigurationReference = A0A0A0003000000100009001 /* AuraWidget.xcconfig */;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = AuraWidget/AuraWidget.entitlements;
