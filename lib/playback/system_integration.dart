@@ -15,6 +15,9 @@ import 'playback_controller.dart';
 /// Leads to CarLibrary.kt.
 const _car = MethodChannel('app.aura/car');
 
+/// Leads to PlayerWidget.kt.
+const _widget = MethodChannel('app.aura/widget');
+
 /// Connects playback to lock screen, notification, headset buttons and other apps' audio.
 Future<void> connectToSystem(
   ProviderContainer container, {
@@ -91,7 +94,30 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
 
   void follow(ProviderContainer container, CoverFile coverFile) {
     Uri? cover;
+    Object? onWidget;
+    void publishWidget() {
+      final item = container.read(currentItemProvider);
+      final private = container.read(currentSettingsProvider).privateMode;
+      final state = (
+        title: private && item != null ? 'AURA' : item?.title,
+        artist: private ? null : item?.artist,
+        playing: container.read(playbackProvider).playing,
+        spoken: (item?.file.kind ?? MediaKind.music) != MediaKind.music,
+        cover: cover?.toFilePath(),
+      );
+      if (!Platform.isAndroid || state == onWidget) return;
+      onWidget = state;
+      _widget.invokeMethod<void>('show', {
+        'title': state.title,
+        'artist': state.artist,
+        'playing': state.playing,
+        'spoken': state.spoken,
+        'cover': state.cover,
+      }).ignore();
+    }
+
     void publishState() {
+      publishWidget();
       final state = container.read(playbackProvider);
       final spoken = (container.read(currentItemProvider)?.file.kind ?? MediaKind.music) != MediaKind.music;
       playbackState.add(
@@ -114,6 +140,7 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
     }
 
     void publishItem() {
+      publishWidget();
       final item = container.read(currentItemProvider);
       // Anyone can read a lock screen, so private mode shows that something plays, but not what.
       final private = container.read(currentSettingsProvider).privateMode;
@@ -176,7 +203,7 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
   @override
   Future<void> playFromSearch(String query, [Map<String, dynamic>? extras]) => _library.playSearch(query);
   @override
-  Future<void> play() => _controller.play();
+  Future<void> play() => _controller.resume();
   @override
   Future<void> pause() => _controller.pause();
   @override
@@ -188,11 +215,26 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
   @override
   Future<void> seek(Duration position) => _controller.seek(position);
   @override
-  Future<void> skipToNext() => _controller.nextChapter();
+  Future<void> skipToNext() async {
+    await _controller.restored;
+    await _controller.nextChapter();
+  }
+
   @override
-  Future<void> skipToPrevious() => _controller.previousChapter();
+  Future<void> skipToPrevious() async {
+    await _controller.restored;
+    await _controller.previousChapter();
+  }
+
   @override
-  Future<void> rewind() => _controller.seekBy(const Duration(seconds: -15));
+  Future<void> rewind() async {
+    await _controller.restored;
+    await _controller.seekBy(const Duration(seconds: -15));
+  }
+
   @override
-  Future<void> fastForward() => _controller.seekBy(const Duration(seconds: 30));
+  Future<void> fastForward() async {
+    await _controller.restored;
+    await _controller.seekBy(const Duration(seconds: 30));
+  }
 }

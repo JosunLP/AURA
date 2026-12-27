@@ -16,6 +16,8 @@ import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.MediaBrowserCompat.MediaItem
 import android.support.v4.media.session.MediaControllerCompat
 import android.support.v4.media.session.PlaybackStateCompat
+import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -101,6 +103,16 @@ class CarLibraryTest {
             eventually("the song stops") {
                 controller.playbackState?.takeIf { it.state == PlaybackStateCompat.STATE_PAUSED }
             }
+
+            eventually("the widget knows") { PlayerWidget.current?.takeIf { it.title == "Testton" && !it.playing } }
+            onMainThread {
+                val widget = PlayerWidget.views(context, PlayerWidget.current).apply(context, FrameLayout(context))
+                assertEquals("Testton", widget.findViewById<TextView>(R.id.widget_title).text.toString())
+            }
+            context.sendBroadcast(PlayerWidget.intent(context, PlayerWidget.Command.PLAY))
+            eventually("the widget lets the song go on") { PlayerWidget.current?.takeIf { it.playing } }
+            context.sendBroadcast(PlayerWidget.intent(context, PlayerWidget.Command.PAUSE))
+            eventually("the widget stops the song") { PlayerWidget.current?.takeIf { !it.playing } }
         } finally {
             onMainThread { browser.disconnect() }
             for (song in added) context.contentResolver.delete(song, null, null)

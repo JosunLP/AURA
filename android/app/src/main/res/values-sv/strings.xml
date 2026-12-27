@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">AURA-spelare</string>
+    <string name="widget_description">Visar vad som spelas, med knappar för att styra</string>
+    <string name="widget_play">Spela upp</string>
+    <string name="widget_pause">Pausa</string>
+    <string name="widget_previous">Föregående</string>
+    <string name="widget_next">Nästa</string>
+    <string name="widget_back">15 sekunder bakåt</string>
+    <string name="widget_forward">30 sekunder framåt</string>
+</resources>

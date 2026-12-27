@@ -52,6 +52,8 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Android Auto: In den Einstellungen von Android Auto die Version mehrfach antippen und in den
   Entwicklereinstellungen „Unbekannte Quellen“ erlauben, weil AURA nicht aus dem Play Store kommt. Dann erscheint AURA
   im Auto; Listen mit Covern, Suche und „Spiele … auf AURA“ funktionieren, auch wenn die App vorher nicht offen war.
+- [ ] Android-Widget hinzufügen: Es zeigt Cover und Titel, die Tasten wirken auch, wenn die App beendet ist, und der Text
+  bleibt im hellen wie im dunklen Design lesbar.
 - [ ] Player-Ansicht „Großes Cover“: Das Bild läuft nach unten weich aus, ohne harte Kante.
 - [ ] App-Symbol gedrückt halten: „Weitermachen“, „Zufall“ und „Suche“ haben Symbole und funktionieren, auch wenn die
   App vorher beendet war. Danach über die letzten Apps zurückkehren: Es startet nichts von selbst.

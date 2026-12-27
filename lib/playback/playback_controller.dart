@@ -119,6 +119,9 @@ final class PlaybackController extends Notifier<PlaybackState> {
   Timer? _sleepTimer;
   Future<void>? _restored;
 
+  /// Completes when what was played before the app was closed is back.
+  Future<void> get restored async => _restored;
+
   PlayerEngine get _engine => ref.read(engineProvider);
   LibraryRepository get _repository => ref.read(repositoryProvider);
   LibrarySnapshot get _library => ref.read(libraryProvider);

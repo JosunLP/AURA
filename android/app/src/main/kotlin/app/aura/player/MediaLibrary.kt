@@ -41,6 +41,7 @@ import java.util.concurrent.TimeUnit
 class MediaLibrary : FlutterPlugin, ActivityAware {
     private lateinit var context: Context
     private lateinit var channel: MethodChannel
+    private lateinit var widget: MethodChannel
     private val resolver get() = context.contentResolver
     private var activity: ActivityPluginBinding? = null
 
@@ -59,6 +60,11 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
         context = binding.applicationContext
         scanner = Executors.newSingleThreadExecutor()
         artwork = Executors.newFixedThreadPool(2)
+        widget = MethodChannel(binding.binaryMessenger, "app.aura/widget")
+        widget.setMethodCallHandler { call, result ->
+            PlayerWidget.show(context, call)
+            result.success(null)
+        }
         channel = MethodChannel(binding.binaryMessenger, "app.aura/media")
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
@@ -90,6 +96,7 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel.setMethodCallHandler(null)
+        widget.setMethodCallHandler(null)
         scanner.shutdown()
         artwork.shutdown()
     }
