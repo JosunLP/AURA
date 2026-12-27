@@ -59,6 +59,9 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
   App vorher beendet war. Danach über die letzten Apps zurückkehren: Es startet nichts von selbst.
 - [ ] Bluetooth-Kopfhörer verbinden und im Equalizer „Eigener Klang“ einschalten: Der Name stimmt, die Einstellungen
   gelten nur dort und kommen beim nächsten Verbinden wieder.
+- [ ] App-Sperre einschalten, App verlassen und zurückkehren: Es wird gefragt; im App-Umschalter ist nichts zu sehen.
+- [ ] Titel in den Tresor kopieren, dort abspielen, spulen und exportieren. Auf dem Sperrbildschirm steht kein Titel.
+- [ ] Eine Kopie über „Vom Gerät löschen“ löschen: Android fragt nach, danach ist sie weg.
 - [ ] Zwei aufeinanderfolgende Albumtitel gehen ohne Pause und ohne Blende ineinander über.
 - [ ] Ein Album in einer einzigen FLAC-Datei mit eingebettetem Cuesheet erscheint als einzelne Titel, die lückenlos
   ineinander übergehen.

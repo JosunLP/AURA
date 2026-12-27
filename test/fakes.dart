@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:aura/app_shortcuts.dart';
 import 'package:aura/library/analysis.dart';
@@ -8,6 +9,9 @@ import 'package:aura/library/tag_edit.dart';
 import 'package:aura/playback/audio_output.dart';
 import 'package:aura/playback/player_engine.dart';
 import 'package:aura/providers.dart';
+import 'package:aura/security/device_lock.dart';
+import 'package:aura/security/secrets.dart';
+import 'package:aura/security/vault.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
@@ -166,6 +170,20 @@ final class FakeSource implements MediaSource {
   final edits = <(String, Map<TagKey, String>)>[];
   bool allowsEdit = true;
 
+  final deleted = <String>[];
+  bool allowsDelete = true;
+
+  @override
+  Future<File> copyTo(ScannedFile file, Directory folder) =>
+      File('${folder.path}/${file.title}').writeAsString('content of ${file.title}');
+  @override
+  Future<bool> delete(List<ScannedFile> files) async {
+    if (!allowsDelete) return false;
+    deleted.addAll([for (final file in files) file.title]);
+    this.files = [...this.files]..removeWhere(files.contains);
+    return true;
+  }
+
   @override
   Future<bool> requestEdit(List<ScannedFile> files) async => allowsEdit;
   @override
@@ -177,6 +195,31 @@ final class FakeSource implements MediaSource {
   final coverEdits = <CoverChange?>[];
   @override
   Future<void> import(List<ImportFile> files) async {}
+}
+
+final class FakeLock implements DeviceLock {
+  bool setUp = true;
+  bool opens = true;
+  int asked = 0;
+
+  @override
+  Future<bool> isSetUp() async => setUp;
+  @override
+  Future<bool> unlock(String reason) async {
+    asked++;
+    return opens;
+  }
+}
+
+final class FakeSecrets implements Secrets {
+  final values = <String, String>{};
+
+  @override
+  Future<String?> read(String name) async => values[name];
+  @override
+  Future<void> write(String name, String value) async => values[name] = value;
+  @override
+  Future<void> delete(String name) async => values.remove(name);
 }
 
 final class TestApp {
@@ -196,11 +239,17 @@ final class TestApp {
           return analyses[uri];
         }),
         clockProvider.overrideWithValue(() => now),
+        deviceLockProvider.overrideWithValue(lock),
+        secretsProvider.overrideWithValue(secrets),
+        vaultFolderProvider.overrideWith((ref) async => vault),
         imagePickerProvider.overrideWithValue(() async => pickedImage),
       ],
     );
   }
 
+  final lock = FakeLock();
+  final secrets = FakeSecrets();
+  Directory vault = Directory('/does/not/exist');
   final listened = <String>[];
   final analyses = <String, SoundAnalysis>{};
   Uint8List? pickedImage;

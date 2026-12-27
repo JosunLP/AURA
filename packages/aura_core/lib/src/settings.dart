@@ -56,6 +56,8 @@ final class AppSettings {
     this.coverColors = true,
     this.playerLayout = PlayerLayout.classic,
     this.visualizer = true,
+    this.appLock = false,
+    this.appLockMinutes = 1,
     this.highContrast = false,
     this.uiMode = UiMode.standard,
     this.privateMode = false,
@@ -87,6 +89,8 @@ final class AppSettings {
       coverColors: read('coverColors', defaults.coverColors, (bool value) => value),
       playerLayout: read('playerLayout', defaults.playerLayout, PlayerLayout.values.byName),
       visualizer: read('visualizer', defaults.visualizer, (bool value) => value),
+      appLock: read('appLock', defaults.appLock, (bool value) => value),
+      appLockMinutes: read('appLockMinutes', defaults.appLockMinutes, (int value) => value.clamp(0, 60)),
       highContrast: read('highContrast', defaults.highContrast, (bool value) => value),
       uiMode: read('uiMode', defaults.uiMode, UiMode.values.byName),
       privateMode: read('privateMode', defaults.privateMode, (bool value) => value),
@@ -121,6 +125,10 @@ final class AppSettings {
 
   /// Whether players that have moving parts may move them.
   final bool visualizer;
+  final bool appLock;
+
+  /// How long the app may be in the background before it is locked.
+  final int appLockMinutes;
   final bool highContrast;
   final UiMode uiMode;
 
@@ -163,6 +171,8 @@ final class AppSettings {
     bool? coverColors,
     PlayerLayout? playerLayout,
     bool? visualizer,
+    bool? appLock,
+    int? appLockMinutes,
     bool? highContrast,
     UiMode? uiMode,
     bool? privateMode,
@@ -182,6 +192,8 @@ final class AppSettings {
     coverColors: coverColors ?? this.coverColors,
     playerLayout: playerLayout ?? this.playerLayout,
     visualizer: visualizer ?? this.visualizer,
+    appLock: appLock ?? this.appLock,
+    appLockMinutes: appLockMinutes ?? this.appLockMinutes,
     highContrast: highContrast ?? this.highContrast,
     uiMode: uiMode ?? this.uiMode,
     privateMode: privateMode ?? this.privateMode,
@@ -203,6 +215,8 @@ final class AppSettings {
     'coverColors': coverColors,
     'playerLayout': playerLayout.name,
     'visualizer': visualizer,
+    'appLock': appLock,
+    'appLockMinutes': appLockMinutes,
     'highContrast': highContrast,
     'uiMode': uiMode.name,
     'privateMode': privateMode,

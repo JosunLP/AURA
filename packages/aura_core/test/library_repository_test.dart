@@ -101,7 +101,9 @@ void main() {
     await repo.close();
     // Version 1 lacked these tables and this column.
     sqlite3.open(path.path)
-      ..execute('DROP TABLE bookmarks; DROP TABLE analyses; ALTER TABLE media_items DROP COLUMN start_ms; PRAGMA user_version = 1;')
+      ..execute(
+        'DROP TABLE bookmarks; DROP TABLE analyses; ALTER TABLE media_items DROP COLUMN start_ms; PRAGMA user_version = 1;',
+      )
       ..close();
 
     repo = LibraryRepository(NativeDatabase(path));

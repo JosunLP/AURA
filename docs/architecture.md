@@ -61,10 +61,19 @@ klappt es auf jeder Plattform mit jedem Format. `analyzeSound` leitet daraus Wel
 Equalizer und Lautstärke sind darin nicht enthalten. Für den laufenden Titel geschieht das nur, wenn eine Ansicht es
 zeigt, für die ganze Bibliothek nur auf Wunsch. Titel über 20 Minuten bleiben außen vor.
 
+**Tresor.** Der Tresor enthält eigene, verschlüsselte Kopien; die Originale bleiben, wo sie sind, bis die Nutzer sie
+selbst löschen. Verschlüsselt wird mit ChaCha20-Poly1305 aus dem Paket `cryptography`, in Blöcken, damit ein Titel ab
+jeder Stelle spielen kann (Format: `lib/security/vault.dart`). Der Schlüssel liegt im Schlüsselspeicher des Systems und
+verlässt das Gerät nicht. Beim Abspielen entsteht keine lesbare Datei: `LocalStreams` reicht den Inhalt über eine
+Verbindung an libmpv, die nur auf dem Gerät selbst und nur unter einer zufälligen Adresse antwortet. Grenzen: Wer das
+entsperrte Gerät in der Hand hält, während etwas aus dem Tresor läuft, sieht in der App dessen Titel; Sperrbildschirm und
+Widget nennen ihn nicht. Beim Hinzufügen und Exportieren gibt es kurz eine lesbare Kopie im privaten Ordner der App.
+
 ## Datenschutz
 
 - Release-Versionen haben unter Android **keine Internetberechtigung**; das Manifest entfernt sie auch dann, wenn eine
   Bibliothek sie anfordert.
+- Die App-Sperre schützt die Oberfläche, nicht die Dateien; das sagt auch der Text in den Einstellungen.
 - Cloud-Sicherungen der App-Daten durch Android sind ausgeschlossen.
 - Im privaten Modus werden Verlauf, Positionen und Warteschlange nicht gespeichert, und der Sperrbildschirm nennt keinen
   Titel. Bewusste Eingaben wie Favoriten werden weiterhin gespeichert.

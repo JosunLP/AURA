@@ -85,6 +85,8 @@
 	</array>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>AURA uses Face ID to unlock the app and the vault, if you turn that on.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

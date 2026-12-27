@@ -52,6 +52,9 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
     private var pendingRequest: MethodChannel.Result? = null
     private var pendingEdit: Pair<MethodChannel.Result, List<Uri>>? = null
 
+    /** What to delete once [pendingEdit] is allowed. */
+    private var pendingDeletion = emptyList<Uri>()
+
     private val permission =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_AUDIO
         else Manifest.permission.READ_EXTERNAL_STORAGE
@@ -75,6 +78,7 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
                     answer(result) { artworkOf(context, Uri.parse(call.arguments as String)) }
                 }
                 "requestEdit" -> requestEdit(result, call.arguments<List<String>>()!!.map(Uri::parse))
+                "delete" -> requestDeletion(result, call.arguments<List<String>>()!!.map(Uri::parse))
                 "copyOut" -> scanner.execute {
                     answer(result) {
                         copyOut(Uri.parse(call.argument("uri")!!), File(call.argument<String>("target")!!))
@@ -155,8 +159,8 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
     private fun mayWriteStorage() =
         context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
-    private fun requestEdit(result: MethodChannel.Result, uris: List<Uri>) {
-        finishEditRequest(false)
+    private fun requestEdit(result: MethodChannel.Result, uris: List<Uri>, deletion: Boolean = false) {
+        if (!deletion) finishEditRequest(false)
         pendingEdit = result to uris
         try {
             when {
@@ -211,8 +215,32 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
     }
 
     private fun finishEditRequest(granted: Boolean) {
-        pendingEdit?.first?.success(granted)
+        val result = pendingEdit?.first
+        val deletion = pendingDeletion
         pendingEdit = null
+        pendingDeletion = emptyList()
+        if (granted && deletion.isNotEmpty()) {
+            scanner.execute { result?.let { answer(it) { deletion.all { uri -> resolver.delete(uri, null, null) > 0 } } } }
+        } else {
+            result?.success(granted)
+        }
+    }
+
+    /** Since Android 11 the system asks and deletes in one step; before, it takes permission to change the files. */
+    private fun requestDeletion(result: MethodChannel.Result, uris: List<Uri>) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            finishEditRequest(false)
+            pendingEdit = result to uris
+            try {
+                ask(MediaStore.createDeleteRequest(resolver, uris).intentSender)
+            } catch (_: Exception) {
+                finishEditRequest(false)
+            }
+        } else {
+            finishEditRequest(false)
+            pendingDeletion = uris
+            requestEdit(result, uris, deletion = true)
+        }
     }
 
     private fun copyOut(uri: Uri, target: File): Any? {

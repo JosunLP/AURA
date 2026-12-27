@@ -40,12 +40,56 @@ abstract interface class MediaSource {
   /// Changes tags and [cover] inside the file. If this fails, the file is as it was before.
   Future<void> editTags(ScannedFile file, Map<TagKey, String> changes, {CoverChange? cover});
 
+  /// A readable copy of the file, named like it, in [folder].
+  Future<File> copyTo(ScannedFile file, Directory folder);
+
+  /// Deletes the files themselves. The system may ask the user as well; `false` if they are still there.
+  Future<bool> delete(List<ScannedFile> files);
+
   /// Whether files are copied in through [import] instead of being found on the device.
   bool get canImport;
   Future<void> import(List<ImportFile> files);
 }
 
 typedef ImportFile = ({String name, String path});
+
+/// Lets files from elsewhere, which [LocalStreams] hands out, be played like those of [_source].
+final class WithStreams implements MediaSource {
+  const WithStreams(this._source);
+
+  final MediaSource _source;
+
+  static bool _isStream(ScannedFile file) => file.uri.startsWith('http://127.0.0.1:');
+
+  @override
+  String playableUri(ScannedFile file) => _isStream(file) ? file.uri : _source.playableUri(file);
+  @override
+  Future<Uint8List?> artwork(ScannedFile file) async => _isStream(file) ? null : await _source.artwork(file);
+  @override
+  Future<Lyrics?> lyrics(ScannedFile file) async => _isStream(file) ? null : await _source.lyrics(file);
+  @override
+  Future<List<Chapter>> cueSheet(ScannedFile file) async => _isStream(file) ? const [] : await _source.cueSheet(file);
+
+  @override
+  bool get canImport => _source.canImport;
+  @override
+  Future<bool> hasAccess() => _source.hasAccess();
+  @override
+  Future<bool> requestAccess() => _source.requestAccess();
+  @override
+  Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) => _source.scan(known);
+  @override
+  Future<bool> requestEdit(List<ScannedFile> files) => _source.requestEdit(files);
+  @override
+  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes, {CoverChange? cover}) =>
+      _source.editTags(file, changes, cover: cover);
+  @override
+  Future<File> copyTo(ScannedFile file, Directory folder) => _source.copyTo(file, folder);
+  @override
+  Future<bool> delete(List<ScannedFile> files) => _source.delete(files);
+  @override
+  Future<void> import(List<ImportFile> files) => _source.import(files);
+}
 
 /// The system-wide index Android maintains; needs only the audio permission.
 final class MediaStoreSource implements MediaSource {
@@ -117,6 +161,17 @@ final class MediaStoreSource implements MediaSource {
   @override
   Future<bool> requestEdit(List<ScannedFile> files) async =>
       (await _channel.invokeMethod<bool>('requestEdit', [for (final file in files) file.uri]))!;
+
+  @override
+  Future<File> copyTo(ScannedFile file, Directory folder) async {
+    final copy = File(p.join(folder.path, p.basename(file.audioPath)));
+    await _channel.invokeMethod<void>('copyOut', {'uri': file.uri, 'target': copy.path});
+    return copy;
+  }
+
+  @override
+  Future<bool> delete(List<ScannedFile> files) async =>
+      (await _channel.invokeMethod<bool>('delete', [for (final file in files) file.uri]))!;
 
   static Future<Directory> _workFolder() async =>
       Directory(p.join((await getApplicationSupportDirectory()).path, 'tag_edit'));
@@ -271,6 +326,22 @@ final class FolderSource implements MediaSource {
       await edited.rename(path);
     } finally {
       if (await edited.exists()) await edited.delete();
+    }
+  }
+
+  @override
+  Future<File> copyTo(ScannedFile file, Directory folder) =>
+      File(_pathOf(file)).copy(p.join(folder.path, p.basename(file.audioPath)));
+
+  @override
+  Future<bool> delete(List<ScannedFile> files) async {
+    try {
+      for (final file in files) {
+        await File(_pathOf(file)).delete();
+      }
+      return true;
+    } on FileSystemException {
+      return false;
     }
   }
 

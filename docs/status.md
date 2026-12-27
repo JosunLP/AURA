@@ -9,7 +9,7 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 2 | Bedienmodi Einfach, Standard, Experte |
 | 3 | P0-Formate, Hintergrundwiedergabe, Gapless, Crossfade, Warteschlange, Wiederholen, Tempo ohne Tonhöhenänderung, Sleep-Timer mit Ausblenden, ReplayGain, Fortsetzen nach Neustart, reiner und intelligenter Zufall, Kapitel, CUE-Dateien und eingebettete Cuesheets, deren Titel ab 10 Minuten Gesamtlänge als eigene Einträge in der Bibliothek stehen, Lesezeichen, A-B-Wiederholung, „Öffnen mit“ unter Android und iOS, Songtexte aus Tags und LRC-Dateien, mitlaufend, wenn sie Zeitangaben enthalten |
 | 4 | Equalizer mit 10 Bändern und Presets, mit 31 Bändern und parametrisch (Expertenmodus), automatische Pegelkorrektur, Balance, Mono, eigener Klang je Kopfhörer oder Lautsprecher, Anzeige des tatsächlichen Audiopfads |
-| 6 | Inkrementeller Scan mit Erkennung verschobener Dateien, Alben, Künstler, Genres, Ordner, Hörbücher und Podcasts, Tag-Editor für MP3, FLAC, M4A/M4B, Ogg Vorbis, Opus, WAV und AIFF (einzeln und je Album, mit Cover), Liste doppelter Titel |
+| 6 | Inkrementeller Scan mit Erkennung verschobener Dateien, Alben, Künstler, Genres, Ordner, Hörbücher und Podcasts, Tag-Editor für MP3, FLAC, M4A/M4B, Ogg Vorbis, Opus, WAV und AIFF (einzeln und je Album, mit Cover), Liste doppelter Titel, Löschen von Dateien nach Rückfrage |
 | 7 | Fehlertolerante Suche, eigene und intelligente Playlists mit visuellem Regel-Editor, automatische Mixe |
 | – | Deutsch, Englisch und Schwedisch; Englisch für alle anderen Gerätesprachen; Sprachwahl in der App |
 | 8–10 | Themes Hell, Dunkel, AMOLED, hoher Kontrast (auch über die Systemeinstellung), fünf Akzentfarben und eine frei wählbare, Player in den Farben des Covers; Navigation, Mini-Player, Now Playing in acht Ansichten (Klassisch, Großes Cover, Kompakt, Wellenform, Audiophil, Retro, Minimalistisch, Unterwegs mit großen Tasten), abschaltbarer Visualizer, Quer- und Tablet-Layout |
@@ -19,6 +19,7 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 9, 19 | Android: Widget für den Startbildschirm mit Cover, Titel und Tasten; im privaten Modus ohne Titel |
 | 11 | Erster Start ohne Einrichtung |
 | 12 | Beschriftungen für Screenreader, 48-dp-Flächen, Kontrast und doppelte Schriftgröße automatisch getestet |
+| 13 | App-Sperre mit Gesicht, Fingerabdruck oder Gerätecode, verdeckte Vorschau im App-Umschalter, Tresor mit verschlüsselten Kopien samt Import und Export |
 | 13 | Privater Modus, Verlauf löschen, minimale Berechtigungen, keine Internetberechtigung |
 | 20 | Fortschritt je Datei, Rücksprung nach Pausen, 15 s zurück / 30 s vor, echte Restzeit |
 | 22 | Export und Import von Playlists, Lesezeichen, Favoriten, Verlauf und Einstellungen |
@@ -31,11 +32,11 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
   für Android und iOS von den Klangfiltern aus FFmpeg nur `equalizer`. Nötig wäre ein eigener Build von libmpv.
 - **Audio:** Sind unter Android mehrere Geräte zugleich verbunden, rät AURA, welches spielt (Bluetooth vor Kabel vor
   Lautsprecher).
-- **Bibliothek:** Duplikate aus der App heraus löschen, weitere Ordner und SD-Karten unter iOS bzw. ohne MediaStore.
+- **Bibliothek:** weitere Ordner und SD-Karten unter iOS bzw. ohne MediaStore.
 - **Video** (Kapitel 5).
 - **System:** Widgets unter iOS, CarPlay. Das Cover auf dem Sperrbildschirm ist
   eingebaut, aber noch auf keinem Gerät gesehen worden.
-- **Sicherheit:** App-Sperre, Tresor, SBOM.
+- **Sicherheit:** SBOM.
 - **Später:** Synchronisation, WebDAV, SMB.
 
 ## Performance

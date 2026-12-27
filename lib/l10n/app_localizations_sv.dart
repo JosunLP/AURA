@@ -563,7 +563,8 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String minutes(int count) {
-    return '$count minuter';
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count minuter', one: '1 minut');
+    return '$_temp0';
   }
 
   @override
@@ -846,7 +847,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get duplicatesHint =>
-      'De här filerna innehåller troligen samma inspelning. Bästa kvaliteten står först. AURA raderar inget; ta bort kopior i din filhanterare.';
+      'De här filerna innehåller troligen samma inspelning. Den bästa kvaliteten står först. AURA raderar inget på egen hand; varje kopia har en egen raderingsknapp.';
 
   @override
   String get duplicatesNone => 'Inga dubbletter hittades';
@@ -915,4 +916,77 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get upNext => 'Härnäst';
+
+  @override
+  String get security => 'Säkerhet';
+
+  @override
+  String get appLock => 'Applås';
+
+  @override
+  String get appLockHint =>
+      'Öppnar AURA bara med ansikte, fingeravtryck eller enhetskod och döljer appen i appväxlaren. Själva filerna kan fortfarande läsas av andra appar.';
+
+  @override
+  String get appLockUnavailable => 'Konfigurera först ett skärmlås på enheten.';
+
+  @override
+  String get appLockAfter => 'Lås när appen lämnas';
+
+  @override
+  String get immediately => 'Omedelbart';
+
+  @override
+  String get locked => 'AURA är låst';
+
+  @override
+  String get unlock => 'Lås upp';
+
+  @override
+  String get unlockReason => 'Lås upp för att fortsätta';
+
+  @override
+  String get vault => 'Valv';
+
+  @override
+  String get vaultHint => 'Krypterade kopior av filer, bara läsbara i AURA på den här enheten';
+
+  @override
+  String get vaultExplanation =>
+      'Filer i valvet kan bara öppnas här. Om AURA avinstalleras eller enheten återställs är de borta för gott: exportera det du vill behålla.';
+
+  @override
+  String get vaultEmpty => 'Valvet är tomt. Lägg till filer med plusknappen eller från en låts meny.';
+
+  @override
+  String get vaultBroken => 'Nyckeln till valvet saknas eller kan inte läsas. Filerna i det har inte ändrats.';
+
+  @override
+  String get vaultAdd => 'Lägg till filer';
+
+  @override
+  String get vaultCopy => 'Kopiera till valvet';
+
+  @override
+  String get vaultCopied => 'Kopierad till valvet. Originalfilen ligger kvar på sin plats.';
+
+  @override
+  String get vaultFailed => 'Det fungerade inte. Inget har ändrats.';
+
+  @override
+  String get export => 'Exportera';
+
+  @override
+  String get deleteFile => 'Radera från enheten';
+
+  @override
+  String deleteFileText(String name) {
+    return '”$name” raderas från enheten för gott.';
+  }
+
+  @override
+  String get deleteFailed => 'Filen raderades inte.';
+
+  @override
+  String get vaultLocked => 'Valvet är låst';
 }

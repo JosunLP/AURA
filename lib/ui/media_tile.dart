@@ -11,6 +11,7 @@ import 'collection_page.dart';
 import 'dialogs.dart';
 import 'format.dart';
 import 'tag_editor_page.dart';
+import 'vault_page.dart';
 
 /// Fixed row height for the current text size, which lets long lists scroll without measuring every row.
 double tileExtent(BuildContext context) => 40 + MediaQuery.textScalerOf(context).scale(32);
@@ -88,7 +89,11 @@ final class _ItemMenu extends ConsumerWidget {
             );
           },
         ),
-      if (canEditTags(item.file.path))
+      if (!item.isGuest && !item.file.isPassage) ...[
+        (icon: Icons.enhanced_encryption_outlined, label: l10n.vaultCopy, run: () => copyToVault(pageContext, item)),
+        (icon: Icons.delete_outline, label: l10n.deleteFile, run: () => deleteFromDevice(pageContext, item)),
+      ],
+      if (!item.isGuest && canEditTags(item.file.path))
         (icon: Icons.edit_outlined, label: l10n.tagEdit, run: () => openTagEditor(pageContext, [item])),
     ];
     return SafeArea(
@@ -142,6 +147,24 @@ final class _ItemMenu extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Deletes the file after asking. Android asks once more by itself.
+Future<void> deleteFromDevice(BuildContext context, MediaItem item) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final l10n = AppLocalizations.of(context);
+  if (!await confirmDeletion(context, title: l10n.deleteFile, text: l10n.deleteFileText(item.file.fileName))) return;
+  final deleted = await container.read(mediaSourceProvider).delete([item.file]);
+  if (deleted) {
+    final queue = container.read(playbackProvider).queue;
+    for (final (index, entry) in queue.entries.indexed) {
+      if (entry.mediaId == item.id && index != queue.index) {
+        container.read(playbackProvider.notifier).removeFromQueue(entry.uid);
+      }
+    }
+    await container.read(scanProvider.notifier).refresh();
+  }
+  if (context.mounted) showMessage(context, deleted ? l10n.done : l10n.deleteFailed);
 }
 
 Future<void> showAddToPlaylist(BuildContext context, List<int> mediaIds) async {

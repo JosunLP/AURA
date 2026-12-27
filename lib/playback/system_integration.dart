@@ -97,7 +97,7 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
     Object? onWidget;
     void publishWidget() {
       final item = container.read(currentItemProvider);
-      final private = container.read(currentSettingsProvider).privateMode;
+      final private = container.read(currentSettingsProvider).privateMode || (item?.file.isSecret ?? false);
       final state = (
         title: private && item != null ? 'AURA' : item?.title,
         artist: private ? null : item?.artist,
@@ -143,7 +143,7 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
       publishWidget();
       final item = container.read(currentItemProvider);
       // Anyone can read a lock screen, so private mode shows that something plays, but not what.
-      final private = container.read(currentSettingsProvider).privateMode;
+      final private = container.read(currentSettingsProvider).privateMode || (item?.file.isSecret ?? false);
       mediaItem.add(
         item == null
             ? null
@@ -163,7 +163,7 @@ final class _Handler extends system.BaseAudioHandler with system.SeekHandler {
       cover = null;
       publishItem();
       final item = container.read(currentItemProvider);
-      final private = container.read(currentSettingsProvider).privateMode;
+      final private = container.read(currentSettingsProvider).privateMode || (item?.file.isSecret ?? false);
       try {
         final uri = await coverFile.replace(
           private ? null : item?.id,

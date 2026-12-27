@@ -27,7 +27,7 @@ Future<void> playOpened(WidgetRef ref, OpenedFile opened) async {
     for (final item in items)
       if (item.file.uri == opened.libraryUri || item.file.audioPath == opened.libraryPath) item,
   ]..sort((a, b) => (a.file.startMs ?? 0).compareTo(b.file.startMs ?? 0));
-  await player.playItems(known.isEmpty ? [guest.welcome(opened.file)] : known);
+  await player.playItems(known.isEmpty ? guest.welcome([opened.file]) : known);
 }
 
 /// Files passed to the Android activity, including the one the app was started with.

@@ -202,7 +202,7 @@
       }
     }
   },
-  "minutes": "{count} minutes",
+  "minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "@minutes": {
     "placeholders": {
       "count": {
@@ -418,7 +418,7 @@
   "highContrast": "High contrast",
   "duplicates": "Duplicates",
   "duplicatesSubtitle": "Files with the same title, artist and length",
-  "duplicatesHint": "These files probably hold the same recording. The best quality comes first. AURA deletes nothing; to remove a copy, use your file manager.",
+  "duplicatesHint": "These files probably hold the same recording. The best quality comes first. AURA deletes nothing by itself; every copy has its own delete button.",
   "duplicatesNone": "No duplicates found",
   "cover": "Cover",
   "coverNew": "(new image)",
@@ -456,5 +456,35 @@
       }
     }
   },
-  "upNext": "Up next"
+  "upNext": "Up next",
+  "security": "Security",
+  "appLock": "App lock",
+  "appLockHint": "Opens AURA only with your face, fingerprint or device code, and hides it in the app switcher. Your files themselves stay readable for other apps.",
+  "appLockUnavailable": "Set up a screen lock on this device first.",
+  "appLockAfter": "Lock after leaving the app",
+  "immediately": "Immediately",
+  "locked": "AURA is locked",
+  "unlock": "Unlock",
+  "unlockReason": "Unlock to continue",
+  "vault": "Vault",
+  "vaultHint": "Encrypted copies of files, only readable in AURA on this device",
+  "vaultExplanation": "Files in the vault can only be opened here. If AURA is uninstalled or the device is reset, they are gone for good: export what you want to keep.",
+  "vaultEmpty": "The vault is empty. Add files with the plus button or from the menu of a song.",
+  "vaultBroken": "The key to the vault is missing or cannot be read. Its files have not been touched.",
+  "vaultAdd": "Add files",
+  "vaultCopy": "Copy to vault",
+  "vaultCopied": "Copied to the vault. The original file is still in its place.",
+  "vaultFailed": "That did not work. Nothing has been changed.",
+  "export": "Export",
+  "deleteFile": "Delete from device",
+  "deleteFileText": "“{name}” will be deleted from this device for good.",
+  "@deleteFileText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFailed": "The file was not deleted.",
+  "vaultLocked": "The vault is locked"
 }

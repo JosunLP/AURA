@@ -7,15 +7,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
 
 import '../l10n/app_localizations.dart';
 import '../library/analysis.dart';
 import '../providers.dart';
+import '../security/device_lock.dart';
 import 'dialogs.dart';
 import 'duplicates_page.dart';
 import 'now_playing_page.dart';
+import 'share.dart';
 import 'theme.dart';
+import 'vault_page.dart';
 
 final class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -158,6 +160,8 @@ final class SettingsPage extends ConsumerWidget {
               }
             },
           ),
+          _Header(l10n.security),
+          const _Security(),
           _Header(l10n.backup),
           ListTile(
             leading: const Icon(Icons.upload_file),
@@ -183,27 +187,14 @@ final class SettingsPage extends ConsumerWidget {
   }
 
   Future<void> _export(BuildContext context, WidgetRef ref) async {
-    const name = 'aura-backup.json';
-    final box = context.findRenderObject() as RenderBox?;
     final content = await ref.read(repositoryProvider).exportBackup();
-    if (Platform.isAndroid || Platform.isIOS) {
-      final file = File(p.join((await getTemporaryDirectory()).path, name));
-      await file.writeAsString(content);
-      try {
-        await SharePlus.instance.share(
-          ShareParams(
-            files: [XFile(file.path, mimeType: 'application/json')],
-            // iPads anchor the share sheet here.
-            sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & const Size(1, 1),
-          ),
-        );
-      } finally {
-        // On Android the receiving app may still be reading; the system clears the cache there.
-        if (Platform.isIOS) await file.delete();
-      }
-    } else {
-      final location = await getSaveLocation(suggestedName: name);
-      if (location != null) await File(location.path).writeAsString(content);
+    final file = File(p.join((await getTemporaryDirectory()).path, 'aura-backup.json'));
+    await file.writeAsString(content);
+    try {
+      if (context.mounted) await shareFile(context, file, mimeType: 'application/json');
+    } finally {
+      // On Android the receiving app may still be reading; the system clears the cache there.
+      if (!Platform.isAndroid) await file.delete();
     }
   }
 
@@ -327,6 +318,65 @@ final class _Analyze extends ConsumerWidget {
       title: Text(l10n.analyze),
       subtitle: Text(progress == null ? l10n.analyzeHint : l10n.analyzeProgress(progress.done, progress.total)),
       onTap: progress == null ? analyzer.start : analyzer.stop,
+    );
+  }
+}
+
+final class _Security extends ConsumerWidget {
+  const _Security();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final settings = ref.watch(currentSettingsProvider);
+    final repository = ref.read(repositoryProvider);
+    Future<void> setLock(bool on) async {
+      final lock = ref.read(deviceLockProvider);
+      if (on && !await lock.isSetUp()) {
+        if (context.mounted) showMessage(context, l10n.appLockUnavailable);
+      } else if (await lock.unlock(l10n.unlockReason)) {
+        await repository.updateSettings((s) => s.copyWith(appLock: on));
+      }
+    }
+
+    String after(int minutes) => minutes == 0 ? l10n.immediately : l10n.minutes(minutes);
+    return Column(
+      children: [
+        SwitchListTile(
+          title: Text(l10n.appLock),
+          subtitle: Text(l10n.appLockHint),
+          value: settings.appLock,
+          onChanged: setLock,
+        ),
+        if (settings.appLock)
+          ListTile(
+            title: Text(l10n.appLockAfter),
+            subtitle: Text(after(settings.appLockMinutes)),
+            onTap: () async {
+              final minutes = await showDialog<int>(
+                context: context,
+                builder: (context) => SimpleDialog(
+                  title: Text(l10n.appLockAfter),
+                  children: [
+                    for (final minutes in const [0, 1, 5, 15])
+                      SimpleDialogOption(
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                        onPressed: () => Navigator.pop(context, minutes),
+                        child: Text(after(minutes)),
+                      ),
+                  ],
+                ),
+              );
+              if (minutes != null) await repository.updateSettings((s) => s.copyWith(appLockMinutes: minutes));
+            },
+          ),
+        ListTile(
+          leading: const Icon(Icons.enhanced_encryption_outlined),
+          title: Text(l10n.vault),
+          subtitle: Text(l10n.vaultHint),
+          onTap: () => openVault(context, ref),
+        ),
+      ],
     );
   }
 }

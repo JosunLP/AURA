@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'app_shortcuts.dart';
+import 'library/local_streams.dart';
 import 'library/media_source.dart';
 import 'library/opened_files.dart';
 import 'playback/audio_output.dart';
@@ -20,6 +21,7 @@ import 'playback/playback_controller.dart';
 import 'playback/system_integration.dart';
 import 'providers.dart';
 import 'ui/app.dart';
+import 'ui/vault_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +35,7 @@ Future<void> main() async {
       repositoryProvider.overrideWithValue(
         LibraryRepository(NativeDatabase.createInBackground(File(p.join(support.path, 'library.sqlite')))),
       ),
-      mediaSourceProvider.overrideWithValue(await _mediaSource()),
+      mediaSourceProvider.overrideWithValue(WithStreams(await _mediaSource())),
       if (Platform.isAndroid) openedFilesProvider.overrideWithValue(androidOpenedFiles()),
       if (Platform.isIOS)
         openedFilesProvider.overrideWithValue(iosOpenedFiles(await getApplicationDocumentsDirectory())),
@@ -44,8 +46,12 @@ Future<void> main() async {
     ],
   );
   // Playback has to survive the app being closed from the background at any time.
-  AppLifecycleListener(onHide: () => container.read(playbackProvider.notifier).saveProgress());
+  AppLifecycleListener(
+    onHide: () => container.read(playbackProvider.notifier).saveProgress(),
+    onResume: () => container.read(localStreamsProvider).reviveIfNeeded(),
+  );
   if (isMobile) unawaited(connectToSystem(container, channelName: 'AURA', cache: await getTemporaryDirectory()));
+  unawaited(clearVaultExports());
   runApp(UncontrolledProviderScope(container: container, child: const AuraApp()));
 }
 

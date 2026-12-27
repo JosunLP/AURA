@@ -42,15 +42,19 @@ final libraryProvider = Provider<LibrarySnapshot>(
   ),
 );
 
-/// The last file opened from another app that is not in the library.
-final guestProvider = NotifierProvider<GuestNotifier, MediaItem?>(GuestNotifier.new);
+/// What can be played without being in the library, by id. Forgotten when the app ends.
+final guestProvider = NotifierProvider<GuestNotifier, Map<int, MediaItem>>(GuestNotifier.new);
 
-final class GuestNotifier extends Notifier<MediaItem?> {
+final class GuestNotifier extends Notifier<Map<int, MediaItem>> {
   @override
-  MediaItem? build() => null;
+  Map<int, MediaItem> build() => const {};
 
   /// Every guest gets its own id, so that it is not taken for the one before.
-  MediaItem welcome(ScannedFile file) => state = MediaItem(id: (state?.id ?? 0) - 1, file: file);
+  List<MediaItem> welcome(List<ScannedFile> files) {
+    final items = [for (final (i, file) in files.indexed) MediaItem(id: -state.length - i - 1, file: file)];
+    state = {...state, for (final item in items) item.id: item};
+    return items;
+  }
 }
 
 final playlistsProvider = StreamProvider<List<Playlist>>((ref) => ref.watch(repositoryProvider).watchPlaylists());

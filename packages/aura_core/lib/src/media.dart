@@ -43,6 +43,9 @@ final class ScannedFile {
   final String mimeType;
   final MediaKind kind;
 
+  /// Comes from the vault, so that its name must not appear outside of the app.
+  bool get isSecret => path.startsWith('vault:');
+
   bool get isPassage => startMs != null;
 
   /// The file itself, also for a track that is only a part of it.
@@ -77,7 +80,7 @@ final class MediaItem {
   final int addedAtMs;
   final bool missing;
 
-  /// Opened from another app and not part of the library, so nothing may be stored about it.
+  /// From another app, the vault or a server and not part of the library, so nothing may be stored about it.
   bool get isGuest => id < 0;
 
   String get title => file.title;
@@ -144,7 +147,7 @@ final class Bookmark {
 
 /// An immutable view of the library; every feature works on this rather than on the database.
 final class LibrarySnapshot {
-  LibrarySnapshot(this.items, [this._stats = const {}, this._guest]);
+  LibrarySnapshot(this.items, [this._stats = const {}, this._guests = const {}]);
 
   static final empty = LibrarySnapshot(const []);
 
@@ -152,9 +155,9 @@ final class LibrarySnapshot {
   final Map<int, MediaStats> _stats;
 
   /// Can be looked up, but does not appear among [items].
-  final MediaItem? _guest;
+  final Map<int, MediaItem> _guests;
   late final Map<int, MediaItem> _byId = {for (final item in items) item.id: item};
 
-  MediaItem? operator [](int id) => id == _guest?.id ? _guest : _byId[id];
+  MediaItem? operator [](int id) => id < 0 ? _guests[id] : _byId[id];
   MediaStats statsOf(int id) => _stats[id] ?? MediaStats.none;
 }

@@ -563,7 +563,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String minutes(int count) {
-    return '$count minutes';
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count minutes', one: '1 minute');
+    return '$_temp0';
   }
 
   @override
@@ -851,7 +852,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get duplicatesHint =>
-      'These files probably hold the same recording. The best quality comes first. AURA deletes nothing; to remove a copy, use your file manager.';
+      'These files probably hold the same recording. The best quality comes first. AURA deletes nothing by itself; every copy has its own delete button.';
 
   @override
   String get duplicatesNone => 'No duplicates found';
@@ -920,4 +921,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get upNext => 'Up next';
+
+  @override
+  String get security => 'Security';
+
+  @override
+  String get appLock => 'App lock';
+
+  @override
+  String get appLockHint =>
+      'Opens AURA only with your face, fingerprint or device code, and hides it in the app switcher. Your files themselves stay readable for other apps.';
+
+  @override
+  String get appLockUnavailable => 'Set up a screen lock on this device first.';
+
+  @override
+  String get appLockAfter => 'Lock after leaving the app';
+
+  @override
+  String get immediately => 'Immediately';
+
+  @override
+  String get locked => 'AURA is locked';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String get unlockReason => 'Unlock to continue';
+
+  @override
+  String get vault => 'Vault';
+
+  @override
+  String get vaultHint => 'Encrypted copies of files, only readable in AURA on this device';
+
+  @override
+  String get vaultExplanation =>
+      'Files in the vault can only be opened here. If AURA is uninstalled or the device is reset, they are gone for good: export what you want to keep.';
+
+  @override
+  String get vaultEmpty => 'The vault is empty. Add files with the plus button or from the menu of a song.';
+
+  @override
+  String get vaultBroken => 'The key to the vault is missing or cannot be read. Its files have not been touched.';
+
+  @override
+  String get vaultAdd => 'Add files';
+
+  @override
+  String get vaultCopy => 'Copy to vault';
+
+  @override
+  String get vaultCopied => 'Copied to the vault. The original file is still in its place.';
+
+  @override
+  String get vaultFailed => 'That did not work. Nothing has been changed.';
+
+  @override
+  String get export => 'Export';
+
+  @override
+  String get deleteFile => 'Delete from device';
+
+  @override
+  String deleteFileText(String name) {
+    return '“$name” will be deleted from this device for good.';
+  }
+
+  @override
+  String get deleteFailed => 'The file was not deleted.';
+
+  @override
+  String get vaultLocked => 'The vault is locked';
 }

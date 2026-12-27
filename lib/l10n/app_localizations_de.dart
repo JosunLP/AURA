@@ -564,7 +564,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String minutes(int count) {
-    return '$count Minuten';
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Minuten', one: '1 Minute');
+    return '$_temp0';
   }
 
   @override
@@ -853,7 +854,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get duplicatesHint =>
-      'Diese Dateien enthalten wahrscheinlich dieselbe Aufnahme. Die beste Qualität steht oben. AURA löscht nichts; Kopien entfernst du im Dateimanager.';
+      'Diese Dateien enthalten wahrscheinlich dieselbe Aufnahme. Die beste Qualität steht oben. AURA löscht nichts von sich aus; jede Kopie hat ihre eigene Löschtaste.';
 
   @override
   String get duplicatesNone => 'Keine doppelten Titel gefunden';
@@ -922,4 +923,78 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get upNext => 'Als Nächstes';
+
+  @override
+  String get security => 'Sicherheit';
+
+  @override
+  String get appLock => 'App-Sperre';
+
+  @override
+  String get appLockHint =>
+      'Öffnet AURA nur mit Gesicht, Fingerabdruck oder Gerätecode und verdeckt es im App-Umschalter. Deine Dateien selbst bleiben für andere Apps lesbar.';
+
+  @override
+  String get appLockUnavailable => 'Richte zuerst eine Displaysperre auf diesem Gerät ein.';
+
+  @override
+  String get appLockAfter => 'Nach Verlassen der App sperren';
+
+  @override
+  String get immediately => 'Sofort';
+
+  @override
+  String get locked => 'AURA ist gesperrt';
+
+  @override
+  String get unlock => 'Entsperren';
+
+  @override
+  String get unlockReason => 'Zum Fortfahren entsperren';
+
+  @override
+  String get vault => 'Tresor';
+
+  @override
+  String get vaultHint => 'Verschlüsselte Kopien von Dateien, nur mit AURA auf diesem Gerät lesbar';
+
+  @override
+  String get vaultExplanation =>
+      'Dateien im Tresor lassen sich nur hier öffnen. Wird AURA deinstalliert oder das Gerät zurückgesetzt, sind sie endgültig verloren: Exportiere, was du behalten willst.';
+
+  @override
+  String get vaultEmpty => 'Der Tresor ist leer. Füge Dateien über das Plus oder das Menü eines Titels hinzu.';
+
+  @override
+  String get vaultBroken =>
+      'Der Schlüssel des Tresors fehlt oder ist nicht lesbar. Die Dateien darin wurden nicht verändert.';
+
+  @override
+  String get vaultAdd => 'Dateien hinzufügen';
+
+  @override
+  String get vaultCopy => 'In den Tresor kopieren';
+
+  @override
+  String get vaultCopied => 'In den Tresor kopiert. Die Originaldatei liegt weiterhin an ihrem Platz.';
+
+  @override
+  String get vaultFailed => 'Das hat nicht geklappt. Es wurde nichts verändert.';
+
+  @override
+  String get export => 'Exportieren';
+
+  @override
+  String get deleteFile => 'Vom Gerät löschen';
+
+  @override
+  String deleteFileText(String name) {
+    return '„$name“ wird endgültig von diesem Gerät gelöscht.';
+  }
+
+  @override
+  String get deleteFailed => 'Die Datei wurde nicht gelöscht.';
+
+  @override
+  String get vaultLocked => 'Der Tresor ist gesperrt';
 }

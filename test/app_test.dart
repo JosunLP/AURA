@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -12,6 +13,7 @@ import 'package:aura/ui/sound_pictures.dart';
 import 'package:aura/ui/theme.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -667,6 +669,95 @@ void main() {
     await settle(tester);
     expect(find.byTooltip('Player-Ansicht'), findsNothing);
     expect(find.byType(Slider), findsOneWidget);
+  });
+
+  testWidgets('the app lock hides everything until the owner is there', (tester) async {
+    await launch(tester);
+    await tester.runAsync(() => app.repository.updateSettings((s) => s.copyWith(appLock: true, appLockMinutes: 1)));
+    await settle(tester);
+    expect(find.text('Home'), findsWidgets, reason: 'turning it on does not lock the owner out');
+    Future<void> away(Duration time) async {
+      for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      app.now = app.now.add(time);
+      for (final state in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await settle(tester);
+    }
+
+    app.lock.opens = false;
+    await away(const Duration(seconds: 30));
+    expect(find.text('AURA ist gesperrt'), findsNothing);
+    final semantics = tester.ensureSemantics();
+    await away(const Duration(minutes: 2));
+    expect(app.lock.asked, 1);
+    expect(find.text('AURA ist gesperrt'), findsOneWidget);
+    expect(find.text('Home'), findsNothing);
+    expect(find.bySemanticsLabel('Home'), findsNothing);
+    semantics.dispose();
+    app.lock.opens = true;
+    await tester.tap(find.text('Entsperren'));
+    await settle(tester);
+    expect(find.text('AURA ist gesperrt'), findsNothing);
+    expect(find.text('Home'), findsWidgets);
+  });
+
+  testWidgets('files in the vault are shown to the owner only and play without a name on the lock screen', (
+    tester,
+  ) async {
+    final folder = Directory.systemTemp.createTempSync('aura_vault_page');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
+    await launch(tester);
+    app.vault = Directory('${folder.path}/vault');
+    app.lock.opens = false;
+    await tester.tap(find.byTooltip('Einstellungen'));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text('Tresor'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.text('Tresor'));
+    await settle(tester);
+    await tester.tap(find.text('Tresor'));
+    await settle(tester);
+    expect(find.text('Der Tresor ist gesperrt'), findsOneWidget);
+    expect(find.byTooltip('Dateien hinzufügen'), findsNothing);
+    app.lock.opens = true;
+    await tester.tap(find.text('Entsperren'));
+    await settle(tester);
+    expect(find.byTooltip('Dateien hinzufügen'), findsOneWidget);
+    expect(app.secrets.values, contains('vault_key'));
+  });
+
+  testWidgets('a copy is deleted after asking, and only then', (tester) async {
+    await launch(tester);
+    Future<void> delete(String answer) async {
+      await tester.tap(find.text('Bibliothek').last);
+      await settle(tester);
+      await tester.tap(find.text('Titel'));
+      await settle(tester);
+      await tester.longPress(find.text('Blaue Stunde').last);
+      await settle(tester);
+      await tester.ensureVisible(find.text('Vom Gerät löschen'));
+      await tester.tap(find.text('Vom Gerät löschen'));
+      await settle(tester);
+      await tester.tap(find.text(answer));
+      await settle(tester);
+    }
+
+    await delete('Abbrechen');
+    expect(app.source.deleted, isEmpty);
+    app.source.allowsDelete = false;
+    await delete('Löschen');
+    expect(find.text('Die Datei wurde nicht gelöscht.'), findsOneWidget);
+    app.source.allowsDelete = true;
+    await delete('Löschen');
+    expect(app.source.deleted, ['Blaue Stunde']);
+    await settle(tester);
+    expect(app.container.read(libraryProvider).items.map((item) => item.title), isNot(contains('Blaue Stunde')));
   });
 
   testWidgets('duplicates are listed with their location and can be played', (tester) async {

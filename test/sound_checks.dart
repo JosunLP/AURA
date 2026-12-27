@@ -140,7 +140,7 @@ Future<void> checkAnalysis() async {
     final samples = File('${dir.path}/samples');
     await decode(source.path, samples);
     final bytes = samples.readAsBytesSync();
-    expect(bytes.length / 2 / analysisRate, closeTo(20, 0.1));
+    expect(bytes.length / 2 / analysisRate, closeTo(20, 0.3), reason: 'the last buffer may be missing');
     expect(analyzeSound(bytes.buffer.asInt16List(0, bytes.length ~/ 2)).bpm, closeTo(120, 1));
   } finally {
     dir.deleteSync(recursive: true);

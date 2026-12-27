@@ -1179,7 +1179,7 @@ abstract class AppLocalizations {
   /// No description provided for @minutes.
   ///
   /// In en, this message translates to:
-  /// **'{count} minutes'**
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
   String minutes(int count);
 
   /// No description provided for @deleteQuestion.
@@ -1641,7 +1641,7 @@ abstract class AppLocalizations {
   /// No description provided for @duplicatesHint.
   ///
   /// In en, this message translates to:
-  /// **'These files probably hold the same recording. The best quality comes first. AURA deletes nothing; to remove a copy, use your file manager.'**
+  /// **'These files probably hold the same recording. The best quality comes first. AURA deletes nothing by itself; every copy has its own delete button.'**
   String get duplicatesHint;
 
   /// No description provided for @duplicatesNone.
@@ -1769,6 +1769,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up next'**
   String get upNext;
+
+  /// No description provided for @security.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get security;
+
+  /// No description provided for @appLock.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLock;
+
+  /// No description provided for @appLockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens AURA only with your face, fingerprint or device code, and hides it in the app switcher. Your files themselves stay readable for other apps.'**
+  String get appLockHint;
+
+  /// No description provided for @appLockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a screen lock on this device first.'**
+  String get appLockUnavailable;
+
+  /// No description provided for @appLockAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after leaving the app'**
+  String get appLockAfter;
+
+  /// No description provided for @immediately.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get immediately;
+
+  /// No description provided for @locked.
+  ///
+  /// In en, this message translates to:
+  /// **'AURA is locked'**
+  String get locked;
+
+  /// No description provided for @unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlock;
+
+  /// No description provided for @unlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock to continue'**
+  String get unlockReason;
+
+  /// No description provided for @vault.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get vault;
+
+  /// No description provided for @vaultHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted copies of files, only readable in AURA on this device'**
+  String get vaultHint;
+
+  /// No description provided for @vaultExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Files in the vault can only be opened here. If AURA is uninstalled or the device is reset, they are gone for good: export what you want to keep.'**
+  String get vaultExplanation;
+
+  /// No description provided for @vaultEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault is empty. Add files with the plus button or from the menu of a song.'**
+  String get vaultEmpty;
+
+  /// No description provided for @vaultBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'The key to the vault is missing or cannot be read. Its files have not been touched.'**
+  String get vaultBroken;
+
+  /// No description provided for @vaultAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add files'**
+  String get vaultAdd;
+
+  /// No description provided for @vaultCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to vault'**
+  String get vaultCopy;
+
+  /// No description provided for @vaultCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to the vault. The original file is still in its place.'**
+  String get vaultCopied;
+
+  /// No description provided for @vaultFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Nothing has been changed.'**
+  String get vaultFailed;
+
+  /// No description provided for @export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get export;
+
+  /// No description provided for @deleteFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from device'**
+  String get deleteFile;
+
+  /// No description provided for @deleteFileText.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be deleted from this device for good.'**
+  String deleteFileText(String name);
+
+  /// No description provided for @deleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file was not deleted.'**
+  String get deleteFailed;
+
+  /// No description provided for @vaultLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault is locked'**
+  String get vaultLocked;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

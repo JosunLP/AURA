@@ -13,5 +13,6 @@ import UIKit
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     OpenedFiles.shared.connect(engineBridge.applicationRegistrar.messenger())
+    HiddenPreview.shared.connect(engineBridge.applicationRegistrar.messenger())
   }
 }
