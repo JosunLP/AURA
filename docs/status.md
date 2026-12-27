@@ -48,5 +48,17 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 
 ## Performance
 
-Gemessen wurde bisher nur auf einem Entwicklungsrechner, nicht auf Referenzgeräten: Die Suche in 100.000 Titeln braucht
-im 95. Perzentil rund 6 ms (Ziel < 150 ms). Alle übrigen Zielwerte aus Kapitel 18 sind noch nicht gemessen.
+Gemessen wurde bisher nur auf einem Entwicklungsrechner (Linux, Release-Build, 4 Kerne, ohne Grafikkarte) mit kurzen
+MP3-Dateien. Die Werte zeigen, dass nichts aus dem Ruder läuft; ob die Ziele aus Kapitel 18 erreicht sind, zeigen erst
+echte Geräte.
+
+| | 10.000 Titel | 100.000 Titel |
+|---|---:|---:|
+| Erster Scan | 2,4 s | 12,8 s |
+| Start bis zur Oberfläche | 0,6 s | 0,5 s |
+| Start bis zum Ende des Abgleichs im Hintergrund | 1,2 s | 5,5 s |
+| Arbeitsspeicher einschließlich der Grafikausgabe über den Prozessor | 360 MB | 500 MB |
+| Rechenzeit im Leerlauf ohne Wiedergabe | keine messbar | keine messbar |
+
+Mit 100.000 Titeln erscheint die Bibliothek nach etwa 2 s. Die Suche darin braucht im 95. Perzentil rund 6 ms
+(Ziel < 150 ms). Der Speicher liegt über dem Ziel von 180 MB, ist wegen der Grafikausgabe aber nicht vergleichbar.
