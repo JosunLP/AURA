@@ -92,15 +92,21 @@ Uint8List _tone({required int rate, required int channels, required bool rightOn
 /// mpv writes what it would send to the speaker into a file, whose middle is measured.
 Future<(double, double)> _record(File source, String filters) async {
   final output = File('${source.path}.out');
+  // ignore: avoid_print
+  void log(String step) => print('$step: $filters');
+  log('open');
   final engine = MpvEngine(
     options: {'ao': 'pcm', 'ao-pcm-file': output.path, 'ao-pcm-waveheader': 'no', 'audio-format': 'float'},
   );
   try {
     await engine.setFilters(filters);
+    log('load');
     final completed = engine.completed.first;
     await engine.load(source.path);
+    log('wait');
     await completed.timeout(const Duration(seconds: 10));
   } finally {
+    log('close');
     await engine.dispose();
   }
   final samples = output.readAsBytesSync().buffer.asFloat32List();

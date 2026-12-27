@@ -8,5 +8,9 @@ import '../test/sound_checks.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(MediaKit.ensureInitialized);
-  testWidgets('sound settings change the sound exactly as shown', (_) => checkSoundSettings());
+  testWidgets(
+    'sound settings change the sound exactly as shown',
+    (_) => checkSoundSettings(),
+    timeout: const Timeout(Duration(minutes: 5)), // there is none by default
+  );
 }
