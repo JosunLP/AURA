@@ -47,6 +47,8 @@ void main() {
     ('a.m4a', <String>[]),
     ('v.ogg', ['-c:a', 'libvorbis']),
     ('o.opus', ['-c:a', 'libopus']),
+    ('w.wav', <String>[]),
+    ('w.aiff', ['-write_id3v2', '1']),
   ]) {
     test('covers are found by FFmpeg and by AURA, and the sound survives: $name', () {
       File image(String name, String color) {
@@ -138,6 +140,8 @@ void main() {
     ('o.opus', ['-c:a', 'libopus']),
     ('end.m4a', <String>[]),
     ('start.m4b', ['-movflags', '+faststart']),
+    ('info.wav', <String>[]),
+    ('id3.aiff', ['-write_id3v2', '1']),
   ]) {
     test('changes nothing but the chosen tags: $name', () {
       final meta = File('${dir.path}/meta.txt')

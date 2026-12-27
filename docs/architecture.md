@@ -47,6 +47,9 @@ Geschrieben wird immer zuerst eine vollständige Kopie. In eigenen Ordnern erset
 Android erlaubt nur das Überschreiben an Ort und Stelle; dort bleibt das Original aufgehoben, bis alles geschrieben ist,
 und kehrt nach einem Abbruch zurück.
 
+Tags in WAV- und AIFF-Dateien liest AURA selbst (`readRiffTags`), auch unter Android: Auf den Medienindex ist dafür kein
+Verlass, und eine Änderung wäre sonst in der Bibliothek nicht zu sehen.
+
 ## Datenschutz
 
 - Release-Versionen haben unter Android **keine Internetberechtigung**; das Manifest entfernt sie auch dann, wenn eine

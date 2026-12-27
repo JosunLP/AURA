@@ -84,6 +84,44 @@ List<int> _mp4({bool headerFirst = true, bool tagged = true}) {
       : [...ftyp, ...media, ...moov(ftyp.length + 8)];
 }
 
+List<int> _chunk(String id, List<int> data, {bool aiff = false}) => [
+  ...latin1.encode(id),
+  ...aiff ? _u32(data.length) : _le(data.length),
+  ...data,
+  if (data.length.isOdd) 0,
+];
+
+List<int> _wav(List<int> chunks, {List<int> after = const []}) {
+  final content = [
+    ...latin1.encode('WAVE'),
+    ..._chunk('fmt ', List.filled(16, 1)),
+    ..._chunk('bext', _private.sublist(1)), // odd, so padded
+    ..._chunk('data', _audio),
+    ...chunks,
+  ];
+  return [...latin1.encode('RIFF'), ..._le(content.length), ...content, ...after];
+}
+
+List<int> _aiff(List<int> chunks) {
+  final content = [
+    ...latin1.encode('AIFF'),
+    ..._chunk('COMM', List.filled(18, 1), aiff: true),
+    ...chunks,
+    ..._chunk('SSND', _audio, aiff: true),
+  ];
+  return [...latin1.encode('FORM'), ..._u32(content.length), ...content];
+}
+
+List<int> _id3() {
+  final file = _mp3(3, _frame('TIT2', [0, 65], _u32), padding: 20);
+  return file.sublist(0, file.length - _audio.length);
+}
+
+List<int> _info(Map<String, List<int>> fields) => _chunk('LIST', [
+  ...latin1.encode('INFO'),
+  for (final MapEntry(:key, :value) in fields.entries) ..._chunk(key, value),
+]);
+
 final _crcTable = [for (var i = 0; i < 256; i++) _shifted(i << 24, 8)];
 
 int _shifted(int crc, int bits) =>
@@ -313,6 +351,104 @@ void main() {
     expect(_packets(result.sublist(0, result.length - second.length)), hasLength(6));
   });
 
+  test('WAV: old fields and ID3 agree, and everything else stays', () {
+    final old = _info({
+      'INAM': latin1.encode('Old'),
+      'IART': latin1.encode('Bl\u00e5'), // not UTF-8
+      'ISFT': latin1.encode('Keep'),
+      'ITRK': latin1.encode('3/12\x00'),
+      'ICRD': latin1.encode('2001-05-03'),
+    });
+    final source = _wav(old, after: [1, 2, 3]);
+    final result = edit('wav', source, {...changes, TagKey.discNumber: '2'});
+    final file = File('${dir.path}/target.wav');
+    expect(readRiffTags(file), {
+      TagKey.title: 'Neu 音',
+      TagKey.artist: 'Blå',
+      TagKey.trackNumber: '5/12',
+      TagKey.discNumber: '2',
+      TagKey.year: '2001',
+    });
+    expect(result.sublist(0, 4), latin1.encode('RIFF'));
+    expect(ByteData.sublistView(result).getUint32(4, Endian.little), result.length - 8 - 3);
+    expect(result.sublist(result.length - 3), [1, 2, 3], reason: 'what follows the last chunk');
+    expect(_contains(result, _chunk('INAM', [...utf8.encode('Neu 音'), 0])), isTrue);
+    expect(_contains(result, _chunk('ISFT', latin1.encode('Keep'))), isTrue);
+    expect(_contains(result, _chunk('ICRD', latin1.encode('2001-05-03'))), isTrue);
+    final start = source.indexOf(0x57); // WAVE
+    final untouched = _wav(const []).sublist(start);
+    expect(result.sublist(start, start + untouched.length), untouched);
+
+    final again = edit('wav', result, {TagKey.title: 'Short', TagKey.artist: ''});
+    expect(readRiffTags(file), isNot(contains(TagKey.artist)));
+    expect(readRiffTags(file)![TagKey.title], 'Short');
+    expect('ID3 '.allMatches(latin1.decode(again)), hasLength(1));
+  });
+
+  test('WAV: a file without tags gets some, and gives them back', () {
+    final plain = _wav(const []);
+    edit('wav', plain, changes);
+    expect(readRiffTags(File('${dir.path}/target.wav')), {TagKey.title: 'Neu 音', TagKey.trackNumber: '5'});
+    final tagged = File('${dir.path}/target.wav').readAsBytesSync();
+    expect(edit('wav', tagged, {TagKey.title: '', TagKey.trackNumber: ''}), plain);
+    expect(edit('wav', plain, const {}), plain);
+    expect(
+      edit(
+        'wav',
+        _wav(
+          _info({
+            'ISFT': [65, 0],
+          }),
+        ),
+        const {},
+      ),
+      _wav(
+        _info({
+          'ISFT': [65, 0],
+        }),
+      ),
+    );
+  });
+
+  test('WAV: a last chunk without padding is completed before something is added', () {
+    final complete = _wav(_chunk('note', [1, 2, 3]));
+    final bare = complete.sublist(0, complete.length - 1);
+    bare.setRange(4, 8, _le(bare.length - 8));
+    final uncounted = [...complete]..setRange(4, 8, _le(bare.length - 8));
+    final expected = edit('wav', complete, changes);
+    expect(edit('wav', bare, changes), expected);
+    expect(edit('wav', uncounted, changes), expected);
+  });
+
+  test('AIFF: old fields and ID3 agree, and everything else stays', () {
+    List<int> chunk(String id, List<int> data) => _chunk(id, data, aiff: true);
+    final mark = chunk('MARK', _private);
+    final result = edit(
+      'aiff',
+      _aiff([...chunk('NAME', latin1.encode('Old')), ...chunk('AUTH', latin1.encode('Someone')), ...mark]),
+      changes,
+    );
+    final file = File('${dir.path}/target.aiff');
+    expect(readRiffTags(file), {TagKey.title: 'Neu 音', TagKey.artist: 'Someone', TagKey.trackNumber: '5'});
+    expect(_contains(result, chunk('NAME', utf8.encode('Neu 音'))), isTrue);
+    expect(_contains(result, [...mark, ...chunk('SSND', _audio)]), isTrue);
+    expect(ByteData.sublistView(result).getUint32(4), result.length - 8);
+    expect(_contains(edit('aiff', result, {TagKey.title: ''}), latin1.encode('NAME')), isFalse);
+    expect(readRiffTags(file), {TagKey.artist: 'Someone', TagKey.trackNumber: '5'});
+  });
+
+  test('WAV and AIFF: the old size is kept where possible, and other frames stay', () {
+    final tag = _mp3(4, _frame('PRIV', _private, _safe), padding: 501);
+    final id3 = tag.sublist(0, tag.length - _audio.length);
+    final wav = _wav(_chunk('id3 ', id3));
+    final aiff = _aiff(_chunk('ID3 ', id3, aiff: true));
+    for (final (extension, source) in [('wav', wav), ('aif', aiff)]) {
+      final result = edit(extension, source, changes);
+      expect(result, hasLength(source.length));
+      expect(_contains(result, _private), isTrue);
+    }
+  });
+
   test('covers: the front is replaced, other pictures stay unless all are removed', () {
     final cover = Cover.tryParse(Uint8List.fromList([0xFF, 0xD8, 0xFF, 1, 2, 3, ...List.filled(90000, 7)]))!;
     List<int> id3(int type, String content) =>
@@ -373,7 +509,7 @@ void main() {
   });
 
   test('what cannot be edited safely is refused', () {
-    expect(canEditTags('a/b.wav'), isFalse);
+    expect(canEditTags('a/b.aac'), isFalse);
     expect(canEditTags('a/b.Mp3'), isTrue);
     final fragmented = [..._mp4(), ..._atom('moof', [])];
     final cases = {
@@ -409,6 +545,18 @@ void main() {
         ]..[66000] ^= 1,
         _vorbis(tags: _comments(['COVER=${'x' * 64470}'])).sublist(0, 66000), // cut off
       ],
+      'wav': [
+        <int>[],
+        _aiff(const []).sublist(0, 40),
+        _wav(const []).sublist(0, 400), // cut off
+        [..._wav(const [])]..setRange(4, 8, _le(0xFFFFFFFF)), // recording was interrupted
+        [..._wav(const [])]..setRange(0, 4, latin1.encode('RF64')),
+        _wav(_chunk('data', _audio)),
+        _wav([..._chunk('ID3 ', _id3()), ..._chunk('id3 ', _id3())]),
+        _wav(_chunk('ID3 ', [..._id3(), 1])),
+        _wav(_chunk('LIST', [...latin1.encode('INFOINAM'), ..._le(50), 65])),
+      ],
+      'aiff': [_aiff(_chunk('COMM', const [], aiff: true)), _aiff(const []).sublist(0, 300)],
       'm4a': [_mp4().sublist(0, 200), fragmented, _mp3(3, const [])],
     };
     for (final MapEntry(key: extension, value: contents) in cases.entries) {
@@ -433,11 +581,18 @@ void main() {
       'm4a': [_mp4(), _mp4(headerFirst: false)],
       'ogg': [_vorbis()],
       'opus': [_opus()],
+      'wav': [
+        _wav(_info({'INAM': latin1.encode('Old'), 'ITRK': latin1.encode('3/12')})),
+        _wav(_chunk('ID3 ', _id3())),
+      ],
+      'aiff': [
+        _aiff([..._chunk('NAME', latin1.encode('Old'), aiff: true), ..._chunk('ID3 ', _id3(), aiff: true)]),
+      ],
     };
     final smallCover = Cover.tryParse(Uint8List.fromList([0xFF, 0xD8, 0xFF, 0]));
     var refused = 0;
-    for (var round = 0; round < 2500; round++) {
-      final extension = samples.keys.elementAt(round % 5);
+    for (var round = 0; round < 3500; round++) {
+      final extension = samples.keys.elementAt(round % 7);
       final sample = samples[extension]!;
       final content = [...sample[random.nextInt(sample.length)]];
       for (var i = 0; i <= random.nextInt(4); i++) {
@@ -446,13 +601,16 @@ void main() {
       if (random.nextInt(4) == 0) content.length = random.nextInt(content.length);
       // With a valid checksum the damage gets past the first line of defence.
       if ((extension == 'ogg' || extension == 'opus') && round.isEven) _seal(content);
-      final cover = round % 7 < 4 ? null : CoverChange(round % 7 == 4 ? null : smallCover);
+      final cover = round % 9 < 5 ? null : CoverChange(round % 9 == 5 ? null : smallCover);
       try {
         edit(extension, content, changes, cover);
       } on UneditableFileException {
         refused++;
       }
+      final file = File('${dir.path}/source.$extension');
+      readRiffTags(file);
+      readEmbeddedLyrics(file);
     }
-    expect(refused, inInclusiveRange(100, 1400));
+    expect(refused, inInclusiveRange(200, 2500));
   });
 }

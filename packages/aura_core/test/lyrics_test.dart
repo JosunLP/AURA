@@ -88,6 +88,22 @@ void main() {
       expect(read('mp3', const [1, 2]), isNull);
     });
 
+    test('WAV', () {
+      List<int> chunk(String id, List<int> data) => [
+        ...latin1.encode(id),
+        ...Uint8List(4)..buffer.asByteData().setUint32(0, data.length, Endian.little),
+        ...data,
+        if (data.length.isOdd) 0,
+      ];
+      final chunks = [
+        ...latin1.encode('WAVE'),
+        ...chunk('fmt ', List.filled(16, 0)),
+        ...chunk('data', const [0, 0]),
+        ...chunk('id3 ', _mp3(plainFrame).sublist(0, 10 + plainFrame.length)), // without sound
+      ];
+      expect(_lines(read('wav', chunk('RIFF', chunks))), [(null, 'Blå'), (null, '音')]);
+    });
+
     test('MP3: timed lyrics are preferred, by line or by syllable', () {
       List<int> timed(List<(String, int)> pieces) => _frame('SYLT', [
         3, ...latin1.encode('eng'), 2, 1, 0, //

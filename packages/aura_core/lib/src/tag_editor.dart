@@ -8,6 +8,7 @@ import 'lyrics.dart';
 part 'cover_editor.dart';
 part 'lyrics_reader.dart';
 part 'ogg_editor.dart';
+part 'riff_editor.dart';
 
 enum TagKey { title, artist, album, albumArtist, genre, year, trackNumber, discNumber }
 
@@ -62,6 +63,7 @@ _Edit? _editorFor(String path) => switch (path.toLowerCase().split('.').last) {
   'flac' => _editFlac,
   'm4a' || 'm4b' => _editMp4,
   'ogg' || 'oga' || 'opus' => _editOgg,
+  'wav' || 'aif' || 'aiff' || 'aifc' => _editRiff,
   _ => null,
 };
 
@@ -153,17 +155,42 @@ List<_Part> _editMp3(_Reader file, Map<TagKey, String> changes, CoverChange? cov
   var tagEnd = 0;
   var frames = <_Frame>[];
   if (head.length == 10 && _ascii(head, 0, 3) == 'ID3') {
-    version = head[3];
-    if (version != 3 && version != 4) throw UneditableFileException('ID3v2.$version');
-    final flags = head[5];
-    final size = _syncsafe(head, 6);
-    tagEnd = 10 + size + (version == 4 && flags & 0x10 != 0 ? 10 : 0);
+    final tag = _readId3(file.read(0, min(10 + _syncsafe(head, 6), file.length)))!;
+    version = tag.version;
+    tagEnd = tag.end;
     if (tagEnd > file.length) throw const UneditableFileException('damaged ID3 tag');
-    frames = _readFrames(file.read(10, size), version, flags);
+    frames = tag.frames;
   } else if (head.length < 2 || head[0] != 0xFF || head[1] & 0xE0 != 0xE0) {
     throw const UneditableFileException('not an MP3 stream');
   }
+  _changeId3Text(frames, version, changes);
+  if (cover != null) _changeId3Cover(frames, version, cover);
 
+  final old = file.length - tagEnd >= 128 ? file.read(file.length - 128, 128) : null;
+  final hasV1 = old != null && _ascii(old, 0, 3) == 'TAG';
+  return [
+    _Bytes(_writeId3(frames, version, tagEnd, cover)),
+    _Copy(tagEnd, file.length - (hasV1 ? 128 : 0)),
+    if (hasV1) _Bytes(_editId3v1(old, changes)),
+  ];
+}
+
+/// The tag at the start of [data], or `null` if there is none. A footer, which counts for [end], need not be in [data].
+({int version, List<_Frame> frames, int end})? _readId3(Uint8List data) {
+  if (_ascii(data, 0, 3) != 'ID3') return null;
+  final version = data[3];
+  if (version != 3 && version != 4) throw UneditableFileException('ID3v2.$version');
+  final flags = data[5];
+  final end = 10 + _syncsafe(data, 6);
+  if (end > data.length) throw const UneditableFileException('damaged ID3 tag');
+  return (
+    version: version,
+    frames: _readFrames(Uint8List.sublistView(data, 10, end), version, flags),
+    end: end + (version == 4 && flags & 0x10 != 0 ? 10 : 0),
+  );
+}
+
+void _changeId3Text(List<_Frame> frames, int version, Map<TagKey, String> changes) {
   void replace(Set<String> ids, String id, String value) {
     final at = frames.indexWhere((frame) => ids.contains(frame.id));
     frames.removeWhere((frame) => ids.contains(frame.id));
@@ -182,9 +209,10 @@ List<_Part> _editMp3(_Reader file, Map<TagKey, String> changes, CoverChange? cov
       replace({id}, id, old == null ? value : _withTotal(value, _id3String(old)));
     }
   }
+}
 
-  if (cover != null) _changeId3Cover(frames, version, cover);
-
+/// A complete tag that takes up [oldSize] bytes where possible, which also keeps byte offsets stored elsewhere valid.
+Uint8List _writeId3(List<_Frame> frames, int version, int oldSize, CoverChange? cover) {
   final body = BytesBuilder(copy: false);
   for (final frame in frames) {
     body
@@ -193,20 +221,13 @@ List<_Part> _editMp3(_Reader file, Map<TagKey, String> changes, CoverChange? cov
       ..add([frame.flags >> 8, frame.flags & 0xFF])
       ..add(frame.data);
   }
-  // Keeping the old size where possible also keeps byte offsets stored elsewhere valid.
-  final padding = _padding(tagEnd - 10 - body.length, cover, 2048);
-  body.add(Uint8List(padding));
+  body.add(Uint8List(_padding(oldSize - 10 - body.length, cover, 2048)));
   final content = body.takeBytes();
   if (content.length >= 1 << 28) throw const UneditableFileException('ID3 tag too large');
-
-  final old = file.length - tagEnd >= 128 ? file.read(file.length - 128, 128) : null;
-  final hasV1 = old != null && _ascii(old, 0, 3) == 'TAG';
-  return [
-    _Bytes(Uint8List.fromList([0x49, 0x44, 0x33, version, 0, 0, ..._toSyncsafe(content.length)])),
-    _Bytes(content),
-    _Copy(tagEnd, file.length - (hasV1 ? 128 : 0)),
-    if (hasV1) _Bytes(_editId3v1(old, changes)),
-  ];
+  return _joined([
+    [0x49, 0x44, 0x33, version, 0, 0, ..._toSyncsafe(content.length)],
+    content,
+  ]);
 }
 
 int _syncsafe(Uint8List data, int at) {

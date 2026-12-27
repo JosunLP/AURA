@@ -68,14 +68,20 @@ final class MediaStoreSource implements MediaSource {
   Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) async {
     await _finishInterruptedEdit();
     final rows = await _channel.invokeListMethod<Map<Object?, Object?>>('scan');
-    return [for (final row in rows!) _toFile(row)];
+    final files = [for (final row in rows!) _toFile(row)];
+    if (!files.any((file) => isRiff(file.path))) return files;
+    return Isolate.run(() => [for (final file in files) withRiffTags(File(file.path), file)]);
   }
 
   @override
   String playableUri(ScannedFile file) => file.uri;
 
   @override
-  Future<Uint8List?> artwork(ScannedFile file) => _channel.invokeMethod<Uint8List>('artwork', file.uri);
+  Future<Uint8List?> artwork(ScannedFile file) async {
+    final path = file.path;
+    final cover = await _channel.invokeMethod<Uint8List>('artwork', file.uri);
+    return cover ?? (isRiff(path) ? await Isolate.run(() => readArtwork(File(path))) : null);
+  }
 
   /// Most Android versions let the app open the file itself. Where that is refused, the tags are read from a copy.
   @override
