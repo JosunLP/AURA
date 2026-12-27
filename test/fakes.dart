@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:aura/app_shortcuts.dart';
 import 'package:aura/library/media_source.dart';
 import 'package:aura/library/opened_files.dart';
 import 'package:aura/library/tag_edit.dart';
@@ -181,6 +182,7 @@ final class TestApp {
         mediaSourceProvider.overrideWithValue(source),
         engineProvider.overrideWithValue(engine),
         openedFilesProvider.overrideWithValue(opened.stream),
+        shortcutsProvider.overrideWithValue((used: shortcuts.stream, show: (titles) => shortcutTitles = titles)),
         outputProvider.overrideWith((ref) => outputs.stream),
         clockProvider.overrideWithValue(() => now),
         imagePickerProvider.overrideWithValue(() async => pickedImage),
@@ -192,6 +194,8 @@ final class TestApp {
   DateTime now = DateTime(2026, 5, 1, 9);
   final engine = FakeEngine();
   final outputs = StreamController<AudioOutput?>.broadcast();
+  final shortcuts = StreamController<AppShortcut>.broadcast();
+  Map<AppShortcut, String> shortcutTitles = {};
   final opened = StreamController<OpenedFile>.broadcast();
   final FakeSource source;
   late final LibraryRepository repository;

@@ -117,6 +117,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
   /// Files left without having made a sound since the last one that did.
   int _silentInARow = 0;
   Timer? _sleepTimer;
+  Future<void>? _restored;
 
   PlayerEngine get _engine => ref.read(engineProvider);
   LibraryRepository get _repository => ref.read(repositoryProvider);
@@ -158,7 +159,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
       ..listen(currentSettingsProvider.select((s) => s.crossfadeSeconds), (_, _) => _prepareNext())
       // The library is needed to look up the restored queue.
       ..listen(itemsProvider, (_, _) => _prepareNext());
-    Future.microtask(_restore);
+    _restored = Future.microtask(_restore);
     return const PlaybackState();
   }
 
@@ -202,6 +203,14 @@ final class PlaybackController extends Notifier<PlaybackState> {
     }
     _pausedAt = null;
     await _engine.play();
+  }
+
+  /// Goes on where playback was left, even right after the start of the app. `false` if there is nothing to go on with.
+  Future<bool> resume() async {
+    await _restored;
+    if (_current == null) return false;
+    if (!state.playing) await play();
+    return true;
   }
 
   Future<void> pause() async {

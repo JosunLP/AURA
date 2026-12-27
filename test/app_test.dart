@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:aura/app_shortcuts.dart';
 import 'package:aura/playback/playback_controller.dart';
 import 'package:aura/providers.dart';
 import 'package:aura/ui/app.dart';
@@ -228,6 +229,36 @@ void main() {
     expect(app.container.read(libraryProvider).items, hasLength(files.length));
     final session = (await tester.runAsync(app.repository.loadSession))!;
     expect(session.queue.current?.mediaId, items[1].id, reason: 'the session before the guest is kept');
+  });
+
+  testWidgets('shortcuts on the icon of the app do what they say', (tester) async {
+    await launch(tester);
+    expect(app.shortcutTitles, {
+      AppShortcut.resume: 'Weitermachen',
+      AppShortcut.shuffle: 'Zufall',
+      AppShortcut.search: 'Suche',
+    });
+    app.shortcuts.add(AppShortcut.resume);
+    await settle(tester);
+    expect(find.byType(NowPlayingPage), findsNothing, reason: 'nothing was played yet');
+
+    app.shortcuts.add(AppShortcut.shuffle);
+    await settle(tester);
+    expect(find.byType(NowPlayingPage), findsOneWidget);
+    expect(app.container.read(playbackProvider).queue.shuffle, ShuffleMode.smart);
+    unawaited(app.container.read(playbackProvider.notifier).pause());
+    await settle(tester);
+    for (var i = 0; i < 2; i++) {
+      app.shortcuts.add(AppShortcut.resume);
+      await settle(tester);
+      expect(app.container.read(playbackProvider).playing, isTrue, reason: 'it never pauses');
+    }
+
+    app.shortcuts.add(AppShortcut.search);
+    await settle(tester);
+    expect(find.byType(NowPlayingPage), findsNothing);
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a file that is a whole album in the library plays all of its tracks', (tester) async {

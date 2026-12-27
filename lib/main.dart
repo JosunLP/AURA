@@ -10,6 +10,7 @@ import 'package:media_kit/media_kit.dart' show MediaKit;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'app_shortcuts.dart';
 import 'library/media_source.dart';
 import 'library/opened_files.dart';
 import 'playback/audio_output.dart';
@@ -36,6 +37,7 @@ Future<void> main() async {
       if (Platform.isAndroid) openedFilesProvider.overrideWithValue(androidOpenedFiles()),
       if (Platform.isIOS)
         openedFilesProvider.overrideWithValue(iosOpenedFiles(await getApplicationDocumentsDirectory())),
+      if (isMobile) shortcutsProvider.overrideWithValue(systemShortcuts()),
       engineProvider.overrideWithValue(CrossfadeEngine(MpvEngine.new)),
       if (isMobile) outputProvider.overrideWith((ref) => systemOutputs()),
       if (isMobile) audioFocusProvider.overrideWithValue(() async => (await AudioSession.instance).setActive(true)),
