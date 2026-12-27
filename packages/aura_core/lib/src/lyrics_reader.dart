@@ -1,12 +1,13 @@
 part of 'tag_editor.dart';
 
-/// Lyrics stored inside an MP3, FLAC, MP4 or Ogg file, with timing where there is a choice. Blocking.
+/// Lyrics stored inside a file whose tags can be edited, with timing where there is a choice. Blocking.
 Lyrics? readEmbeddedLyrics(File file) {
   final read = switch (file.path.toLowerCase().split('.').last) {
     'mp3' => _mp3Lyrics,
     'flac' => _flacLyrics,
     'm4a' || 'm4b' => _mp4Lyrics,
     'ogg' || 'oga' || 'opus' => _oggLyrics,
+    'wav' || 'aif' || 'aiff' || 'aifc' => _riffLyrics,
     _ => null,
   };
   if (read == null) return null;
@@ -29,7 +30,11 @@ Iterable<Lyrics?> _mp3Lyrics(_Reader file) sync* {
   final head = file.read(0, 10);
   final version = head[3];
   if (_ascii(head, 0, 3) != 'ID3' || (version != 3 && version != 4)) return;
-  for (final frame in _readFrames(file.read(10, _syncsafe(head, 6)), version, head[5])) {
+  yield* _frameLyrics(_readFrames(file.read(10, _syncsafe(head, 6)), version, head[5]), version);
+}
+
+Iterable<Lyrics?> _frameLyrics(List<_Frame> frames, int version) sync* {
+  for (final frame in frames) {
     if (frame.id != 'USLT' && frame.id != 'SYLT') continue;
     final data = _frameContent(frame, version);
     if (data == null || data.length < 6) continue;

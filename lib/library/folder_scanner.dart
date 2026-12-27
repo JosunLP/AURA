@@ -63,35 +63,74 @@ Iterable<File> _listFiles(Directory directory) sync* {
 ScannedFile _describe(File file, String path, String type, int size, int modified) {
   final tags = _readTags(file);
   final genre = _text(tags?.genres.firstOrNull);
-  return ScannedFile(
-    path: path,
-    uri: path,
-    title: _text(tags?.title) ?? p.basenameWithoutExtension(path),
-    artist: _text(tags?.artist),
-    album: _text(tags?.album),
-    albumArtist: _text(tags?.albumArtist),
-    genre: genre,
-    year: switch (tags?.year?.year) {
-      final year? when year > 0 => year,
-      _ => null,
-    },
-    trackNumber: _positive(tags?.trackNumber),
-    discNumber: _positive(tags?.discNumber),
-    durationMs: tags?.duration?.inMilliseconds ?? 0,
-    sizeBytes: size,
-    modifiedAtMs: modified,
-    mimeType: type,
-    kind: switch (path) {
-      _ when _podcastFolder.hasMatch(path) || genre?.toLowerCase() == 'podcast' => MediaKind.podcast,
-      _
-          when path.toLowerCase().endsWith('.m4b') ||
-              _audiobookFolder.hasMatch(path) ||
-              const {'audiobook', 'hörbuch', 'ljudbok'}.contains(genre?.toLowerCase()) =>
-        MediaKind.audiobook,
-      _ => MediaKind.music,
-    },
+  return withRiffTags(
+    file,
+    ScannedFile(
+      path: path,
+      uri: path,
+      title: _text(tags?.title) ?? p.basenameWithoutExtension(path),
+      artist: _text(tags?.artist),
+      album: _text(tags?.album),
+      albumArtist: _text(tags?.albumArtist),
+      genre: genre,
+      year: switch (tags?.year?.year) {
+        final year? when year > 0 => year,
+        _ => null,
+      },
+      trackNumber: _positive(tags?.trackNumber),
+      discNumber: _positive(tags?.discNumber),
+      durationMs: tags?.duration?.inMilliseconds ?? 0,
+      sizeBytes: size,
+      modifiedAtMs: modified,
+      mimeType: type,
+      kind: switch (path) {
+        _ when _podcastFolder.hasMatch(path) || genre?.toLowerCase() == 'podcast' => MediaKind.podcast,
+        _
+            when path.toLowerCase().endsWith('.m4b') ||
+                _audiobookFolder.hasMatch(path) ||
+                const {'audiobook', 'hörbuch', 'ljudbok'}.contains(genre?.toLowerCase()) =>
+          MediaKind.audiobook,
+        _ => MediaKind.music,
+      },
+    ),
   );
 }
+
+/// Neither Android nor the library used here reads everything from WAV and AIFF files. [scanned] is returned as it is
+/// for other formats, and if [file] cannot be read.
+ScannedFile withRiffTags(File file, ScannedFile scanned) {
+  if (!isRiff(scanned.path)) return scanned;
+  final Map<TagKey, String>? tags;
+  try {
+    tags = readRiffTags(file);
+  } on FileSystemException {
+    return scanned;
+  }
+  if (tags == null) return scanned;
+  int? number(TagKey key) => _positive(int.tryParse(tags![key]?.split('/').first.trim() ?? ''));
+  final genre = tags[TagKey.genre];
+  return ScannedFile(
+    path: scanned.path,
+    uri: scanned.uri,
+    title: tags[TagKey.title] ?? p.basenameWithoutExtension(scanned.path),
+    artist: tags[TagKey.artist],
+    album: tags[TagKey.album] ?? scanned.album,
+    albumArtist: tags[TagKey.albumArtist],
+    // Old tags may have a number instead of a name.
+    genre: genre == null || RegExp(r'^\(?\d').hasMatch(genre) ? scanned.genre : genre,
+    composer: scanned.composer,
+    year: number(TagKey.year),
+    trackNumber: number(TagKey.trackNumber),
+    discNumber: number(TagKey.discNumber),
+    durationMs: scanned.durationMs,
+    sizeBytes: scanned.sizeBytes,
+    modifiedAtMs: scanned.modifiedAtMs,
+    mimeType: scanned.mimeType,
+    kind: scanned.kind,
+  );
+}
+
+bool isRiff(String path) => const {'.wav', '.aif', '.aiff', '.aifc'}.contains(p.extension(path).toLowerCase());
 
 /// Tags are untrusted input: whatever goes wrong with them must not keep a file out of the library.
 AudioMetadata? _readTags(File file, {bool withImage = false}) {

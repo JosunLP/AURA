@@ -17,5 +17,13 @@ export 'src/settings.dart';
 export 'src/shuffle.dart';
 export 'src/smart_playlist.dart';
 export 'src/tag_editor.dart'
-    show Cover, CoverChange, TagKey, UneditableFileException, canEditTags, copyWithTags, readEmbeddedLyrics;
+    show
+        Cover,
+        CoverChange,
+        TagKey,
+        UneditableFileException,
+        canEditTags,
+        copyWithTags,
+        readEmbeddedLyrics,
+        readRiffTags;
 export 'src/text_folding.dart' show fold;

@@ -16,7 +16,7 @@ exportieren, die App deinstallieren und neu installieren. Der Testschlüssel ist
 ## Vorbereiten
 
 Für den Tag-Editor **Kopien** von zwei oder drei Titeln in einen eigenen Ordner legen, am besten je eine MP3-, FLAC-,
-M4A- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schreiben ist auf echten Geräten noch ungeprüft.
+M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schreiben ist auf echten Geräten noch ungeprüft.
 
 ## Prüfen
 
@@ -35,6 +35,8 @@ M4A- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schreiben 
 - [ ] Den gerade laufenden Titel bearbeiten: Die Wiedergabe geht an derselben Stelle weiter.
 - [ ] Ein Cover wählen: Das neue Bild erscheint in der Bibliothek und auf dem Sperrbildschirm.
 - [ ] Das Cover wieder entfernen.
+- [ ] Titel und Cover einer WAV-Datei ändern: Beides erscheint in der Bibliothek. (Unter Android 10 bleibt dort der alte
+  Titel stehen, weil Apps die Datei nicht selbst lesen dürfen.)
 - [ ] Ein Album über den Stift bearbeiten: Alle Kopien sind geändert.
 
 ### 3. „Öffnen mit“
