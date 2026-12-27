@@ -58,6 +58,7 @@ final class AppSettings {
     this.visualizer = true,
     this.appLock = false,
     this.appLockMinutes = 1,
+    this.videoGestures = true,
     this.highContrast = false,
     this.uiMode = UiMode.standard,
     this.privateMode = false,
@@ -91,6 +92,7 @@ final class AppSettings {
       visualizer: read('visualizer', defaults.visualizer, (bool value) => value),
       appLock: read('appLock', defaults.appLock, (bool value) => value),
       appLockMinutes: read('appLockMinutes', defaults.appLockMinutes, (int value) => value.clamp(0, 60)),
+      videoGestures: read('videoGestures', defaults.videoGestures, (bool value) => value),
       highContrast: read('highContrast', defaults.highContrast, (bool value) => value),
       uiMode: read('uiMode', defaults.uiMode, UiMode.values.byName),
       privateMode: read('privateMode', defaults.privateMode, (bool value) => value),
@@ -129,6 +131,7 @@ final class AppSettings {
 
   /// How long the app may be in the background before it is locked.
   final int appLockMinutes;
+  final bool videoGestures;
   final bool highContrast;
   final UiMode uiMode;
 
@@ -173,6 +176,7 @@ final class AppSettings {
     bool? visualizer,
     bool? appLock,
     int? appLockMinutes,
+    bool? videoGestures,
     bool? highContrast,
     UiMode? uiMode,
     bool? privateMode,
@@ -194,6 +198,7 @@ final class AppSettings {
     visualizer: visualizer ?? this.visualizer,
     appLock: appLock ?? this.appLock,
     appLockMinutes: appLockMinutes ?? this.appLockMinutes,
+    videoGestures: videoGestures ?? this.videoGestures,
     highContrast: highContrast ?? this.highContrast,
     uiMode: uiMode ?? this.uiMode,
     privateMode: privateMode ?? this.privateMode,
@@ -217,6 +222,7 @@ final class AppSettings {
     'visualizer': visualizer,
     'appLock': appLock,
     'appLockMinutes': appLockMinutes,
+    'videoGestures': videoGestures,
     'highContrast': highContrast,
     'uiMode': uiMode.name,
     'privateMode': privateMode,

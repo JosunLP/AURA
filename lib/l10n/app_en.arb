@@ -486,5 +486,46 @@
     }
   },
   "deleteFailed": "The file was not deleted.",
-  "vaultLocked": "The vault is locked"
+  "vaultLocked": "The vault is locked",
+  "videos": "Videos",
+  "videoAccess": "Show videos",
+  "videoAccessHint": "To find videos on this device, AURA needs access to them. It is asked for separately and is not needed for music.",
+  "videosNone": "No videos found",
+  "videoGestures": "Gestures in videos",
+  "videoGesturesHint": "Double tap: 10 seconds back or forward · swipe sideways: seek · swipe up or down: brightness on the left, volume on the right · two fingers: zoom · hold: double speed",
+  "videoLock": "Lock screen",
+  "videoUnlock": "Unlock screen",
+  "videoFloat": "Picture in picture",
+  "videoRotate": "Rotate",
+  "videoFill": "Fill screen",
+  "videoFit": "Show whole picture",
+  "videoStretch": "Stretch",
+  "videoControls": "Show or hide controls",
+  "tracks": "Audio and subtitles",
+  "audioTracks": "Audio track",
+  "subtitles": "Subtitles",
+  "subtitlesFile": "From a file",
+  "none": "None",
+  "track": "Track {number}",
+  "@track": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "audioDelay": "Audio delay",
+  "subtitleDelay": "Subtitle delay",
+  "secondsPrecise": "{seconds} s",
+  "@secondsPrecise": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "earlier": "Earlier",
+  "later": "Later",
+  "brightness": "Brightness",
+  "volume": "Volume"
 }

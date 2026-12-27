@@ -50,9 +50,9 @@ Future<void> importFiles(WidgetRef ref) async {
   final files = await openFiles(
     acceptedTypeGroups: [
       XTypeGroup(
-        label: 'Audio',
-        extensions: [for (final extension in audioTypes.keys) extension.substring(1)],
-        uniformTypeIdentifiers: const ['public.audio'],
+        label: 'Audio, Video',
+        extensions: [for (final extension in audioTypes.keys.followedBy(videoTypes.keys)) extension.substring(1)],
+        uniformTypeIdentifiers: const ['public.audio', 'public.movie', 'org.matroska.mkv', 'org.webmproject.webm'],
       ),
     ],
   );

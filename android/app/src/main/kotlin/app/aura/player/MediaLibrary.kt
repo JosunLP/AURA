@@ -18,6 +18,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
 import android.provider.MediaStore.Audio.Media
+import android.provider.MediaStore.Video.Media as Video
 import android.util.Size
 import androidx.annotation.RequiresApi
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -49,7 +50,7 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
     private lateinit var scanner: ExecutorService
     private lateinit var artwork: ExecutorService
     private val main = Handler(Looper.getMainLooper())
-    private var pendingRequest: MethodChannel.Result? = null
+    private var pendingRequest: Pair<MethodChannel.Result, String>? = null
     private var pendingEdit: Pair<MethodChannel.Result, List<Uri>>? = null
 
     /** What to delete once [pendingEdit] is allowed. */
@@ -57,6 +58,11 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
 
     private val permission =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_AUDIO
+        else Manifest.permission.READ_EXTERNAL_STORAGE
+
+    /** Before Android 13 there was only one for everything. */
+    private val videoPermission =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_VIDEO
         else Manifest.permission.READ_EXTERNAL_STORAGE
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -72,8 +78,10 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "hasAccess" -> result.success(hasAccess())
-                "requestAccess" -> requestAccess(result)
-                "scan" -> scanner.execute { answer(result) { scan() } }
+                "requestAccess" -> requestAccess(result, permission)
+                "hasVideoAccess" -> result.success(has(videoPermission))
+                "requestVideoAccess" -> requestAccess(result, videoPermission)
+                "scan" -> scanner.execute { answer(result) { scan() + if (has(videoPermission)) scanVideos() else emptyList() } }
                 "artwork" -> artwork.execute {
                     answer(result) { artworkOf(context, Uri.parse(call.arguments as String)) }
                 }
@@ -129,18 +137,21 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
         }
     }
 
-    private fun hasAccess() = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+    private fun has(permission: String) =
+        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
-    private fun requestAccess(result: MethodChannel.Result) {
-        if (hasAccess()) return result.success(true)
+    private fun hasAccess() = has(permission)
+
+    private fun requestAccess(result: MethodChannel.Result, permission: String) {
+        if (has(permission)) return result.success(true)
         val activity = activity?.activity ?: return result.success(false)
         finishAccessRequest()
-        pendingRequest = result
+        pendingRequest = result to permission
         activity.requestPermissions(arrayOf(permission), REQUEST_CODE)
     }
 
     private fun finishAccessRequest() {
-        pendingRequest?.success(hasAccess())
+        pendingRequest?.let { (result, permission) -> result.success(has(permission)) }
         pendingRequest = null
     }
 
@@ -325,6 +336,34 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
                 )
             }
             files
+        }
+    }
+
+    @Suppress("DEPRECATION") // As above.
+    private fun scanVideos(): List<Map<String, Any?>> {
+        val columns = arrayOf(
+            Video._ID, Video.DATA, Video.TITLE, Video.DURATION, Video.SIZE, Video.DATE_MODIFIED, Video.MIME_TYPE,
+        )
+        val cursor = resolver.query(Video.EXTERNAL_CONTENT_URI, columns, null, null, null) ?: return emptyList()
+        return cursor.use {
+            buildList {
+                while (it.moveToNext()) {
+                    val path = it.text(Video.DATA) ?: continue
+                    val uri = ContentUris.withAppendedId(Video.EXTERNAL_CONTENT_URI, it.number(Video._ID)!!)
+                    add(
+                        mapOf(
+                            "path" to path,
+                            "uri" to uri.toString(),
+                            "title" to (it.text(Video.TITLE) ?: path.substringAfterLast('/').substringBeforeLast('.')),
+                            "duration" to (it.number(Video.DURATION) ?: 0),
+                            "size" to (it.number(Video.SIZE) ?: 0),
+                            "modified" to (it.number(Video.DATE_MODIFIED) ?: 0) * 1000,
+                            "mime" to (it.text(Video.MIME_TYPE) ?: ""),
+                            "kind" to "video",
+                        ),
+                    )
+                }
+            }
         }
     }
 

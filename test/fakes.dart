@@ -148,6 +148,11 @@ final class FakeSource implements MediaSource {
   Future<bool> hasAccess() async => access;
   @override
   Future<bool> requestAccess() async => access = true;
+  bool videoAccess = true;
+  @override
+  Future<bool> hasVideoAccess() async => videoAccess;
+  @override
+  Future<bool> requestVideoAccess() async => videoAccess = true;
   @override
   Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) async {
     scans++;

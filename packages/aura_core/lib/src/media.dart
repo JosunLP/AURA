@@ -1,4 +1,4 @@
-enum MediaKind { music, audiobook, podcast }
+enum MediaKind { music, audiobook, podcast, video }
 
 /// What a platform scanner reports about one file, or about one track of it. [path] identifies it; [uri] is how to
 /// open the file and may change.

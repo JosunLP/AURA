@@ -760,6 +760,83 @@ void main() {
     expect(app.container.read(libraryProvider).items.map((item) => item.title), isNot(contains('Blaue Stunde')));
   });
 
+  testWidgets('a video has a player of its own, whose gestures can be switched off', (tester) async {
+    const film = 'Urlaub';
+    await launch(
+      tester,
+      library: [
+        ...files,
+        testFile(film, kind: MediaKind.video),
+      ],
+      size: const Size(740, 360),
+    );
+    await tester.tap(find.text('Bibliothek').last);
+    await settle(tester);
+    await tester.ensureVisible(find.text('Videos'));
+    await tester.tap(find.text('Videos'));
+    await settle(tester);
+    await tester.tap(find.text(film));
+    await settle(tester);
+    expect(find.byTooltip('Bildschirm sperren'), findsOneWidget);
+    for (final mix in Mix.values) {
+      expect(app.container.read(mixProvider(mix)).map((item) => item.title), isNot(contains(film)));
+    }
+
+    Future<void> doubleTap() async {
+      for (var i = 0; i < 2; i++) {
+        await tester.tapAt(const Offset(700, 120));
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      await settle(tester);
+    }
+
+    await doubleTap();
+    expect(app.engine.log.last, 'seek 10');
+    await tester.dragFrom(const Offset(200, 120), const Offset(370, 0));
+    await settle(tester);
+    expect(app.engine.log.last, startsWith('seek 5'));
+    await tester.runAsync(() => app.repository.updateSettings((s) => s.copyWith(videoGestures: false)));
+    await settle(tester);
+    final before = app.engine.log.length;
+    await doubleTap();
+    expect(app.engine.log, hasLength(before));
+
+    await tester.pump(const Duration(seconds: 1));
+    if (find.byTooltip('Bildschirm sperren').evaluate().isEmpty) await tester.tapAt(const Offset(700, 120));
+    await settle(tester);
+    await tester.ensureVisible(find.byTooltip('Bildschirm sperren'));
+    await tester.tap(find.byTooltip('Bildschirm sperren'));
+    await settle(tester);
+    expect(find.byTooltip('Bildschirm sperren'), findsNothing);
+    await tester.tap(find.text('Bildschirm entsperren'));
+    await settle(tester);
+    expect(find.byTooltip('Bildschirm sperren'), findsOneWidget);
+    await tester.tap(find.byTooltip('Schließen'));
+    await settle(tester);
+  });
+
+  for (final (size, textScale) in [
+    (const Size(320, 568), 1.0),
+    (const Size(320, 568), 2.0),
+    (const Size(740, 360), 2.0),
+  ]) {
+    testWidgets('the video player fits $size at text scale $textScale', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final film = testFile('Ein Film mit einem besonders langen Titel', kind: MediaKind.video);
+      await launch(tester, library: [film], size: size, textScale: textScale);
+      await app.container.read(playbackProvider.notifier).playItems(app.container.read(videosProvider));
+      app.shortcuts.add(AppShortcut.resume);
+      await settle(tester);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await tester.ensureVisible(find.byTooltip('Ton und Untertitel'));
+      await tester.tap(find.byTooltip('Ton und Untertitel'));
+      await settle(tester);
+      expect(find.text('Tonspur'), findsOneWidget);
+      semantics.dispose();
+    });
+  }
+
   testWidgets('duplicates are listed with their location and can be played', (tester) async {
     final song = testFile('Blaue Stunde', artist: 'Müller');
     await launch(

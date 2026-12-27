@@ -9,6 +9,7 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 2 | Bedienmodi Einfach, Standard, Experte |
 | 3 | P0-Formate, Hintergrundwiedergabe, Gapless, Crossfade, Warteschlange, Wiederholen, Tempo ohne Tonhöhenänderung, Sleep-Timer mit Ausblenden, ReplayGain, Fortsetzen nach Neustart, reiner und intelligenter Zufall, Kapitel, CUE-Dateien und eingebettete Cuesheets, deren Titel ab 10 Minuten Gesamtlänge als eigene Einträge in der Bibliothek stehen, Lesezeichen, A-B-Wiederholung, „Öffnen mit“ unter Android und iOS, Songtexte aus Tags und LRC-Dateien, mitlaufend, wenn sie Zeitangaben enthalten |
 | 4 | Equalizer mit 10 Bändern und Presets, mit 31 Bändern und parametrisch (Expertenmodus), automatische Pegelkorrektur, Balance, Mono, eigener Klang je Kopfhörer oder Lautsprecher, Anzeige des tatsächlichen Audiopfads |
+| 5 | Videos (MP4, MKV, MOV, WebM, AVI, MPEG, TS, FLV) in derselben Warteschlange wie Musik, mit Ton im Hintergrund, Fortsetzen, Kapiteln, mehreren Ton- und Untertitelspuren, Untertiteln aus Dateien, Verzögerung für beide, Zoom, Drehen, Bildschirmsperre, Bild im Bild (Android) und Gesten, die sich abschalten lassen |
 | 6 | Inkrementeller Scan mit Erkennung verschobener Dateien, Alben, Künstler, Genres, Ordner, Hörbücher und Podcasts, Tag-Editor für MP3, FLAC, M4A/M4B, Ogg Vorbis, Opus, WAV und AIFF (einzeln und je Album, mit Cover), Liste doppelter Titel, Löschen von Dateien nach Rückfrage |
 | 7 | Fehlertolerante Suche, eigene und intelligente Playlists mit visuellem Regel-Editor, automatische Mixe |
 | – | Deutsch, Englisch und Schwedisch; Englisch für alle anderen Gerätesprachen; Sprachwahl in der App |
@@ -33,7 +34,8 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 - **Audio:** Sind unter Android mehrere Geräte zugleich verbunden, rät AURA, welches spielt (Bluetooth vor Kabel vor
   Lautsprecher).
 - **Bibliothek:** weitere Ordner und SD-Karten unter iOS bzw. ohne MediaStore.
-- **Video** (Kapitel 5).
+- **Video:** Bild im Bild unter iOS (das ginge nur mit dem Systemplayer), Vorschaubilder beim Spulen; HDR und 4K sind
+  ungeprüft.
 - **System:** Widgets unter iOS, CarPlay. Das Cover auf dem Sperrbildschirm ist
   eingebaut, aber noch auf keinem Gerät gesehen worden.
 - **Sicherheit:** SBOM.

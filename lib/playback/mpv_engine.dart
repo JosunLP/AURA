@@ -4,11 +4,13 @@ import 'dart:math';
 
 import 'package:aura_core/aura_core.dart' show Chapter, ReplayGainMode;
 import 'package:media_kit/media_kit.dart';
+import 'package:media_kit_video/media_kit_video.dart' show VideoController;
 
 import 'player_engine.dart';
+import 'video.dart';
 
 /// [PlayerEngine] on top of libmpv, which brings the same decoders to every platform.
-final class MpvEngine implements PlayerEngine {
+final class MpvEngine implements PlayerEngine, VideoPlayback {
   MpvEngine({Map<String, String> options = const {}}) {
     _subscriptions = [
       _player.stream.playlist.listen(_onPlaylist),
@@ -19,6 +21,7 @@ final class MpvEngine implements PlayerEngine {
       'gapless-audio': 'weak', // reopens the output only when the audio format changes
       'prefetch-playlist': 'yes',
       'cache-on-disk': 'no',
+      'audio-display': 'no', // a cover is no video
       'ytdl': 'no',
       'load-scripts': 'no',
       ...options,
@@ -260,6 +263,63 @@ final class MpvEngine implements PlayerEngine {
       outputFormat: await read('audio-out-params/format'),
       outputDriver: await read('current-ao'),
     );
+  }
+
+  VideoController? _video;
+
+  @override
+  VideoController showVideo() {
+    final video = _video ??= VideoController(_player);
+    unawaited(_player.setVideoTrack(VideoTrack.auto()));
+    return video;
+  }
+
+  @override
+  Future<void> hideVideo() async {
+    if (_video != null) await _player.setVideoTrack(VideoTrack.no());
+  }
+
+  @override
+  Future<List<MediaTrack>> tracks() async {
+    if (!await _opened()) return const [];
+    final json = await _native.getProperty('track-list');
+    return [
+      for (final track in json.isEmpty ? const <Object?>[] : jsonDecode(json) as List)
+        if (track case {'id': final int id, 'type': final String type} when type == 'audio' || type == 'sub')
+          (
+            type: type == 'audio' ? TrackType.audio : TrackType.subtitles,
+            id: '$id',
+            title: track['title'] as String?,
+            language: track['lang'] as String?,
+            selected: track['selected'] == true,
+          ),
+    ];
+  }
+
+  @override
+  Future<void> selectTrack(TrackType type, String? id) => switch (type) {
+    TrackType.audio => _player.setAudioTrack(id == null ? AudioTrack.no() : AudioTrack(id, null, null)),
+    TrackType.subtitles => _player.setSubtitleTrack(id == null ? SubtitleTrack.no() : SubtitleTrack(id, null, null)),
+  };
+
+  @override
+  Future<void> addSubtitles(String content, {String? title}) =>
+      _player.setSubtitleTrack(SubtitleTrack.data(content, title: title));
+
+  @override
+  Future<void> resetTracks() async {
+    for (final type in TrackType.values) {
+      await setDelay(type, Duration.zero);
+    }
+    await _player.setAudioTrack(AudioTrack.auto());
+    await _player.setSubtitleTrack(SubtitleTrack.auto());
+  }
+
+  @override
+  Future<void> setDelay(TrackType type, Duration delay) async {
+    await _ready;
+    final property = type == TrackType.audio ? 'audio-delay' : 'sub-delay';
+    await _native.setProperty(property, '${delay.inMilliseconds / 1000}');
   }
 
   @override

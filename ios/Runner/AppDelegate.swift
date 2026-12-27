@@ -14,5 +14,6 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     OpenedFiles.shared.connect(engineBridge.applicationRegistrar.messenger())
     HiddenPreview.shared.connect(engineBridge.applicationRegistrar.messenger())
+    ScreenControl.shared.connect(engineBridge.applicationRegistrar.messenger())
   }
 }

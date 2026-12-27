@@ -20,6 +20,10 @@ abstract interface class MediaSource {
   /// Asks for access, only ever as a direct result of a user action.
   Future<bool> requestAccess();
 
+  /// The same for videos, which [scan] only lists if they may be seen.
+  Future<bool> hasVideoAccess();
+  Future<bool> requestVideoAccess();
+
   /// Complete listing. [known] files, by path, may be reused where they did not change.
   Future<List<ScannedFile>> scan(Map<String, ScannedFile> known);
 
@@ -77,6 +81,10 @@ final class WithStreams implements MediaSource {
   @override
   Future<bool> requestAccess() => _source.requestAccess();
   @override
+  Future<bool> hasVideoAccess() => _source.hasVideoAccess();
+  @override
+  Future<bool> requestVideoAccess() => _source.requestVideoAccess();
+  @override
   Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) => _source.scan(known);
   @override
   Future<bool> requestEdit(List<ScannedFile> files) => _source.requestEdit(files);
@@ -108,6 +116,12 @@ final class MediaStoreSource implements MediaSource {
 
   @override
   Future<bool> requestAccess() async => (await _channel.invokeMethod<bool>('requestAccess'))!;
+
+  @override
+  Future<bool> hasVideoAccess() async => (await _channel.invokeMethod<bool>('hasVideoAccess'))!;
+
+  @override
+  Future<bool> requestVideoAccess() async => (await _channel.invokeMethod<bool>('requestVideoAccess'))!;
 
   @override
   Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) async {
@@ -272,6 +286,12 @@ final class FolderSource implements MediaSource {
 
   @override
   Future<bool> requestAccess() => root.exists();
+
+  @override
+  Future<bool> hasVideoAccess() async => true;
+
+  @override
+  Future<bool> requestVideoAccess() async => true;
 
   @override
   Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) {

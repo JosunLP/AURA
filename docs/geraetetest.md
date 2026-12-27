@@ -59,6 +59,8 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
   App vorher beendet war. Danach über die letzten Apps zurückkehren: Es startet nichts von selbst.
 - [ ] Bluetooth-Kopfhörer verbinden und im Equalizer „Eigener Klang“ einschalten: Der Name stimmt, die Einstellungen
   gelten nur dort und kommen beim nächsten Verbinden wieder.
+- [ ] Bibliothek → Videos: Android fragt erst hier nach Zugriff. Ein Video läuft flüssig, auch in 4K, falls vorhanden.
+- [ ] Video: Drehen, Bild im Bild, Gesten für Helligkeit und Lautstärke, Ton bei ausgeschaltetem Bildschirm.
 - [ ] App-Sperre einschalten, App verlassen und zurückkehren: Es wird gefragt; im App-Umschalter ist nichts zu sehen.
 - [ ] Titel in den Tresor kopieren, dort abspielen, spulen und exportieren. Auf dem Sperrbildschirm steht kein Titel.
 - [ ] Eine Kopie über „Vom Gerät löschen“ löschen: Android fragt nach, danach ist sie weg.

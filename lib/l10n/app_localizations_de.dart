@@ -997,4 +997,91 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get vaultLocked => 'Der Tresor ist gesperrt';
+
+  @override
+  String get videos => 'Videos';
+
+  @override
+  String get videoAccess => 'Videos anzeigen';
+
+  @override
+  String get videoAccessHint =>
+      'Um Videos auf diesem Gerät zu finden, braucht AURA Zugriff darauf. Er wird eigens erfragt und ist für Musik nicht nötig.';
+
+  @override
+  String get videosNone => 'Keine Videos gefunden';
+
+  @override
+  String get videoGestures => 'Gesten im Video';
+
+  @override
+  String get videoGesturesHint =>
+      'Doppeltippen: 10 Sekunden zurück oder vor · seitlich wischen: spulen · auf und ab wischen: links Helligkeit, rechts Lautstärke · zwei Finger: Zoom · halten: doppeltes Tempo';
+
+  @override
+  String get videoLock => 'Bildschirm sperren';
+
+  @override
+  String get videoUnlock => 'Bildschirm entsperren';
+
+  @override
+  String get videoFloat => 'Bild im Bild';
+
+  @override
+  String get videoRotate => 'Drehen';
+
+  @override
+  String get videoFill => 'Bildschirm füllen';
+
+  @override
+  String get videoFit => 'Ganzes Bild zeigen';
+
+  @override
+  String get videoStretch => 'Strecken';
+
+  @override
+  String get videoControls => 'Bedienelemente ein- oder ausblenden';
+
+  @override
+  String get tracks => 'Ton und Untertitel';
+
+  @override
+  String get audioTracks => 'Tonspur';
+
+  @override
+  String get subtitles => 'Untertitel';
+
+  @override
+  String get subtitlesFile => 'Aus einer Datei';
+
+  @override
+  String get none => 'Keine';
+
+  @override
+  String track(String number) {
+    return 'Spur $number';
+  }
+
+  @override
+  String get audioDelay => 'Tonverzögerung';
+
+  @override
+  String get subtitleDelay => 'Untertitelverzögerung';
+
+  @override
+  String secondsPrecise(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get earlier => 'Früher';
+
+  @override
+  String get later => 'Später';
+
+  @override
+  String get brightness => 'Helligkeit';
+
+  @override
+  String get volume => 'Lautstärke';
 }

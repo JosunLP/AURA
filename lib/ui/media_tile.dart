@@ -31,7 +31,13 @@ final class MediaTile extends ConsumerWidget {
       selected: current,
       leading: Artwork(item, size: 48),
       title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text([artistOf(item, l10n), ?item.album].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(
+        item.file.kind == MediaKind.video && item.artist == null
+            ? formatDuration(item.file.duration)
+            : [artistOf(item, l10n), ?item.album].join(' · '),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       trailing: IconButton(
         icon: const Icon(Icons.more_vert),
         tooltip: l10n.more,

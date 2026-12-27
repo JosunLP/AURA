@@ -65,7 +65,10 @@ final class Artwork extends ConsumerWidget {
               : LayoutBuilder(
                   builder: (context, constraints) {
                     final pixels = (constraints.biggest.longestSide * MediaQuery.devicePixelRatioOf(context)).ceil();
-                    final placeholder = _Placeholder(seed: (item.album ?? item.title).hashCode);
+                    final placeholder = _Placeholder(
+                      seed: (item.album ?? item.title).hashCode,
+                      icon: item.file.kind == MediaKind.video ? Icons.movie_outlined : Icons.music_note,
+                    );
                     return FutureBuilder(
                       key: ValueKey(item.id),
                       future: ref.watch(artworkCacheProvider).of(item.file),
@@ -94,8 +97,9 @@ final class Artwork extends ConsumerWidget {
 }
 
 final class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.seed});
+  const _Placeholder({required this.seed, this.icon = Icons.music_note});
 
+  final IconData icon;
   final int seed;
 
   @override
@@ -114,7 +118,7 @@ final class _Placeholder extends StatelessWidget {
       child: FractionallySizedBox(
         widthFactor: 0.45,
         heightFactor: 0.45,
-        child: FittedBox(child: Icon(Icons.music_note, color: Colors.white.withValues(alpha: 0.75))),
+        child: FittedBox(child: Icon(icon, color: Colors.white.withValues(alpha: 0.75))),
       ),
     );
   }

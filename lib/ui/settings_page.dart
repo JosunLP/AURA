@@ -125,6 +125,12 @@ final class SettingsPage extends ConsumerWidget {
             onChanged: (value) => update((s) => s.copyWith(rewindAfterPause: value)),
           ),
           SwitchListTile(
+            title: Text(l10n.videoGestures),
+            subtitle: Text(l10n.videoGesturesHint),
+            value: settings.videoGestures,
+            onChanged: (value) => update((s) => s.copyWith(videoGestures: value)),
+          ),
+          SwitchListTile(
             title: Text(l10n.mono),
             subtitle: Text(l10n.monoHint),
             value: ref.watch(soundProvider.select((s) => s.mono)),

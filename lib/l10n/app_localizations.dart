@@ -1907,6 +1907,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The vault is locked'**
   String get vaultLocked;
+
+  /// No description provided for @videos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get videos;
+
+  /// No description provided for @videoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show videos'**
+  String get videoAccess;
+
+  /// No description provided for @videoAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To find videos on this device, AURA needs access to them. It is asked for separately and is not needed for music.'**
+  String get videoAccessHint;
+
+  /// No description provided for @videosNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No videos found'**
+  String get videosNone;
+
+  /// No description provided for @videoGestures.
+  ///
+  /// In en, this message translates to:
+  /// **'Gestures in videos'**
+  String get videoGestures;
+
+  /// No description provided for @videoGesturesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Double tap: 10 seconds back or forward · swipe sideways: seek · swipe up or down: brightness on the left, volume on the right · two fingers: zoom · hold: double speed'**
+  String get videoGesturesHint;
+
+  /// No description provided for @videoLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock screen'**
+  String get videoLock;
+
+  /// No description provided for @videoUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock screen'**
+  String get videoUnlock;
+
+  /// No description provided for @videoFloat.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture in picture'**
+  String get videoFloat;
+
+  /// No description provided for @videoRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get videoRotate;
+
+  /// No description provided for @videoFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill screen'**
+  String get videoFill;
+
+  /// No description provided for @videoFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Show whole picture'**
+  String get videoFit;
+
+  /// No description provided for @videoStretch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch'**
+  String get videoStretch;
+
+  /// No description provided for @videoControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide controls'**
+  String get videoControls;
+
+  /// No description provided for @tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio and subtitles'**
+  String get tracks;
+
+  /// No description provided for @audioTracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio track'**
+  String get audioTracks;
+
+  /// No description provided for @subtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get subtitles;
+
+  /// No description provided for @subtitlesFile.
+  ///
+  /// In en, this message translates to:
+  /// **'From a file'**
+  String get subtitlesFile;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
+
+  /// No description provided for @track.
+  ///
+  /// In en, this message translates to:
+  /// **'Track {number}'**
+  String track(String number);
+
+  /// No description provided for @audioDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio delay'**
+  String get audioDelay;
+
+  /// No description provided for @subtitleDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle delay'**
+  String get subtitleDelay;
+
+  /// No description provided for @secondsPrecise.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String secondsPrecise(String seconds);
+
+  /// No description provided for @earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get earlier;
+
+  /// No description provided for @later.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get later;
+
+  /// No description provided for @brightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get brightness;
+
+  /// No description provided for @volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volume;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

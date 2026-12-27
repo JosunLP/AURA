@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:aura_core/aura_core.dart' show Chapter, ReplayGainMode;
+import 'package:media_kit_video/media_kit_video.dart' show VideoController;
 
 import 'player_engine.dart';
+import 'video.dart';
 
 /// Lets the end of one file overlap with the beginning of the next, by means of a second engine that only exists
 /// once it is needed. Transitions without a fade are left to a single engine, which joins them without a gap.
-final class CrossfadeEngine implements PlayerEngine {
+final class CrossfadeEngine implements PlayerEngine, VideoPlayback {
   CrossfadeEngine(this._create) {
     _active = _open();
   }
@@ -250,6 +252,23 @@ final class CrossfadeEngine implements PlayerEngine {
 
   @override
   Future<AudioPath> describe() => _active.describe();
+
+  VideoPlayback get _video => _active as VideoPlayback;
+
+  @override
+  VideoController showVideo() => _video.showVideo();
+  @override
+  Future<void> hideVideo() => _video.hideVideo();
+  @override
+  Future<List<MediaTrack>> tracks() => _video.tracks();
+  @override
+  Future<void> selectTrack(TrackType type, String? id) => _video.selectTrack(type, id);
+  @override
+  Future<void> addSubtitles(String content, {String? title}) => _video.addSubtitles(content, title: title);
+  @override
+  Future<void> resetTracks() => _video.resetTracks();
+  @override
+  Future<void> setDelay(TrackType type, Duration delay) => _video.setDelay(type, delay);
 
   @override
   Future<void> dispose() async {

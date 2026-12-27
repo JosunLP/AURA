@@ -57,3 +57,38 @@ final class HiddenPreview {
     curtain = nil
   }
 }
+
+/// The brightness of the screen. iOS cannot show a video of this player in a small window.
+final class ScreenControl {
+  static let shared = ScreenControl()
+
+  private var channel: FlutterMethodChannel?
+
+  /// To be restored when the video is left.
+  private var original: CGFloat?
+
+  func connect(_ messenger: FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(name: "app.aura/screen", binaryMessenger: messenger)
+    channel?.setMethodCallHandler { [weak self] call, result in
+      switch call.method {
+      case "canFloat": result(false)
+      case "float": result(nil)
+      case "brightness": result(Double(UIScreen.main.brightness))
+      case "setBrightness":
+        self?.setBrightness((call.arguments as? Double).map { CGFloat($0) })
+        result(nil)
+      default: result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private func setBrightness(_ value: CGFloat?) {
+    if let value {
+      if original == nil { original = UIScreen.main.brightness }
+      UIScreen.main.brightness = value
+    } else if let original {
+      UIScreen.main.brightness = original
+      self.original = nil
+    }
+  }
+}

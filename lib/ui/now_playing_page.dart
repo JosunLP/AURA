@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:aura_core/aura_core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:media_kit_video/media_kit_video.dart';
 
 import '../l10n/app_localizations.dart';
 import '../playback/playback_controller.dart';
+import '../playback/player_engine.dart';
+import '../playback/video.dart';
 import '../providers.dart';
 import 'artwork.dart';
 import 'audio_info_sheet.dart';
@@ -16,6 +22,10 @@ import 'marks_sheet.dart';
 import 'media_tile.dart';
 import 'queue_sheet.dart';
 import 'sound_pictures.dart';
+import 'theme.dart';
+import 'tracks_sheet.dart';
+
+part 'video_view.dart';
 
 const _playerRoute = 'player';
 
@@ -53,6 +63,7 @@ final class NowPlayingPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final item = ref.watch(currentItemProvider);
+    if (item != null && item.file.kind == MediaKind.video) return _VideoView(item, key: ValueKey(item.id));
     final (layout, mode) = ref.watch(currentSettingsProvider.select((s) => (s.playerLayout, s.uiMode)));
     final overCover = layout == PlayerLayout.artwork && item != null;
     // On a cover of any colour, only a background of their own keeps the buttons visible.
@@ -603,9 +614,10 @@ final class _Transport extends ConsumerWidget {
 }
 
 final class _Extras extends ConsumerWidget {
-  const _Extras(this.item);
+  const _Extras(this.item, {this.more = const []});
 
   final MediaItem item;
+  final List<Widget> more;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -621,6 +633,7 @@ final class _Extras extends ConsumerWidget {
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
+          ...more,
           if (mode != UiMode.simple || spoken)
             TextButton(
               onPressed: () => _chooseSpeed(context, ref),

@@ -989,4 +989,91 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get vaultLocked => 'Valvet är låst';
+
+  @override
+  String get videos => 'Videor';
+
+  @override
+  String get videoAccess => 'Visa videor';
+
+  @override
+  String get videoAccessHint =>
+      'För att hitta videor på enheten behöver AURA åtkomst till dem. Den begärs separat och behövs inte för musik.';
+
+  @override
+  String get videosNone => 'Inga videor hittades';
+
+  @override
+  String get videoGestures => 'Gester i videor';
+
+  @override
+  String get videoGesturesHint =>
+      'Dubbeltryck: 10 sekunder bakåt eller framåt · svep i sidled: spola · svep upp eller ner: ljusstyrka till vänster, volym till höger · två fingrar: zoom · håll: dubbel hastighet';
+
+  @override
+  String get videoLock => 'Lås skärmen';
+
+  @override
+  String get videoUnlock => 'Lås upp skärmen';
+
+  @override
+  String get videoFloat => 'Bild i bild';
+
+  @override
+  String get videoRotate => 'Rotera';
+
+  @override
+  String get videoFill => 'Fyll skärmen';
+
+  @override
+  String get videoFit => 'Visa hela bilden';
+
+  @override
+  String get videoStretch => 'Sträck ut';
+
+  @override
+  String get videoControls => 'Visa eller dölj kontroller';
+
+  @override
+  String get tracks => 'Ljud och undertexter';
+
+  @override
+  String get audioTracks => 'Ljudspår';
+
+  @override
+  String get subtitles => 'Undertexter';
+
+  @override
+  String get subtitlesFile => 'Från en fil';
+
+  @override
+  String get none => 'Inga';
+
+  @override
+  String track(String number) {
+    return 'Spår $number';
+  }
+
+  @override
+  String get audioDelay => 'Ljudfördröjning';
+
+  @override
+  String get subtitleDelay => 'Undertextfördröjning';
+
+  @override
+  String secondsPrecise(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get earlier => 'Tidigare';
+
+  @override
+  String get later => 'Senare';
+
+  @override
+  String get brightness => 'Ljusstyrka';
+
+  @override
+  String get volume => 'Volym';
 }

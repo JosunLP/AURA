@@ -69,9 +69,19 @@ final songsProvider = Provider<List<MediaItem>>(
 );
 
 final spokenProvider = Provider<List<MediaGroup>>((ref) {
-  final items = (ref.watch(itemsProvider).value ?? const []).where((item) => item.file.kind != MediaKind.music);
+  final items = (ref.watch(itemsProvider).value ?? const []).where(
+    (item) => item.file.kind == MediaKind.audiobook || item.file.kind == MediaKind.podcast,
+  );
   return groupItems(items, GroupKind.album);
 });
+
+final videosProvider = Provider<List<MediaItem>>(
+  (ref) =>
+      sortedByTitle((ref.watch(itemsProvider).value ?? const []).where((item) => item.file.kind == MediaKind.video)),
+);
+
+/// Whether videos on the device can be found. Asked for apart from music, as not everybody wants that.
+final videoAccessProvider = FutureProvider<bool>((ref) => ref.watch(mediaSourceProvider).hasVideoAccess());
 
 final groupsProvider = Provider.family<List<MediaGroup>, GroupKind>((ref, kind) {
   final items = ref.watch(itemsProvider).value ?? const <MediaItem>[];

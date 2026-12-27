@@ -994,4 +994,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultLocked => 'The vault is locked';
+
+  @override
+  String get videos => 'Videos';
+
+  @override
+  String get videoAccess => 'Show videos';
+
+  @override
+  String get videoAccessHint =>
+      'To find videos on this device, AURA needs access to them. It is asked for separately and is not needed for music.';
+
+  @override
+  String get videosNone => 'No videos found';
+
+  @override
+  String get videoGestures => 'Gestures in videos';
+
+  @override
+  String get videoGesturesHint =>
+      'Double tap: 10 seconds back or forward · swipe sideways: seek · swipe up or down: brightness on the left, volume on the right · two fingers: zoom · hold: double speed';
+
+  @override
+  String get videoLock => 'Lock screen';
+
+  @override
+  String get videoUnlock => 'Unlock screen';
+
+  @override
+  String get videoFloat => 'Picture in picture';
+
+  @override
+  String get videoRotate => 'Rotate';
+
+  @override
+  String get videoFill => 'Fill screen';
+
+  @override
+  String get videoFit => 'Show whole picture';
+
+  @override
+  String get videoStretch => 'Stretch';
+
+  @override
+  String get videoControls => 'Show or hide controls';
+
+  @override
+  String get tracks => 'Audio and subtitles';
+
+  @override
+  String get audioTracks => 'Audio track';
+
+  @override
+  String get subtitles => 'Subtitles';
+
+  @override
+  String get subtitlesFile => 'From a file';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String track(String number) {
+    return 'Track $number';
+  }
+
+  @override
+  String get audioDelay => 'Audio delay';
+
+  @override
+  String get subtitleDelay => 'Subtitle delay';
+
+  @override
+  String secondsPrecise(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get earlier => 'Earlier';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get brightness => 'Brightness';
+
+  @override
+  String get volume => 'Volume';
 }

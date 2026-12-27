@@ -61,6 +61,11 @@ klappt es auf jeder Plattform mit jedem Format. `analyzeSound` leitet daraus Wel
 Equalizer und Lautstärke sind darin nicht enthalten. Für den laufenden Titel geschieht das nur, wenn eine Ansicht es
 zeigt, für die ganze Bibliothek nur auf Wunsch. Titel über 20 Minuten bleiben außen vor.
 
+**Videos sind Einträge wie alle anderen.** Sie laufen durch dieselbe Warteschlange und dieselbe Engine; der Player zeigt
+nur zusätzlich ein Bild (`VideoPlayback`). Dadurch gelten Sleep-Timer, Lesezeichen, Fortsetzen und Sperrbildschirm ohne
+eigenen Code. Bilder werden nur dekodiert, solange sie jemand sieht. In Mixen und intelligenten Playlists kommen Videos
+nicht vor. Android fragt für sie eine eigene Berechtigung ab, und zwar erst im Bereich „Videos“.
+
 **Tresor.** Der Tresor enthält eigene, verschlüsselte Kopien; die Originale bleiben, wo sie sind, bis die Nutzer sie
 selbst löschen. Verschlüsselt wird mit ChaCha20-Poly1305 aus dem Paket `cryptography`, in Blöcken, damit ein Titel ab
 jeder Stelle spielen kann (Format: `lib/security/vault.dart`). Der Schlüssel liegt im Schlüsselspeicher des Systems und

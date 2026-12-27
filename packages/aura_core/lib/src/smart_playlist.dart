@@ -182,7 +182,9 @@ final class SmartDefinition {
   List<MediaItem> evaluate(LibrarySnapshot library, {required int nowMs, Random? random}) {
     var matches = [
       for (final item in library.items)
-        if (library.statsOf(item.id) case final stats when !stats.excluded && rule.matches(item, stats, nowMs)) item,
+        // A mix is for listening; videos have a place of their own.
+        if (item.file.kind != MediaKind.video)
+          if (library.statsOf(item.id) case final stats when !stats.excluded && rule.matches(item, stats, nowMs)) item,
     ];
     int Function(MediaItem, MediaItem) descending(int Function(MediaItem) key) =>
         (a, b) => key(b).compareTo(key(a));
