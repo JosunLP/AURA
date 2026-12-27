@@ -51,69 +51,293 @@ final class NowPlayingPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final item = ref.watch(currentItemProvider);
-    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
-    final cover = Center(child: AspectRatio(aspectRatio: 1, child: Artwork(item, radius: 20)));
+    final (layout, mode) = ref.watch(currentSettingsProvider.select((s) => (s.playerLayout, s.uiMode)));
+    final overCover = layout == PlayerLayout.artwork && item != null;
+    // On a cover of any colour, only a background of their own keeps the buttons visible.
+    final style = overCover
+        ? IconButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.8))
+        : null;
     return Scaffold(
+      extendBodyBehindAppBar: overCover,
       appBar: AppBar(
+        backgroundColor: overCover ? Colors.transparent : null,
+        scrolledUnderElevation: overCover ? 0 : null,
         leading: IconButton(
           icon: const Icon(Icons.keyboard_arrow_down),
+          style: style,
           tooltip: l10n.close,
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(l10n.nowPlaying, style: Theme.of(context).textTheme.titleMedium),
+        title: overCover ? null : Text(l10n.nowPlaying, style: Theme.of(context).textTheme.titleMedium),
         centerTitle: true,
         actions: [
           if (item != null) ...[
-            IconButton(
-              icon: const Icon(Icons.lyrics_outlined),
-              tooltip: l10n.lyrics,
-              onPressed: () => openLyrics(context),
-            ),
-            if (!item.isGuest)
+            if (layout != PlayerLayout.driving)
+              IconButton(
+                icon: const Icon(Icons.lyrics_outlined),
+                style: style,
+                tooltip: l10n.lyrics,
+                onPressed: () => openLyrics(context),
+              ),
+            // Always there where it is the way back.
+            if (mode != UiMode.simple || layout != PlayerLayout.classic)
+              IconButton(
+                icon: const Icon(Icons.style_outlined),
+                style: style,
+                tooltip: l10n.playerLayout,
+                onPressed: () => _chooseLayout(context, ref),
+              ),
+            if (!item.isGuest && layout != PlayerLayout.driving)
               IconButton(
                 icon: const Icon(Icons.more_horiz),
+                style: style,
                 tooltip: l10n.more,
                 onPressed: () => showItemMenu(context, item),
               ),
           ],
         ],
       ),
-      body: SafeArea(
-        child: item == null
-            ? const SizedBox.shrink()
-            : Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                child: landscape
-                    ? Row(
-                        children: [
-                          Expanded(child: cover),
-                          const SizedBox(width: 24),
-                          Expanded(
-                            child: Center(child: SingleChildScrollView(child: _Controls(item))),
-                          ),
-                        ],
-                      )
-                    // With large text the cover gives way first, then the controls scroll.
-                    : LayoutBuilder(
-                        builder: (context, constraints) => Column(
-                          children: [
-                            Expanded(child: cover),
-                            const SizedBox(height: 16),
-                            ConstrainedBox(
-                              constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.8),
-                              child: SingleChildScrollView(child: _Controls(item)),
-                            ),
-                          ],
-                        ),
-                      ),
+      body: item == null
+          ? const SizedBox.shrink()
+          : switch (layout) {
+              PlayerLayout.classic => _WithCover(item),
+              PlayerLayout.artwork => _WithCover(item, large: true),
+              PlayerLayout.minimal => _Minimal(item),
+              PlayerLayout.driving => _Driving(item),
+            },
+    );
+  }
+}
+
+const _margin = EdgeInsets.fromLTRB(20, 8, 20, 8);
+
+/// The cover with everything else below or, in landscape, beside it. A [large] one reaches the edges of the screen.
+final class _WithCover extends StatelessWidget {
+  const _WithCover(this.item, {this.large = false});
+
+  final MediaItem item;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final surface = Theme.of(context).colorScheme.surface;
+    final cover = large
+        ? Stack(
+            fit: StackFit.expand,
+            children: [
+              Artwork(item, radius: 0),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.center,
+                    end: landscape ? AlignmentDirectional.centerEnd : Alignment.bottomCenter,
+                    colors: [surface.withValues(alpha: 0), surface],
+                  ),
+                ),
               ),
+            ],
+          )
+        : Center(child: AspectRatio(aspectRatio: 1, child: Artwork(item, radius: 20)));
+    final controls = SingleChildScrollView(child: _Controls(item));
+    final content = landscape
+        ? Row(
+            children: [
+              Expanded(child: cover),
+              const SizedBox(width: 24),
+              Expanded(
+                child: large
+                    ? SafeArea(
+                        left: false,
+                        minimum: const EdgeInsets.only(right: 20),
+                        child: Center(child: controls),
+                      )
+                    : Center(child: controls),
+              ),
+            ],
+          )
+        // With large text the cover gives way first, then the controls scroll.
+        : LayoutBuilder(
+            builder: (context, constraints) => Column(
+              children: [
+                Expanded(child: cover),
+                const SizedBox(height: 16),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.8),
+                  child: large ? SafeArea(top: false, minimum: _margin, child: controls) : controls,
+                ),
+              ],
+            ),
+          );
+    return large
+        ? content
+        : SafeArea(
+            child: Padding(padding: _margin, child: content),
+          );
+  }
+}
+
+/// Only what is playing and what controls it.
+final class _Minimal extends StatelessWidget {
+  const _Minimal(this.item);
+
+  final MediaItem item;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Center(
+      child: SingleChildScrollView(
+        padding: _margin,
+        child: Column(
+          children: [
+            _LargeTitle(item, maxLines: 4),
+            const SizedBox(height: 32),
+            const _ChapterName(),
+            const _SeekBar(),
+            const SizedBox(height: 8),
+            _Transport(item),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Buttons that can be hit without looking, and nothing that can be hit by mistake.
+final class _Driving extends ConsumerWidget {
+  const _Driving(this.item);
+
+  final MediaItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final playing = ref.watch(playbackProvider.select((state) => state.playing));
+    final player = ref.read(playbackProvider.notifier);
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final spoken = item.file.kind != MediaKind.music;
+
+    Widget button(IconData icon, String label, VoidCallback onPressed, {bool primary = false}) {
+      final style = FilledButton.styleFrom(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        padding: const EdgeInsets.all(12),
+      );
+      final child = SizedBox.expand(
+        child: FittedBox(child: Icon(icon, semanticLabel: label)),
+      );
+      return primary
+          ? FilledButton(style: style, onPressed: onPressed, child: child)
+          : FilledButton.tonal(style: style, onPressed: onPressed, child: child);
+    }
+
+    final back = button(
+      spoken ? Icons.replay : Icons.skip_previous,
+      spoken ? l10n.back15 : l10n.previous,
+      spoken ? () => player.seekBy(const Duration(seconds: -15)) : player.previousChapter,
+    );
+    final toggle = button(
+      playing ? Icons.pause : Icons.play_arrow,
+      playing ? l10n.pause : l10n.play,
+      player.toggle,
+      primary: true,
+    );
+    final forward = button(
+      spoken ? Icons.forward_30 : Icons.skip_next,
+      spoken ? l10n.forward30 : l10n.next,
+      spoken ? () => player.seekBy(const Duration(seconds: 30)) : player.nextChapter,
+    );
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            _LargeTitle(item, maxLines: landscape ? 1 : 2),
+            const SizedBox(height: 16),
+            if (landscape)
+              Expanded(
+                child: Row(
+                  spacing: 16,
+                  children: [
+                    Expanded(child: back),
+                    Expanded(child: toggle),
+                    Expanded(child: forward),
+                  ],
+                ),
+              )
+            else ...[
+              Expanded(flex: 3, child: toggle),
+              const SizedBox(height: 16),
+              Expanded(
+                flex: 2,
+                child: Row(
+                  spacing: 16,
+                  children: [
+                    Expanded(child: back),
+                    Expanded(child: forward),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
 }
 
-final class _Controls extends ConsumerWidget {
+final class _LargeTitle extends StatelessWidget {
+  const _LargeTitle(this.item, {required this.maxLines});
+
+  final MediaItem item;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        Text(
+          item.title,
+          style: text.headlineMedium,
+          textAlign: TextAlign.center,
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          artistOf(item, AppLocalizations.of(context)),
+          style: text.titleLarge,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
+}
+
+final class _Controls extends StatelessWidget {
   const _Controls(this.item);
+
+  final MediaItem item;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _Title(item),
+      const SizedBox(height: 8),
+      const _ChapterName(),
+      const _SeekBar(),
+      _Transport(item),
+      const SizedBox(height: 8),
+      _Extras(item),
+    ],
+  );
+}
+
+final class _Title extends ConsumerWidget {
+  const _Title(this.item);
 
   final MediaItem item;
 
@@ -121,145 +345,155 @@ final class _Controls extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final favorite = ref.watch(libraryProvider.select((library) => library.statsOf(item.id).favorite));
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(item.title, style: theme.textTheme.headlineSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+              const SizedBox(height: 2),
+              Text(
+                artistOf(item, l10n),
+                style: theme.textTheme.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (item.album != null)
+                Text(
+                  item.album!,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
+          ),
+        ),
+        if (!item.isGuest)
+          IconButton(
+            icon: Icon(favorite ? Icons.favorite : Icons.favorite_border),
+            color: favorite ? theme.colorScheme.primary : null,
+            isSelected: favorite,
+            tooltip: favorite ? l10n.removeFavorite : l10n.addFavorite,
+            onPressed: () => ref.read(repositoryProvider).setFavorite(item.id, !favorite),
+          ),
+      ],
+    );
+  }
+}
+
+final class _Transport extends ConsumerWidget {
+  const _Transport(this.item);
+
+  final MediaItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(playbackProvider);
     final player = ref.read(playbackProvider.notifier);
-    final mode = ref.watch(currentSettingsProvider.select((s) => s.uiMode));
-    final favorite = ref.watch(libraryProvider.select((library) => library.statsOf(item.id).favorite));
     final spoken = item.file.kind != MediaKind.music;
-    final activeColor = theme.colorScheme.primary;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    final activeColor = Theme.of(context).colorScheme.primary;
+    return _FittedRow(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item.title, style: theme.textTheme.headlineSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 2),
-                  Text(
-                    artistOf(item, l10n),
-                    style: theme.textTheme.titleMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (item.album != null)
-                    Text(
-                      item.album!,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                ],
-              ),
-            ),
-            if (!item.isGuest)
-              IconButton(
-                icon: Icon(favorite ? Icons.favorite : Icons.favorite_border),
-                color: favorite ? activeColor : null,
-                isSelected: favorite,
-                tooltip: favorite ? l10n.removeFavorite : l10n.addFavorite,
-                onPressed: () => ref.read(repositoryProvider).setFavorite(item.id, !favorite),
-              ),
-          ],
+        if (spoken)
+          IconButton(icon: const Icon(Icons.skip_previous), tooltip: l10n.previous, onPressed: player.previousChapter)
+        else
+          IconButton(
+            icon: Icon(state.queue.shuffle == ShuffleMode.smart ? Icons.shuffle_on_outlined : Icons.shuffle),
+            color: state.queue.shuffle == ShuffleMode.off ? null : activeColor,
+            tooltip: switch (state.queue.shuffle) {
+              ShuffleMode.off => l10n.shuffleOff,
+              ShuffleMode.random => l10n.shuffleRandom,
+              ShuffleMode.smart => l10n.shuffleSmart,
+            },
+            onPressed: () => player.setShuffle(_following(ShuffleMode.values, state.queue.shuffle)),
+          ),
+        IconButton(
+          icon: Icon(spoken ? Icons.replay : Icons.skip_previous),
+          iconSize: 36,
+          tooltip: spoken ? l10n.back15 : l10n.previous,
+          onPressed: spoken ? () => player.seekBy(const Duration(seconds: -15)) : player.previousChapter,
         ),
-        const SizedBox(height: 8),
-        const _ChapterName(),
-        const _SeekBar(),
-        _FittedRow(
-          children: [
-            if (spoken)
-              IconButton(
-                icon: const Icon(Icons.skip_previous),
-                tooltip: l10n.previous,
-                onPressed: player.previousChapter,
-              )
-            else
-              IconButton(
-                icon: Icon(state.queue.shuffle == ShuffleMode.smart ? Icons.shuffle_on_outlined : Icons.shuffle),
-                color: state.queue.shuffle == ShuffleMode.off ? null : activeColor,
-                tooltip: switch (state.queue.shuffle) {
-                  ShuffleMode.off => l10n.shuffleOff,
-                  ShuffleMode.random => l10n.shuffleRandom,
-                  ShuffleMode.smart => l10n.shuffleSmart,
-                },
-                onPressed: () => player.setShuffle(_following(ShuffleMode.values, state.queue.shuffle)),
-              ),
-            IconButton(
-              icon: Icon(spoken ? Icons.replay : Icons.skip_previous),
-              iconSize: 36,
-              tooltip: spoken ? l10n.back15 : l10n.previous,
-              onPressed: spoken ? () => player.seekBy(const Duration(seconds: -15)) : player.previousChapter,
-            ),
-            IconButton.filled(
-              icon: Icon(state.playing ? Icons.pause : Icons.play_arrow),
-              iconSize: 44,
-              padding: const EdgeInsets.all(14),
-              tooltip: state.playing ? l10n.pause : l10n.play,
-              onPressed: player.toggle,
-            ),
-            IconButton(
-              icon: Icon(spoken ? Icons.forward_30 : Icons.skip_next),
-              iconSize: 36,
-              tooltip: spoken ? l10n.forward30 : l10n.next,
-              onPressed: spoken ? () => player.seekBy(const Duration(seconds: 30)) : player.nextChapter,
-            ),
-            if (spoken)
-              IconButton(icon: const Icon(Icons.skip_next), tooltip: l10n.next, onPressed: player.nextChapter)
-            else
-              IconButton(
-                icon: Icon(state.repeat == QueueRepeat.one ? Icons.repeat_one : Icons.repeat),
-                color: state.repeat == QueueRepeat.off ? null : activeColor,
-                tooltip: switch (state.repeat) {
-                  QueueRepeat.off => l10n.repeatOff,
-                  QueueRepeat.all => l10n.repeatAll,
-                  QueueRepeat.one => l10n.repeatOne,
-                },
-                onPressed: () => player.setRepeat(_following(QueueRepeat.values, state.repeat)),
-              ),
-          ],
+        IconButton.filled(
+          icon: Icon(state.playing ? Icons.pause : Icons.play_arrow),
+          iconSize: 44,
+          padding: const EdgeInsets.all(14),
+          tooltip: state.playing ? l10n.pause : l10n.play,
+          onPressed: player.toggle,
         ),
-        const SizedBox(height: 8),
-        _FittedRow(
-          children: [
-            if (mode != UiMode.simple || spoken)
-              TextButton(
-                onPressed: () => _chooseSpeed(context, ref),
-                child: Text('${state.speed}×', semanticsLabel: '${l10n.speed} ${state.speed}'),
-              ),
-            IconButton(
-              icon: const Icon(Icons.bedtime_outlined),
-              color: state.hasSleepTimer ? activeColor : null,
-              isSelected: state.hasSleepTimer,
-              tooltip: l10n.sleepTimer,
-              onPressed: () => _chooseSleep(context, ref),
-            ),
-            if (mode != UiMode.simple || spoken)
-              IconButton(
-                icon: Icon(state.loop == null ? Icons.bookmark_border : Icons.repeat_on),
-                color: state.loop == null ? null : activeColor,
-                isSelected: state.loop != null,
-                tooltip: l10n.marks,
-                onPressed: () => showMarks(context),
-              ),
-            if (mode != UiMode.simple)
-              IconButton(
-                icon: const Icon(Icons.equalizer),
-                tooltip: l10n.equalizer,
-                onPressed: () =>
-                    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const EqualizerPage())),
-              ),
-            if (mode == UiMode.expert)
-              IconButton(
-                icon: const Icon(Icons.info_outline),
-                tooltip: l10n.audioInfo,
-                onPressed: () => showAudioInfo(context),
-              ),
-            IconButton(icon: const Icon(Icons.queue_music), tooltip: l10n.queue, onPressed: () => showQueue(context)),
-          ],
+        IconButton(
+          icon: Icon(spoken ? Icons.forward_30 : Icons.skip_next),
+          iconSize: 36,
+          tooltip: spoken ? l10n.forward30 : l10n.next,
+          onPressed: spoken ? () => player.seekBy(const Duration(seconds: 30)) : player.nextChapter,
         ),
+        if (spoken)
+          IconButton(icon: const Icon(Icons.skip_next), tooltip: l10n.next, onPressed: player.nextChapter)
+        else
+          IconButton(
+            icon: Icon(state.repeat == QueueRepeat.one ? Icons.repeat_one : Icons.repeat),
+            color: state.repeat == QueueRepeat.off ? null : activeColor,
+            tooltip: switch (state.repeat) {
+              QueueRepeat.off => l10n.repeatOff,
+              QueueRepeat.all => l10n.repeatAll,
+              QueueRepeat.one => l10n.repeatOne,
+            },
+            onPressed: () => player.setRepeat(_following(QueueRepeat.values, state.repeat)),
+          ),
+      ],
+    );
+  }
+}
+
+final class _Extras extends ConsumerWidget {
+  const _Extras(this.item);
+
+  final MediaItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(playbackProvider);
+    final mode = ref.watch(currentSettingsProvider.select((s) => s.uiMode));
+    final spoken = item.file.kind != MediaKind.music;
+    final activeColor = Theme.of(context).colorScheme.primary;
+    return _FittedRow(
+      children: [
+        if (mode != UiMode.simple || spoken)
+          TextButton(
+            onPressed: () => _chooseSpeed(context, ref),
+            child: Text('${state.speed}×', semanticsLabel: '${l10n.speed} ${state.speed}'),
+          ),
+        IconButton(
+          icon: const Icon(Icons.bedtime_outlined),
+          color: state.hasSleepTimer ? activeColor : null,
+          isSelected: state.hasSleepTimer,
+          tooltip: l10n.sleepTimer,
+          onPressed: () => _chooseSleep(context, ref),
+        ),
+        if (mode != UiMode.simple || spoken)
+          IconButton(
+            icon: Icon(state.loop == null ? Icons.bookmark_border : Icons.repeat_on),
+            color: state.loop == null ? null : activeColor,
+            isSelected: state.loop != null,
+            tooltip: l10n.marks,
+            onPressed: () => showMarks(context),
+          ),
+        if (mode != UiMode.simple)
+          IconButton(
+            icon: const Icon(Icons.equalizer),
+            tooltip: l10n.equalizer,
+            onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const EqualizerPage())),
+          ),
+        if (mode == UiMode.expert)
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            tooltip: l10n.audioInfo,
+            onPressed: () => showAudioInfo(context),
+          ),
+        IconButton(icon: const Icon(Icons.queue_music), tooltip: l10n.queue, onPressed: () => showQueue(context)),
       ],
     );
   }
@@ -340,20 +574,38 @@ final class _SeekBarState extends ConsumerState<_SeekBar> {
             ),
           ),
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(formatDuration(position)),
-            Text(
-              speed == 1
-                  ? formatDuration(duration)
-                  : l10n.remaining(formatDuration(remainingTime(position, duration, speed))),
-            ),
-          ],
+        // Large text puts the times below each other.
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Text(formatDuration(position)),
+              Text(
+                speed == 1
+                    ? formatDuration(duration)
+                    : l10n.remaining(formatDuration(remainingTime(position, duration, speed))),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
+}
+
+Map<PlayerLayout, String> playerLayouts(AppLocalizations l10n) => {
+  PlayerLayout.classic: l10n.layoutClassic,
+  PlayerLayout.artwork: l10n.layoutArtwork,
+  PlayerLayout.minimal: l10n.layoutMinimal,
+  PlayerLayout.driving: l10n.layoutDriving,
+};
+
+Future<void> _chooseLayout(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final current = ref.read(currentSettingsProvider).playerLayout;
+  final layout = await _choose(context, l10n.playerLayout, current, playerLayouts(l10n));
+  if (layout != null) await ref.read(repositoryProvider).updateSettings((s) => s.copyWith(playerLayout: layout));
 }
 
 Future<void> _chooseSpeed(BuildContext context, WidgetRef ref) async {

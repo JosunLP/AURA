@@ -11,6 +11,9 @@ enum AppLanguage { system, en, de, sv }
 
 enum UiMode { simple, standard, expert }
 
+/// How the player looks. [driving] has nothing but large buttons.
+enum PlayerLayout { classic, artwork, minimal, driving }
+
 enum ReplayGainMode { off, track, album }
 
 /// What is done to the sound, for all devices or for a certain one.
@@ -51,6 +54,7 @@ final class AppSettings {
     this.accent = AccentColor.violet,
     this.accentHue = 180,
     this.coverColors = true,
+    this.playerLayout = PlayerLayout.classic,
     this.highContrast = false,
     this.uiMode = UiMode.standard,
     this.privateMode = false,
@@ -80,6 +84,7 @@ final class AppSettings {
       accent: read('accent', defaults.accent, AccentColor.values.byName),
       accentHue: read('accentHue', defaults.accentHue, (int value) => value.clamp(0, 360)),
       coverColors: read('coverColors', defaults.coverColors, (bool value) => value),
+      playerLayout: read('playerLayout', defaults.playerLayout, PlayerLayout.values.byName),
       highContrast: read('highContrast', defaults.highContrast, (bool value) => value),
       uiMode: read('uiMode', defaults.uiMode, UiMode.values.byName),
       privateMode: read('privateMode', defaults.privateMode, (bool value) => value),
@@ -110,6 +115,7 @@ final class AppSettings {
 
   /// Whether the player takes on the colour of the cover.
   final bool coverColors;
+  final PlayerLayout playerLayout;
   final bool highContrast;
   final UiMode uiMode;
 
@@ -150,6 +156,7 @@ final class AppSettings {
     AccentColor? accent,
     int? accentHue,
     bool? coverColors,
+    PlayerLayout? playerLayout,
     bool? highContrast,
     UiMode? uiMode,
     bool? privateMode,
@@ -167,6 +174,7 @@ final class AppSettings {
     accent: accent ?? this.accent,
     accentHue: accentHue ?? this.accentHue,
     coverColors: coverColors ?? this.coverColors,
+    playerLayout: playerLayout ?? this.playerLayout,
     highContrast: highContrast ?? this.highContrast,
     uiMode: uiMode ?? this.uiMode,
     privateMode: privateMode ?? this.privateMode,
@@ -186,6 +194,7 @@ final class AppSettings {
     'accent': accent.name,
     'accentHue': accentHue,
     'coverColors': coverColors,
+    'playerLayout': playerLayout.name,
     'highContrast': highContrast,
     'uiMode': uiMode.name,
     'privateMode': privateMode,

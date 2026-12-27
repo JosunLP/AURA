@@ -570,6 +570,65 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final (size, textScale) in [
+    (const Size(320, 568), 1.0),
+    (const Size(320, 568), 2.0),
+    (const Size(360, 740), 1.0),
+    (const Size(740, 360), 2.0),
+    (const Size(1024, 768), 1.0),
+  ]) {
+    testWidgets('every player layout fits $size at text scale $textScale', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await launch(tester, size: size, textScale: textScale);
+      final player = app.container.read(playbackProvider.notifier);
+      final items = app.container.read(libraryProvider).items;
+      app.shortcuts.add(AppShortcut.shuffle);
+      await settle(tester);
+      // The longest title, and something spoken, which has other buttons.
+      for (final item in [items[2], items[3]]) {
+        await player.playItems([item]);
+        for (final layout in PlayerLayout.values) {
+          await tester.runAsync(() => app.repository.updateSettings((s) => s.copyWith(playerLayout: layout)));
+          await settle(tester);
+          expect(tester.takeException(), isNull, reason: layout.name);
+          expect(find.text(item.title), findsOneWidget, reason: layout.name);
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline), reason: layout.name);
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline), reason: layout.name);
+          await expectLater(tester, meetsGuideline(textContrastGuideline), reason: layout.name);
+        }
+      }
+      semantics.dispose();
+    });
+  }
+
+  testWidgets('the player layout is chosen in the player, and the large buttons work', (tester) async {
+    await launch(tester);
+    app.shortcuts.add(AppShortcut.shuffle);
+    await settle(tester);
+    await tester.tap(find.byTooltip('Player-Ansicht'));
+    await settle(tester);
+    await tester.tap(find.text('Unterwegs: große Tasten'));
+    await settle(tester);
+    expect(find.byType(Slider), findsNothing);
+    final first = app.container.read(currentItemProvider);
+    await tester.tap(find.bySemanticsLabel('Pause'));
+    await settle(tester);
+    expect(app.container.read(playbackProvider).playing, isFalse);
+    await tester.tap(find.bySemanticsLabel('Weiter'));
+    await settle(tester);
+    expect(app.container.read(currentItemProvider), isNot(first));
+
+    // Simple mode has no such button, unless it is needed to get back.
+    await tester.runAsync(() => app.repository.updateSettings((s) => s.copyWith(uiMode: UiMode.simple)));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Player-Ansicht'));
+    await settle(tester);
+    await tester.tap(find.text('Klassisch'));
+    await settle(tester);
+    expect(find.byTooltip('Player-Ansicht'), findsNothing);
+    expect(find.byType(Slider), findsOneWidget);
+  });
+
   testWidgets('duplicates are listed with their location and can be played', (tester) async {
     final song = testFile('Blaue Stunde', artist: 'Müller');
     await launch(

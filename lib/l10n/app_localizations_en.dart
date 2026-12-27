@@ -820,6 +820,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accentCustom => 'Your own colour';
 
   @override
+  String get playerLayout => 'Player layout';
+
+  @override
+  String get layoutClassic => 'Classic';
+
+  @override
+  String get layoutArtwork => 'Large cover';
+
+  @override
+  String get layoutMinimal => 'Minimal';
+
+  @override
+  String get layoutDriving => 'On the go: large buttons';
+
+  @override
   String get coverColors => 'Colours from the cover';
 
   @override
