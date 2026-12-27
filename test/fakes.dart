@@ -132,6 +132,13 @@ final class FakeSource implements MediaSource {
   String playableUri(ScannedFile file) => file.uri;
   @override
   Future<Uint8List?> artwork(ScannedFile file) => SynchronousFuture(null);
+  final edits = <(String, Map<TagKey, String>)>[];
+  bool allowsEdit = true;
+
+  @override
+  Future<bool> requestEdit(List<ScannedFile> files) async => allowsEdit;
+  @override
+  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes) async => edits.add((file.title, changes));
   @override
   Future<void> import(List<ImportFile> files) async {}
 }

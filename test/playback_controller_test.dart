@@ -142,6 +142,19 @@ void main() {
     expect((state().loop, app.engine.loop), (null, null));
   });
 
+  test('files are closed while they are edited, and playback goes on after that', () async {
+    await start([testFile('A'), testFile('B')]);
+    await player.playItems(list(['A', 'B']));
+    app.engine.listen(Duration.zero, s * 42);
+    await player.withoutOpenFiles(() async => app.engine.log.add('edit'));
+    expect(app.engine.log.skip(1), ['stop', 'edit', 'load A@42']);
+    await player.pause();
+    await player.withoutOpenFiles(() async {});
+    expect(app.engine.log.last, 'stop');
+    await player.play();
+    expect(app.engine.log.last, 'load A@42');
+  });
+
   test('previous restarts first, then goes back', () async {
     await start([testFile('A'), testFile('B')]);
     await player.playItems(list(['A', 'B']), startIndex: 1);

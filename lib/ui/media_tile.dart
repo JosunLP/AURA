@@ -8,6 +8,7 @@ import '../providers.dart';
 import 'artwork.dart';
 import 'dialogs.dart';
 import 'format.dart';
+import 'tag_editor_page.dart';
 
 /// Fixed row height for the current text size, which lets long lists scroll without measuring every row.
 double tileExtent(BuildContext context) => 40 + MediaQuery.textScalerOf(context).scale(32);
@@ -68,6 +69,8 @@ final class _ItemMenu extends ConsumerWidget {
       (icon: Icons.add_to_queue, label: l10n.addToQueue, run: () => player.addToQueue([item])),
       (icon: Icons.playlist_add, label: l10n.addToPlaylist, run: () => showAddToPlaylist(pageContext, [item.id])),
       ...extraActions,
+      if (canEditTags(item.file.path))
+        (icon: Icons.edit_outlined, label: l10n.tagEdit, run: () => openTagEditor(pageContext, [item])),
     ];
     return SafeArea(
       child: SingleChildScrollView(

@@ -1,10 +1,14 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
 import 'package:aura_core/aura_core.dart';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import 'folder_scanner.dart';
+import 'tag_edit.dart';
 
 /// Where media comes from on this platform.
 abstract interface class MediaSource {
@@ -21,6 +25,12 @@ abstract interface class MediaSource {
 
   /// Encoded cover image, if there is one.
   Future<Uint8List?> artwork(ScannedFile file);
+
+  /// Asks for permission to change [files], where the system demands that.
+  Future<bool> requestEdit(List<ScannedFile> files);
+
+  /// Changes tags inside the file. If this fails, the file is as it was before.
+  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes);
 
   /// Whether files are copied in through [import] instead of being found on the device.
   bool get canImport;
@@ -46,6 +56,7 @@ final class MediaStoreSource implements MediaSource {
 
   @override
   Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) async {
+    await _finishInterruptedEdit();
     final rows = await _channel.invokeListMethod<Map<Object?, Object?>>('scan');
     return [for (final row in rows!) _toFile(row)];
   }
@@ -58,6 +69,73 @@ final class MediaStoreSource implements MediaSource {
 
   @override
   Future<void> import(List<ImportFile> files) => throw UnsupportedError('Android media is found automatically');
+
+  @override
+  Future<bool> requestEdit(List<ScannedFile> files) async =>
+      (await _channel.invokeMethod<bool>('requestEdit', [for (final file in files) file.uri]))!;
+
+  static Future<Directory> _workFolder() async =>
+      Directory(p.join((await getApplicationSupportDirectory()).path, 'tag_edit'));
+
+  /// Android only allows overwriting in place, so the original is kept until the new content is complete.
+  @override
+  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes) async {
+    await _finishInterruptedEdit();
+    final folder = await _workFolder();
+    // Still there if the interrupted edit could not be undone; its original must not be lost.
+    if (await folder.exists()) throw const FileSystemException('An earlier edit is unfinished');
+    await folder.create(recursive: true);
+    final extension = p.extension(file.path);
+    final original = p.join(folder.path, 'original$extension');
+    final edited = p.join(folder.path, 'edited$extension');
+    var untouched = true;
+    try {
+      await _channel.invokeMethod<void>('copyOut', {'uri': file.uri, 'target': original});
+      await copyWithTagsInBackground(original, edited, changes);
+      await _writeJournal(folder, file, original);
+      untouched = false;
+      await _replace(file.uri, file.path, edited);
+      untouched = true;
+    } finally {
+      if (untouched) {
+        await _discard(folder);
+      } else {
+        await _finishInterruptedEdit();
+      }
+    }
+  }
+
+  static Future<void> _replace(String uri, String path, String content) =>
+      _channel.invokeMethod<void>('replace', {'uri': uri, 'path': path, 'content': content});
+
+  static Future<void> _writeJournal(Directory folder, ScannedFile file, String original) async {
+    final journal = File(p.join(folder.path, 'journal.part'));
+    await journal.writeAsString(jsonEncode({'uri': file.uri, 'path': file.path, 'original': original}), flush: true);
+    await journal.rename(p.join(folder.path, 'journal'));
+  }
+
+  /// Without the journal nothing is left to be restored, so it goes first.
+  static Future<void> _discard(Directory folder) async {
+    final journal = File(p.join(folder.path, 'journal'));
+    if (await journal.exists()) await journal.delete();
+    await folder.delete(recursive: true);
+  }
+
+  /// Puts the original back if the app or the storage failed while a file was being overwritten.
+  static Future<void> _finishInterruptedEdit() async {
+    final folder = await _workFolder();
+    if (!await folder.exists()) return;
+    final journal = File(p.join(folder.path, 'journal'));
+    if (await journal.exists()) {
+      final entry = jsonDecode(await journal.readAsString()) as Map<String, Object?>;
+      try {
+        await _replace(entry['uri']! as String, entry['path']! as String, entry['original']! as String);
+      } on PlatformException {
+        return; // The original stays here for the next attempt.
+      }
+    }
+    await _discard(folder);
+  }
 
   static ScannedFile _toFile(Map<Object?, Object?> row) => ScannedFile(
     path: row['path']! as String,
@@ -118,6 +196,22 @@ final class FolderSource implements MediaSource {
       // Copying under a temporary name first keeps an interrupted import out of the library.
       final partial = await File(file.path).copy('${target.path}.part');
       await partial.rename(target.path);
+    }
+  }
+
+  @override
+  Future<bool> requestEdit(List<ScannedFile> files) async => true;
+
+  @override
+  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes) async {
+    final path = playableUri(file);
+    // Hidden, so that a scan leaves it out; in the same folder, so that renaming replaces the file in one step.
+    final edited = File(p.join(p.dirname(path), '.aura-edit${p.extension(path)}'));
+    try {
+      await copyWithTagsInBackground(path, edited.path, changes);
+      await edited.rename(path);
+    } finally {
+      if (await edited.exists()) await edited.delete();
     }
   }
 

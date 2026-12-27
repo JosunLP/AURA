@@ -678,4 +678,88 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get eqTypeHighPass => 'Hochpass';
+
+  @override
+  String get tagEdit => 'Angaben bearbeiten';
+
+  @override
+  String get tagEditAlbum => 'Album bearbeiten';
+
+  @override
+  String get tagHint =>
+      'Änderungen werden direkt in die Musikdatei geschrieben. Nur geänderte Felder werden angefasst.';
+
+  @override
+  String tagHintMany(int count) {
+    return 'Änderungen werden direkt in $count Musikdateien geschrieben. Nur geänderte Felder werden angefasst.';
+  }
+
+  @override
+  String tagSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien bleiben außen vor, weil ihr Format nicht bearbeitet werden kann.',
+      one: '1 Datei bleibt außen vor, weil ihr Format nicht bearbeitet werden kann.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagDifferent => 'In den Dateien unterschiedlich';
+
+  @override
+  String tagConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien ändern?',
+      one: '1 Datei ändern?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagRemoved => '(entfernt)';
+
+  @override
+  String get tagWrite => 'In Datei schreiben';
+
+  @override
+  String get tagDenied => 'Es wurde nichts geändert, weil der Zugriff nicht erlaubt wurde.';
+
+  @override
+  String tagFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien ließen sich nicht sicher bearbeiten und bleiben unverändert.',
+      one: '1 Datei ließ sich nicht sicher bearbeiten und bleibt unverändert.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagTitle => 'Titel';
+
+  @override
+  String get tagArtist => 'Künstler';
+
+  @override
+  String get tagAlbum => 'Album';
+
+  @override
+  String get tagAlbumArtist => 'Albumkünstler';
+
+  @override
+  String get tagGenre => 'Genre';
+
+  @override
+  String get tagYear => 'Jahr';
+
+  @override
+  String get tagTrack => 'Titelnummer';
+
+  @override
+  String get tagDisc => 'CD-Nummer';
 }

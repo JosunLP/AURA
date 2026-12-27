@@ -12,4 +12,5 @@ export 'src/search_index.dart';
 export 'src/settings.dart';
 export 'src/shuffle.dart';
 export 'src/smart_playlist.dart';
+export 'src/tag_editor.dart' show TagKey, UneditableFileException, canEditTags, copyWithTags;
 export 'src/text_folding.dart' show fold;

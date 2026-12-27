@@ -189,6 +189,49 @@ void main() {
     expect(find.text('Beginnt bei 10:00. Am Ende erneut antippen'), findsOneWidget);
   });
 
+  testWidgets('details of a file and of an album can be edited', (tester) async {
+    await launch(tester);
+    await tester.tap(find.text('Bibliothek'));
+    await settle(tester);
+    await tester.tap(find.text('Nacht'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Mehr').first);
+    await settle(tester);
+    await tester.tap(find.text('Angaben bearbeiten'));
+    await settle(tester);
+    Finder field(String label) => find.widgetWithText(TextField, label);
+    Future<void> save({required bool confirm}) async {
+      await tester.tap(find.text('Speichern'));
+      await settle(tester);
+      if (find.byType(AlertDialog).evaluate().isEmpty) return;
+      await tester.tap(find.text(confirm ? 'In Datei schreiben' : 'Abbrechen'));
+      await settle(tester);
+    }
+
+    await save(confirm: true);
+    expect(app.source.edits, isEmpty, reason: 'nothing was changed yet');
+    await tester.enterText(field('Titel'), 'Blaue Nacht');
+    await settle(tester);
+    await save(confirm: false);
+    expect(app.source.edits, isEmpty);
+    app.source.allowsEdit = false;
+    await save(confirm: true);
+    expect(app.source.edits, isEmpty);
+    app.source.allowsEdit = true;
+    await save(confirm: true);
+    expect(app.source.edits.single.$2, {TagKey.title: 'Blaue Nacht'});
+
+    app.source.edits.clear();
+    await tester.tap(find.byTooltip('Album bearbeiten'));
+    await settle(tester);
+    expect(field('Titel'), findsNothing);
+    await tester.enterText(field('Jahr'), '19x99');
+    await settle(tester);
+    await save(confirm: true);
+    expect([for (final (title, _) in app.source.edits) title], unorderedEquals(['Blaue Stunde', 'Zweites Lied']));
+    expect(app.source.edits.first.$2, {TagKey.year: '1999'});
+  });
+
   // The matrix catches overflowing layouts, which fail a widget test by themselves.
   for (final (name, size, scale) in [
     ('small phone', const Size(320, 568), 1.0),
