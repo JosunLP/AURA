@@ -37,13 +37,17 @@ void main() {
     expect(await files.moveNext(), isTrue);
     expect(files.current.libraryPath, 'A/Eins.mp3');
 
-    Future<void> open(String path) async {
+    Future<void> arrive(String path) {
       waiting = path;
-      await messenger.handlePlatformMessage(
+      return messenger.handlePlatformMessage(
         channel.name,
         channel.codec.encodeMethodCall(const MethodCall('arrived')),
         null,
       );
+    }
+
+    Future<void> open(String path) async {
+      await arrive(path);
       expect(await files.moveNext(), isTrue);
     }
 
@@ -56,6 +60,13 @@ void main() {
 
     await open('${root.path}/gone.mp3');
     expect(files.current.file.title, 'gone', reason: 'the player reports what cannot be played');
+
+    // The first call has fetched its file before the second one is made, but has not described it yet.
+    final first = arrive(foreign.path);
+    await pumpEventQueue(times: 1);
+    await Future.wait([first, arrive('${root.path}/newer.mp3')]);
+    expect(await files.moveNext(), isTrue);
+    expect(files.current.file.title, 'newer');
     await files.cancel();
   });
 }

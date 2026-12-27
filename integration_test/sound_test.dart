@@ -37,7 +37,7 @@ void main() {
       expect(file.existsSync(), isTrue, reason: 'music stays where it is');
       expect(opened.libraryPath, 'Geöffnet.wav', reason: opened.file.path);
     }),
-    skip: !Platform.isIOS,
+    skip: !const bool.fromEnvironment('OPENED_FILE'), // needs someone to open it
     timeout: const Timeout(Duration(minutes: 2)),
   );
 }

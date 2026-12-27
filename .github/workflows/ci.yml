@@ -115,7 +115,7 @@ jobs:
           echo "DEVICE=$device" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$device" -b | tail -1
       - name: Build
-        run: flutter build ios --simulator --debug --target integration_test/sound_test.dart
+        run: flutter build ios --simulator --debug --target integration_test/sound_test.dart --dart-define=OPENED_FILE=true
       # `flutter test` waits forever for a sign of the app in this simulator, so the app runs on its own.
       - name: Measure
         run: |

@@ -73,9 +73,14 @@ Stream<OpenedFile> iosOpenedFiles(Directory library) => _openedFiles((row) async
 Stream<OpenedFile> _openedFiles(Future<OpenedFile> Function(Map<String, Object?>) describe) {
   const channel = MethodChannel('app.aura/opened');
   final files = StreamController<OpenedFile>();
+  var latest = 0;
   Future<void> take() async {
     final row = await channel.invokeMapMethod<String, Object?>('take');
-    if (row != null) files.add(await describe(row));
+    if (row == null) return;
+    final number = ++latest;
+    final opened = await describe(row);
+    // Describing a file takes a while, in which another one may have been opened.
+    if (number == latest) files.add(opened);
   }
 
   channel.setMethodCallHandler((_) => take());
