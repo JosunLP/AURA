@@ -231,9 +231,9 @@ final class MpvEngine implements PlayerEngine {
   Future<void> setVolume(double volume) => _player.setVolume(100 * pow(volume.clamp(0, 1), 1 / 3).toDouble());
 
   @override
-  Future<void> setFilterGraph(String graph) async {
+  Future<void> setFilters(String filters) async {
     await _ready;
-    await _native.setProperty('af', graph.isEmpty ? '' : 'lavfi=[$graph]');
+    await _native.setProperty('af', filters);
   }
 
   @override

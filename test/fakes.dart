@@ -33,7 +33,7 @@ final class FakeEngine implements PlayerEngine {
   final log = <String>[];
   String? next;
   Duration fade = Duration.zero;
-  String filterGraph = '';
+  String filters = '';
   double volume = 1;
   LoopRange? loop;
   List<Chapter> fileChapters = [];
@@ -119,7 +119,7 @@ final class FakeEngine implements PlayerEngine {
   @override
   Future<void> setVolume(double volume) async => this.volume = volume;
   @override
-  Future<void> setFilterGraph(String graph) async => filterGraph = graph;
+  Future<void> setFilters(String filters) async => this.filters = filters;
   @override
   Future<void> setReplayGain(ReplayGainMode mode) async {}
   @override

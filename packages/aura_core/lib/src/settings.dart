@@ -85,21 +85,8 @@ final class AppSettings {
   /// Overlap between songs; 0 for none.
   final int crossfadeSeconds;
 
-  /// Everything done to the sound, as an FFmpeg filter graph; empty when it is left untouched.
-  String get filterGraph =>
-      [if (equalizer.isActive) equalizer.toFilterGraph(), if (mono || balance != 0) _channelFilter].join(',');
-
-  String get _channelFilter {
-    final left = balance > 0 ? 1 - balance : 1.0;
-    final right = balance < 0 ? 1 + balance : 1.0;
-    String mix(double gain, int channel) {
-      if (!mono) return '${gain.toStringAsFixed(3)}*c$channel';
-      final half = (gain / 2).toStringAsFixed(3);
-      return '$half*c0+$half*c1';
-    }
-
-    return 'aformat=channel_layouts=stereo,pan=stereo|c0=${mix(left, 0)}|c1=${mix(right, 1)}';
-  }
+  /// Everything done to the sound, as filters for mpv; empty when it is left untouched.
+  String get filters => soundFilters(equalizer, balance: balance, mono: mono);
 
   AppSettings copyWith({
     AppLanguage? language,

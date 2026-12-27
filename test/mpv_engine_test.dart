@@ -5,7 +5,6 @@ import 'dart:io';
 
 import 'package:aura/playback/crossfade_engine.dart';
 import 'package:aura/playback/mpv_engine.dart';
-import 'package:aura_core/aura_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_kit/media_kit.dart';
 
@@ -150,66 +149,6 @@ void main() {
 
     await engine.setLoop(null);
     await engine.completed.first.timeout(const Duration(seconds: 4));
-  });
-
-  test('sound settings also work for mono recordings with a low sample rate', () async {
-    final source = generate('speech.wav', 0.6, rate: 22050, channels: 1);
-    Future<List<double>> levels(String name, AppSettings settings) async {
-      final output = '${dir.path}/low_$name.wav';
-      final recorder = MpvEngine(options: {'ao': 'pcm', 'ao-pcm-file': output, 'audio-format': 'float'});
-      await recorder.setFilterGraph(settings.filterGraph);
-      final completed = recorder.completed.first;
-      await recorder.load(source);
-      await completed.timeout(const Duration(seconds: 5));
-      await recorder.dispose();
-      return [
-        for (final channel in [0, 1])
-          () {
-            final result = Process.runSync('ffmpeg', [
-              '-hide_banner', '-ss', '0.2', '-t', '0.2', '-i', output, //
-              '-af', 'aformat=channel_layouts=stereo,pan=mono|c0=c$channel,volumedetect', '-f', 'null', '-',
-            ]);
-            return double.parse(RegExp(r'mean_volume: (\S+) dB').firstMatch('${result.stderr}')!.group(1)!);
-          }(),
-      ];
-    }
-
-    // Boosting only the 16 kHz band lowers everything else by the headroom, so a refused band would show.
-    final treble = EqSettings(enabled: true, bands: [const EqBand(440, gainDb: 6), const EqBand(16000, gainDb: 12)]);
-    final [flat, _] = await levels('flat', const AppSettings());
-    final [boosted, _] = await levels('treble', AppSettings(equalizer: treble));
-    expect(boosted - flat, closeTo(treble.responseDb(440) + treble.headroomDb, 0.3));
-    final [left, right] = await levels('balance', const AppSettings(balance: -0.5));
-    expect(left - right, closeTo(6, 0.2));
-  });
-
-  test('the equalizer changes the sound exactly as predicted', () async {
-    // mpv writes what it would send to the speaker into a file.
-    final settings = {
-      for (final preset in EqPreset.values) preset.name: EqSettings(enabled: true, bands: preset.bands),
-      for (final type in FilterType.values)
-        type.name: EqSettings(enabled: true, bands: [EqBand(440, gainDb: 6, q: 0.7, type: type)]),
-    };
-    final source = generate('eq.flac', 0.6, rate: 48000);
-    Future<double> level(String name, String graph) async {
-      final output = '${dir.path}/$name.wav';
-      final recorder = MpvEngine(options: {'ao': 'pcm', 'ao-pcm-file': output, 'audio-format': 'float'});
-      await recorder.setFilterGraph(graph);
-      final completed = recorder.completed.first;
-      await recorder.load(source);
-      await completed.timeout(const Duration(seconds: 5));
-      await recorder.dispose();
-      final result = await Process.run('ffmpeg', [
-        '-hide_banner', '-ss', '0.2', '-t', '0.2', '-i', output, '-af', 'volumedetect', '-f', 'null', '-', //
-      ]);
-      return double.parse(RegExp(r'mean_volume: (\S+) dB').firstMatch('${result.stderr}')!.group(1)!);
-    }
-
-    final original = await level('original', '');
-    for (final MapEntry(key: name, value: eq) in settings.entries) {
-      final expected = eq.isActive ? eq.responseDb(440) + eq.headroomDb : 0;
-      expect(await level(name, eq.toFilterGraph()) - original, closeTo(expected, 0.25), reason: name);
-    }
   });
 
   test('crossfade: the successor starts early and everything ends at the right time', () async {

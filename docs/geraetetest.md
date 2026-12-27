@@ -42,8 +42,10 @@ M4A- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schreiben 
 - [ ] Dasselbe, während AURA etwas anderes spielt.
 - [ ] Audiodatei aus einem Messenger öffnen: Sie spielt, erscheint danach aber nicht in der Bibliothek.
 
-### 4. Überblenden und Songtexte
+### 4. Klang, Überblenden und Songtexte
 - [ ] Überblenden auf 6 Sekunden stellen: Der Übergang klingt sauber, auch bei ausgeschaltetem Bildschirm.
+- [ ] Equalizer einschalten, Preset „Bassanhebung“: Der Bass wird deutlich hörbar stärker.
+- [ ] Balance ganz nach links, dann nach rechts: Es klingt jeweils nur eine Seite.
 - [ ] Zwei aufeinanderfolgende Albumtitel gehen ohne Pause und ohne Blende ineinander über.
 - [ ] Der Songtext eines Titels mit eingebettetem Text wird angezeigt.
 

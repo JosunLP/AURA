@@ -35,7 +35,7 @@ final class CrossfadeEngine implements PlayerEngine {
 
   double _volume = 1;
   double _speed = 1;
-  String _graph = '';
+  String _filters = '';
   ReplayGainMode _replayGain = ReplayGainMode.off;
 
   final _playingEvents = StreamController<bool>.broadcast(sync: true);
@@ -91,7 +91,7 @@ final class CrossfadeEngine implements PlayerEngine {
     engine
       ..setVolume(0)
       ..setSpeed(_speed)
-      ..setFilterGraph(_graph)
+      ..setFilters(_filters)
       ..setReplayGain(_replayGain);
     return engine;
   }
@@ -237,9 +237,9 @@ final class CrossfadeEngine implements PlayerEngine {
   }
 
   @override
-  Future<void> setFilterGraph(String graph) {
-    _graph = graph;
-    return _both((engine) => engine.setFilterGraph(graph));
+  Future<void> setFilters(String filters) {
+    _filters = filters;
+    return _both((engine) => engine.setFilters(filters));
   }
 
   @override
