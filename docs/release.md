@@ -1,72 +1,60 @@
 # Veröffentlichen
 
-Ein Tag wie `v1.0.0` oder `v1.0.0-beta.1` löst [release.yml](../.github/workflows/release.yml) aus: alle Tests, signierte
-Pakete für Android, Upload zu TestFlight und Google Play (wenn die Zugänge hinterlegt sind) und ein Release auf GitHub
-mit Änderungen, Prüfsummen, SBOM (CycloneDX), Herkunftsnachweis und den Quelltexten der LGPL-Bibliotheken.
+AURA erscheint als Release auf GitHub. Freie Stores wie [Komi Store](https://github.com/komi-store/komi-store) oder
+[Obtainium](https://github.com/ImranR98/Obtainium) installieren und aktualisieren die App von dort. Google Play und der App
+Store sind nicht das Ziel.
 
-Pull Requests, die daran etwas ändern, probieren denselben Weg ohne Geheimnisse und ohne Veröffentlichung.
+Ein Tag wie `v1.0.0` oder `v1.0.0-beta.1` löst [release.yml](../.github/workflows/release.yml) aus. Das braucht weder
+Konten noch Geheimnisse. Nach allen Tests entsteht ein Release mit:
+
+- APKs für `arm64-v8a`, `armeabi-v7a` und `x86_64`
+- einer unsignierten IPA zum Nachsignieren mit AltStore, SideStore und Ähnlichem
+- Änderungen, Prüfsummen, SBOM (CycloneDX), Herkunftsnachweis und Quelltexten der LGPL-Bibliotheken
+
+Pull Requests, die daran etwas ändern, probieren denselben Weg ohne Veröffentlichung.
 
 ## Ablauf
 
 1. Version in `pubspec.yaml` und `lib/version.dart` setzen, Abschnitt in `CHANGELOG.md` und
-   `fastlane/metadata/**/{default,release_notes}.txt` schreiben. Ein Test vergleicht die Versionen. Die Build-Nummer
+   `fastlane/metadata/android/*/changelogs/default.txt` schreiben. Ein Test vergleicht die Versionen. Die Build-Nummer
    vergibt die Pipeline.
 2. Mergen, dann als Beta markieren: `git tag v1.0.0-beta.1 && git push origin v1.0.0-beta.1`.
 3. [geraetetest.md](geraetetest.md) mit den Paketen aus diesem Release durchgehen.
-4. `git tag v1.0.0 && git push origin v1.0.0`; danach in der Play Console und in App Store Connect freigeben.
+4. `git tag v1.0.0 && git push origin v1.0.0`.
 
-## Einmalig einrichten
+## Signatur unter Android
 
-Alles unter GitHub → Settings → Secrets and variables → Actions. Schlüssel gehören nur dorthin, nie in das Repository
-oder in einen Chat.
+Android installiert nur signierte APKs, und Updates nur mit derselben Signatur wie zuvor. Eine Stelle, die den Schlüssel
+bestätigt, gibt es nicht; jeder selbst erzeugte genügt.
 
-### Android
+**Ohne eigenen Schlüssel** signiert die Pipeline mit dem Testschlüssel. Das läuft ohne Einrichtung, aber der Schlüssel liegt
+nur im Cache von GitHub, das ihn nach sieben Tagen ohne Nutzung löscht. Danach entsteht ein neuer, und niemand kann mehr
+aktualisieren, ohne die App vorher zu deinstallieren. Für eine Beta reicht das, für 1.0.0 nicht.
 
-Den Schlüssel auf dem eigenen Rechner erzeugen und **sicher aufbewahren**. Wer ihn verliert, kann installierte Apps nicht
-mehr aktualisieren.
+**Mit eigenem Schlüssel** bleiben Updates möglich. Einmal auf dem eigenen Rechner:
 
 ```sh
-keytool -genkeypair -v -keystore aura.jks -alias aura -keyalg RSA -keysize 4096 -validity 10000
-base64 -w0 aura.jks     # macOS: base64 -i aura.jks
+keytool -genkeypair -keystore aura.jks -alias aura -keyalg RSA -keysize 4096 -validity 10000 -dname CN=AURA
+base64 < aura.jks | gh secret set ANDROID_KEYSTORE_BASE64 --repo JosunLP/AURA
+gh secret set ANDROID_KEYSTORE_PASSWORD --repo JosunLP/AURA
 ```
 
-| Secret | Inhalt |
-|---|---|
-| `ANDROID_KEYSTORE_BASE64` | Ausgabe von `base64` (Pflicht, ohne sie bricht ein Release ab) |
-| `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` | Passwort und `aura` |
-| `ANDROID_KEY_PASSWORD` | nur, wenn es vom ersten abweicht |
-| `PLAY_SERVICE_ACCOUNT_BASE64` | Dienstkonto für die Play Console, optional |
+Ohne `gh` geht es unter GitHub → Settings → Secrets and variables → Actions. `aura.jks` und Passwort sicher aufbewahren;
+sie gehören nie in das Repository oder in einen Chat. Weicht Alias oder Schlüsselpasswort ab, gibt es dafür
+`ANDROID_KEY_ALIAS` und `ANDROID_KEY_PASSWORD`.
 
-Google Play verlangt, dass die erste Version von Hand hochgeladen wird; für neue private Konten kommt ein geschlossener
-Test mit mehreren Personen dazu. Soll die Version von GitHub durch die aus dem Store aktualisierbar sein, muss bei „Play App
-Signing“ derselbe Schlüssel hinterlegt werden.
+## iOS
 
-### iOS
+Die IPA trägt nur eine Signatur ohne Identität. Wer sie installiert, signiert sie über AltStore oder SideStore mit der eigenen
+Apple-ID; bei kostenlosen Konten muss das alle sieben Tage erneuert werden. CarPlay funktioniert so nicht, weil Apple es
+nur freigegebenen Entwicklerkonten erlaubt (dann in `ios/Flutter/Release.xcconfig`
+`AURA_ENTITLEMENTS = Runner/RunnerCarPlay.entitlements`). Das Widget ist auf diesem Weg noch ungetestet.
 
-Nötig ist die Mitgliedschaft im Apple Developer Program. Dort die Kennungen `app.aura.player` und
-`app.aura.player.widget` sowie die App-Gruppe `group.app.aura.player` anlegen und in App Store Connect die App und einen
-API-Schlüssel mit der Rolle „Admin“ (sie erlaubt der Pipeline, Zertifikate selbst zu verwalten).
+## Texte
 
-| Name | Art | Inhalt |
-|---|---|---|
-| `APPLE_TEAM_ID` | Variable | Team-ID; ohne sie wird iOS nur gebaut, nicht hochgeladen |
-| `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` | Variable | aus App Store Connect |
-| `APP_STORE_CONNECT_KEY_BASE64` | Secret | die Datei `.p8`, mit `base64` umgewandelt |
-
-**CarPlay** braucht eine [Freigabe von Apple](https://developer.apple.com/carplay/). Erst danach in
-`ios/Flutter/Release.xcconfig` `AURA_ENTITLEMENTS = Runner/RunnerCarPlay.entitlements` setzen; vorher ließe sich die App
-nicht signieren. Ohne die Freigabe erscheint AURA nicht im Auto, sonst ändert sich nichts.
-
-## Angaben in den Stores
-
-Texte, Symbol und Banner liegen in `fastlane/metadata`. Es fehlen Bilder von echten Geräten.
-
-- **Datenschutz:** keine Daten erhoben, keine weitergegeben. Die Erklärung steht in der App und unter
-  `assets/privacy/{en,de,sv}.md`; diese Adressen gehören in die Formulare.
-- **Google, Vordergrunddienst:** Medienwiedergabe. **Zugriff auf Fotos und Videos:** Videos abspielen ist eine Kernfunktion.
-- **Apple, Verschlüsselung:** AURA verwendet verbreitete Verfahren (ChaCha20-Poly1305 im Tresor, TLS, HMAC und NTLM für SMB), teils nicht aus
-  dem Betriebssystem. Die Frage in App Store Connect muss beantworten, wer die App anbietet; deshalb steht im Projekt
-  bewusst keine Vorgabe dazu.
+`fastlane/metadata/android` enthält Texte, Symbol und Banner in drei Sprachen, in der Form, die F-Droid und IzzyOnDroid
+lesen. Es fehlen Bilder von echten Geräten. Die Datenschutzerklärung steht in der App und unter
+`assets/privacy/{en,de,sv}.md`.
 
 ## Lizenzen
 
@@ -80,5 +68,5 @@ Geprüft am 27.12.2026 an den ausgelieferten Dateien, nicht nur an der Beschreib
 
 Was die LGPL verlangt und wie es erfüllt wird: Hinweis und Lizenztexte in der App, Quelltexte samt Bauanleitung bei jedem
 Release, austauschbare Bibliotheken (eigene Dateien im APK, eigene Frameworks unter iOS) und eine App, die jede Person
-aus dem offenen Quelltext mit anderen Bibliotheken neu bauen kann. Ob die Regeln des App Store zur LGPL passen, ist unter
-Fachleuten umstritten; viele Apps mit FFmpeg sind dort vertreten. Das hier ist keine Rechtsberatung.
+aus dem offenen Quelltext mit anderen Bibliotheken neu bauen kann. Das hier ist keine
+Rechtsberatung.

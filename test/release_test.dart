@@ -69,19 +69,6 @@ void main() {
         expect(text.length, inInclusiveRange(1, limit), reason: '$locale/$file');
       }
     }
-    const appStore = {
-      'name.txt': 30,
-      'subtitle.txt': 30,
-      'keywords.txt': 100,
-      'description.txt': 4000,
-      'release_notes.txt': 4000,
-    };
-    for (final locale in ['en-US', 'de-DE', 'sv']) {
-      for (final MapEntry(key: file, value: limit) in appStore.entries) {
-        final text = File('fastlane/metadata/ios/$locale/$file').readAsStringSync().trim();
-        expect(text.length, inInclusiveRange(1, limit), reason: '$locale/$file');
-      }
-    }
   });
 
   for (final (locale, title, heading) in [

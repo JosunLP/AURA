@@ -13,7 +13,11 @@ struct PlayerState: Codable {
   static let widget = "AuraPlayer"
 
   private static var folder: URL? {
-    FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.app.aura.player")
+    // AltStore and SideStore give the group another name when they sign the app, and leave it here.
+    let renamed = (Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String])?.first
+    return FileManager.default.containerURL(
+      forSecurityApplicationGroupIdentifier: renamed ?? "group.app.aura.player"
+    )
   }
   private static var file: URL? { folder?.appendingPathComponent("player.json") }
   static var cover: URL? { folder?.appendingPathComponent("cover.jpg") }
