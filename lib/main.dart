@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:audio_session/audio_session.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show LicenseRegistry;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' show MediaKit;
@@ -22,12 +23,14 @@ import 'playback/mpv_engine.dart';
 import 'playback/playback_controller.dart';
 import 'playback/system_integration.dart';
 import 'providers.dart';
+import 'ui/about_page.dart';
 import 'ui/app.dart';
 import 'ui/vault_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
+  LicenseRegistry.addLicense(nativeLicenses);
   final isMobile = Platform.isAndroid || Platform.isIOS;
   final support = await getApplicationSupportDirectory();
   await support.create(recursive: true);

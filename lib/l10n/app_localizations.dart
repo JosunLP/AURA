@@ -2345,6 +2345,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not reachable at the moment'**
   String get folderUnavailable;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

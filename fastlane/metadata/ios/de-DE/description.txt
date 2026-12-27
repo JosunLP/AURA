@@ -1,0 +1,32 @@
+AURA spielt die Musik, Hörbücher, Podcasts und Videos, die dir gehören. Die App funktioniert offline, ohne Werbung, ohne Konto und ohne Tracking.
+
+ABSPIELEN
+• MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, MP4, MKV und mehr
+• Pausenlose Wiedergabe, Überblenden, angeglichene Lautstärke
+• Warteschlange, intelligenter Zufall, Wiederholen, A-B-Wiederholung, Sleep-Timer
+• Mitlaufende Songtexte, Kapitel, Lesezeichen
+• Hörbücher merken sich die Stelle und laufen in deinem Tempo
+
+KLANG
+• Equalizer mit 10 oder 31 Bändern oder parametrisch
+• Eigene Einstellungen für jeden Kopfhörer und Lautsprecher
+• Zeigt, was wirklich mit dem Ton geschieht, ohne leere Versprechen
+
+BIBLIOTHEK
+• Suche, die Tippfehler verzeiht
+• Eigene Playlists und intelligente nach deinen Regeln
+• Tags und Cover bearbeiten, doppelte Titel finden
+• Mixe und ähnliche Titel, auf deinem Gerät berechnet
+
+DEINE ART
+• Einfacher Modus, Standard und Expertenmodus
+• Helles, dunkles und AMOLED-Design, hoher Kontrast, acht Player-Ansichten
+• Ausgelegt für Screenreader und große Schrift
+• Ein Widget für den Home-Bildschirm und Ordner vom USB-Stick
+
+PRIVAT
+• Nichts verlässt dein Gerät, wenn du es nicht willst
+• App-Sperre und verschlüsselter Tresor
+• Verbindet sich nur mit Servern, die du selbst einrichtest: Medien vom NAS oder aus der Nextcloud über WebDAV oder SMB abspielen, Playlists und Positionen darüber synchronisieren
+
+AURA ist quelloffen: https://github.com/JosunLP/AURA

@@ -1,0 +1,206 @@
+# See docs/release.md. A tag like v1.0.0 or v1.0.0-beta.1 publishes; a pull request that changes how releases are made
+# only tries it out, without any secret.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - tool/**
+      - assets/licenses/**
+      - android/app/build.gradle.kts
+      - ios/Runner.xcodeproj/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FLUTTER_VERSION: 3.50.4
+  PUBLISH: ${{ startsWith(github.ref, 'refs/tags/v') }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the tag with the version, and find the changes
+        run: |
+          version="$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)"
+          awk -v heading="## $version" '$0 == heading { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md > notes.md
+          grep -q . notes.md || { echo "::error::CHANGELOG.md says nothing about $version"; exit 1; }
+          if [ "$PUBLISH" = true ] && ! [[ "$GITHUB_REF_NAME" =~ ^v$version(-beta\.[0-9]+)?$ ]]; then
+            echo "::error::$GITHUB_REF_NAME does not match version $version in pubspec.yaml"
+            exit 1
+          fi
+          cat notes.md
+      - name: Collect the source code of the libraries under the LGPL
+        run: tool/native_sources.sh aura-native-sources.tar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-sources
+          path: aura-native-sources.tar
+
+  # Pull requests have had these tests already.
+  test:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
+  android:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - &flutter
+        name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Prepare the key
+        if: env.PUBLISH == 'true'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE" ] || { echo "::error::The secret ANDROID_KEYSTORE_BASE64 is missing"; exit 1; }
+          base64 --decode <<< "$KEYSTORE" > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=${KEY_PASSWORD:-$STORE_PASSWORD}"
+          } > android/key.properties
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build appbundle --release --build-number "$GITHUB_RUN_NUMBER"
+      - run: flutter build apk --release --split-per-abi --build-number "$GITHUB_RUN_NUMBER"
+      - name: Verify the signature
+        run: |
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            "$apksigner" verify --print-certs "$apk" | tee certificate.txt
+            if [ "$PUBLISH" = true ] && grep -q 'CN=Android Debug' certificate.txt; then
+              echo "::error::Signed with a key for testing"
+              exit 1
+            fi
+          done
+      - name: List what the app is made of
+        run: |
+          (cd android && ./gradlew --quiet app:dependencies --configuration releaseRuntimeClasspath) > dependencies.txt
+          dart run tool/sbom.dart android aura-android.cdx.json dependencies.txt
+      - name: Name the files
+        run: |
+          mkdir release
+          name="aura-$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "release/$name-$abi.apk"
+          done
+          cp build/app/outputs/bundle/release/app-release.aab "release/$name.aab"
+          mv aura-android.cdx.json release/
+          rm -f android/key.properties "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: release
+          if-no-files-found: error
+
+  ios:
+    needs: check
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      TEAM: ${{ vars.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - *flutter
+      - run: flutter pub get --enforce-lockfile
+      - name: List what the app is made of
+        run: dart run tool/sbom.dart ios aura-ios.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-ios
+          path: aura-ios.cdx.json
+      # Without an account there is nobody to sign for, but the app has to build.
+      - if: env.PUBLISH != 'true' || env.TEAM == ''
+        run: flutter build ios --release --no-codesign --build-number "$GITHUB_RUN_NUMBER"
+      - name: Build and upload to TestFlight
+        if: env.PUBLISH == 'true' && env.TEAM != ''
+        env:
+          KEY: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
+          KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          key="$RUNNER_TEMP/key.p8"
+          trap 'rm -f "$key"' EXIT
+          base64 --decode <<< "$KEY" > "$key"
+          account=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$KEY_ID"
+            -authenticationKeyIssuerID "$ISSUER")
+          flutter build ios --release --config-only --no-codesign --build-number "$GITHUB_RUN_NUMBER"
+          xcodebuild archive -quiet -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/Runner.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic "${account[@]}"
+          plutil -create xml1 options.plist
+          plutil -insert method -string app-store-connect options.plist
+          plutil -insert destination -string upload options.plist
+          plutil -insert teamID -string "$TEAM" options.plist
+          xcodebuild -exportArchive -archivePath build/Runner.xcarchive -exportOptionsPlist options.plist \
+            -exportPath build/ipa "${account[@]}"
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [check, test, android, ios]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      # For the proof that the files come from this workflow.
+      id-token: write
+      attestations: write
+    env:
+      PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: files
+          merge-multiple: true
+      - name: Compute checksums
+        run: |
+          mv files/notes.md .
+          cd files && sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS .
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: files/*
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          options=(--title "AURA ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag)
+          case "$GITHUB_REF_NAME" in *-beta.*) options+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" files/* "${options[@]}"
+      # Google wants the very first version to be uploaded by hand. From the internal track, a person passes it on.
+      - name: Upload to Google Play
+        if: env.PLAY_KEY != ''
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/play.json"' EXIT
+          base64 --decode <<< "$PLAY_KEY" > "$RUNNER_TEMP/play.json"
+          sudo gem install --silent --no-document fastlane
+          fastlane supply --package_name app.aura.player --aab files/*.aab --track internal \
+            --json_key "$RUNNER_TEMP/play.json" --metadata_path fastlane/metadata/android

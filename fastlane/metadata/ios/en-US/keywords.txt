@@ -1,0 +1,1 @@
+music,mp3,flac,offline,audiobook,video,equalizer,lyrics,playlist,gapless,nas,webdav,smb,privacy

@@ -11,6 +11,8 @@ import 'package:path_provider/path_provider.dart';
 import '../l10n/app_localizations.dart';
 import '../library/analysis.dart';
 import '../library/music_folders.dart';
+import '../version.dart';
+import 'about_page.dart';
 import '../providers.dart';
 import '../security/device_lock.dart';
 import 'dialogs.dart';
@@ -176,6 +178,11 @@ final class SettingsPage extends ConsumerWidget {
               }
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.policy_outlined),
+            title: Text(l10n.privacyPolicy),
+            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PrivacyPage())),
+          ),
           _Header(l10n.security),
           const _Security(),
           _Header(l10n.backup),
@@ -195,7 +202,8 @@ final class SettingsPage extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(l10n.about),
-            onTap: () => showLicensePage(context: context, applicationName: 'AURA'),
+            subtitle: const Text(appVersion),
+            onTap: () => showLicenses(context),
           ),
         ],
       ),

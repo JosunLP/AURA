@@ -1246,4 +1246,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get folderUnavailable => 'Gerade nicht erreichbar';
+
+  @override
+  String get privacyPolicy => 'Datenschutzerklärung';
 }

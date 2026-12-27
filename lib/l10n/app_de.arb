@@ -375,5 +375,6 @@
   "folderAdd": "Ordner hinzufügen",
   "folderAddHint": "Spielt Musik von anderen Orten, etwa einem USB-Stick, ohne sie zu kopieren",
   "folderRemove": "Aus der Bibliothek entfernen",
-  "folderUnavailable": "Gerade nicht erreichbar"
+  "folderUnavailable": "Gerade nicht erreichbar",
+  "privacyPolicy": "Datenschutzerklärung"
 }

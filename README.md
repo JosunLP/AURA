@@ -5,8 +5,8 @@ Konto, ohne Tracker. Er arbeitet offline und verbindet sich nur mit Servern, die
 
 ## Stand
 
-Version 0.1 ist der erste durchgängige Schnitt durch das Produkt: Medien finden, suchen, abspielen, sammeln.
-[docs/status.md](docs/status.md) zeigt, was vom Projektplan umgesetzt ist und was noch fehlt.
+Version 1.0.0 ist in Vorbereitung; [CHANGELOG.md](CHANGELOG.md) nennt ihren Umfang. [docs/status.md](docs/status.md)
+zeigt, was vom Projektplan umgesetzt ist und was noch fehlt, [docs/release.md](docs/release.md), wie veröffentlicht wird.
 
 ## Aufbau
 
@@ -50,8 +50,7 @@ Nach Änderungen an `packages/aura_core/lib/src/database.dart`:
 cd packages/aura_core && dart run build_runner build
 ```
 
-Wer das Schema ändert, muss `schemaVersion` erhöhen und eine Migration schreiben, sobald eine Version
-veröffentlicht ist.
+Wer das Schema ändert, muss `schemaVersion` erhöhen und eine Migration schreiben.
 
 ## Auf einem Android-Gerät testen
 
@@ -60,5 +59,5 @@ Jeder CI-Lauf legt eine Test-APK ab; Download, Installation und Prüfpunkte steh
 
 ## Lizenz
 
-MIT, siehe [LICENSE](LICENSE). Mitgeliefert wird libmpv mit FFmpeg unter LGPL; vor einer Veröffentlichung in den Stores
-sind deren Pflichten zu prüfen, besonders für iOS.
+MIT, siehe [LICENSE](LICENSE). Mitgeliefert wird libmpv mit FFmpeg unter LGPL. Lizenztexte stehen in der App unter
+„Über AURA“, die Quelltexte liegen jedem Release bei; Näheres in [docs/release.md](docs/release.md).

@@ -24,14 +24,15 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 12 | Beschriftungen für Screenreader, 48-dp-Flächen, Kontrast und doppelte Schriftgröße automatisch getestet |
 | 13 | App-Sperre mit Gesicht, Fingerabdruck oder Gerätecode, verdeckte Vorschau im App-Umschalter, Tresor mit verschlüsselten Kopien samt Import und Export |
 | 13 | Privater Modus, Verlauf löschen, minimale Berechtigungen; Verbindungen nur zu Servern, die jemand selbst eingerichtet hat |
+| 13 | SBOM, Prüfsummen und Herkunftsnachweis je Release, Datenschutzerklärung in der App |
 | 20 | Fortschritt je Datei, Rücksprung nach Pausen, 15 s zurück / 30 s vor, echte Restzeit |
 | 22 | Eigene Server über WebDAV (Nextcloud, NAS) und SMB 2 (Windows-Freigaben): durchsuchen, abspielen, auf das Gerät laden; Synchronisation von Favoriten, Bewertungen, Playlists, Lesezeichen, Verlauf, Positionen und Einstellungen über eine Datei auf dem eigenen Server |
 | 22 | Export und Import von Playlists, Lesezeichen, Favoriten, Verlauf und Einstellungen |
 
 ## Offen
 
-- **Vor einer Beta:** Test auf echten Geräten (Akku, Bluetooth, Unterbrechungen, Speicher), Signierung, App-Icon,
-  Lizenzprüfung für libmpv/FFmpeg.
+- **Vor 1.0.0:** Test auf echten Geräten (Akku, Bluetooth, Unterbrechungen, Speicher), Schlüssel und Store-Konten;
+  siehe [release.md](release.md).
 - **Wiedergabe:** CUE-Dateien neben der Musik ab Android 10; das System zeigt sie Apps nicht, dort wirken nur eingebettete Cuesheets (FLAC, Ogg). Stille zu überspringen ist mit den fertigen Bibliotheken von media_kit nicht möglich: Sie enthalten
   für Android und iOS von den Klangfiltern aus FFmpeg nur `equalizer`. Nötig wäre ein eigener Build von libmpv.
 - **Audio:** Sind unter Android mehrere Geräte zugleich verbunden, rät AURA, welches spielt (Bluetooth vor Kabel vor
@@ -41,7 +42,6 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 - **System:** CarPlay und das iOS-Widget sind programmiert und werden in der CI gebaut, aber noch nie benutzt worden.
   CarPlay braucht außerdem eine Freigabe von Apple. Das Cover auf dem Sperrbildschirm ist
   eingebaut, aber noch auf keinem Gerät gesehen worden.
-- **Sicherheit:** SBOM.
 - **Netzwerk:** SMB 3 und dessen Verschlüsselung, Cover und Tags von Dateien, die noch auf dem Server liegen, WebDAV mit
   Zwei-Faktor-Anmeldung (dafür gibt es App-Passwörter). Getestet gegen Samba und einen nachgebauten WebDAV-Server, noch
   nicht gegen Nextcloud oder echte NAS-Geräte.

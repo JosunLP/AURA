@@ -1237,4 +1237,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get folderUnavailable => 'Kan inte nås just nu';
+
+  @override
+  String get privacyPolicy => 'Integritetspolicy';
 }

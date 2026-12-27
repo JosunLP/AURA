@@ -1242,4 +1242,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get folderUnavailable => 'Not reachable at the moment';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
 }
