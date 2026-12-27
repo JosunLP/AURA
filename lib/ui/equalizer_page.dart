@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../playback/audio_output.dart';
 import '../providers.dart';
+import 'dialogs.dart';
 import 'format.dart';
 
 final class EqualizerPage extends ConsumerStatefulWidget {
@@ -21,7 +23,7 @@ final class _EqualizerPageState extends ConsumerState<EqualizerPage> {
   double? _draftBalance;
 
   EqSettings get _stored {
-    final stored = ref.watch(currentSettingsProvider.select((s) => s.equalizer));
+    final stored = ref.watch(soundProvider.select((s) => s.equalizer));
     return stored.bands.isEmpty && stored.layout == EqLayout.octave
         ? stored.copyWith(bands: EqPreset.flat.bands)
         : stored;
@@ -29,16 +31,38 @@ final class _EqualizerPageState extends ConsumerState<EqualizerPage> {
 
   void _apply(EqSettings settings) {
     setState(() => _draft = null);
-    ref.read(repositoryProvider).updateSettings((s) => s.copyWith(equalizer: settings));
+    updateSound(ref, (s) => s.copyWith(equalizer: settings));
+  }
+
+  Future<void> _setOwnSound(AudioOutput output, {required bool own}) async {
+    final l10n = AppLocalizations.of(context);
+    if (!own &&
+        !await confirmDeletion(
+          context,
+          title: l10n.deleteQuestion(outputName(output, l10n)),
+          text: l10n.ownSoundDeleted,
+        )) {
+      return;
+    }
+    await ref.read(repositoryProvider).updateSettings((s) => s.withOwnSound(output.id, own: own));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // What is being dragged was meant for the device that has just been replaced.
+    ref.listen(
+      outputProvider,
+      (_, _) => setState(() {
+        _draft = null;
+        _draftBalance = null;
+      }),
+    );
+    final output = ref.watch(outputProvider).value;
     final eq = _draft ?? _stored;
     final preset = eq.preset;
     final expert = ref.watch(currentSettingsProvider.select((s) => s.uiMode)) == UiMode.expert;
-    final double balance = _draftBalance ?? ref.watch(currentSettingsProvider.select((s) => s.balance));
+    final double balance = _draftBalance ?? ref.watch(soundProvider.select((s) => s.balance));
     EqSettings withBand(int index, EqBand changed) =>
         eq.copyWith(bands: [for (final (i, band) in eq.bands.indexed) i == index ? changed : band]);
     EqSettings withGain(int index, double gain) => withBand(index, eq.bands[index].copyWith(gainDb: gain));
@@ -47,6 +71,14 @@ final class _EqualizerPageState extends ConsumerState<EqualizerPage> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          if (output != null)
+            SwitchListTile(
+              secondary: const Icon(Icons.headphones),
+              title: Text(l10n.ownSound(outputName(output, l10n))),
+              subtitle: Text(l10n.ownSoundHint),
+              value: ref.watch(currentSettingsProvider.select((s) => s.deviceSounds.containsKey(output.id))),
+              onChanged: (own) => _setOwnSound(output, own: own),
+            ),
           SwitchListTile(
             title: Text(l10n.eqEnabled),
             value: eq.enabled,
@@ -150,7 +182,7 @@ final class _EqualizerPageState extends ConsumerState<EqualizerPage> {
             onChanged: (value) => setState(() => _draftBalance = value),
             onChangeEnd: (value) {
               setState(() => _draftBalance = null);
-              ref.read(repositoryProvider).updateSettings((s) => s.copyWith(balance: value));
+              updateSound(ref, (s) => s.copyWith(balance: value));
             },
           ),
         ],

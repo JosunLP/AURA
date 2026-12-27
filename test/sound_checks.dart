@@ -13,15 +13,20 @@ Future<void> checkSoundSettings() async {
   final dir = Directory.systemTemp.createTempSync('aura_sound');
   try {
     /// Loudness in dB on the left and on the right of a tone of 440 Hz after everything was done to it.
-    Future<(double, double)> play(AppSettings settings, {int rate = 48000, int channels = 2, bool rightOnly = false}) {
+    Future<(double, double)> play(
+      SoundSettings settings, {
+      int rate = 48000,
+      int channels = 2,
+      bool rightOnly = false,
+    }) {
       final source = File('${dir.path}/tone.wav')
         ..writeAsBytesSync(_tone(rate: rate, channels: channels, rightOnly: rightOnly));
       return _record(source, settings.filters);
     }
 
-    AppSettings bands(List<EqBand> bands) => AppSettings(equalizer: EqSettings(enabled: true, bands: bands));
+    SoundSettings bands(List<EqBand> bands) => SoundSettings(equalizer: EqSettings(enabled: true, bands: bands));
 
-    final (left, right) = await play(const AppSettings());
+    final (left, right) = await play(const SoundSettings());
     expect(left, closeTo(-12 - 3.01, 0.1), reason: 'the measurement itself');
     expect(right, closeTo(left, 0.01));
 
@@ -40,21 +45,21 @@ Future<void> checkSoundSettings() async {
 
     // Boosting only the 16 kHz band lowers everything else by the headroom, so a refused band would show.
     final treble = bands([const EqBand(440, gainDb: 6), const EqBand(16000, gainDb: 12)]);
-    final (flat, _) = await play(const AppSettings(), rate: 22050, channels: 1);
+    final (flat, _) = await play(const SoundSettings(), rate: 22050, channels: 1);
     final (boosted, _) = await play(treble, rate: 22050, channels: 1);
     expect(boosted - flat, closeTo(treble.equalizer.responseDb(440) + treble.equalizer.headroomDb, 0.3));
 
     for (final channels in [1, 2]) {
-      final (l, r) = await play(const AppSettings(balance: -0.5), channels: channels);
+      final (l, r) = await play(const SoundSettings(balance: -0.5), channels: channels);
       expect(l - r, closeTo(6.02, 0.1), reason: '$channels channels');
     }
-    final (silent, loud) = await play(const AppSettings(balance: 1));
+    final (silent, loud) = await play(const SoundSettings(balance: 1));
     expect(silent, lessThan(-100));
     expect(loud, closeTo(left, 0.1));
 
     // In stereo, one side is silent; in mono, both get half of the other.
-    expect((await play(const AppSettings(), rightOnly: true)).$1, lessThan(-100));
-    final (monoLeft, monoRight) = await play(const AppSettings(mono: true), rightOnly: true);
+    expect((await play(const SoundSettings(), rightOnly: true)).$1, lessThan(-100));
+    final (monoLeft, monoRight) = await play(const SoundSettings(mono: true), rightOnly: true);
     expect(monoLeft, closeTo(monoRight, 0.01));
     expect(monoLeft, closeTo(left - 6.02, 0.2));
   } finally {

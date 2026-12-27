@@ -774,6 +774,36 @@ abstract class AppLocalizations {
   /// **'Maximum number of songs'**
   String get limitItems;
 
+  /// No description provided for @ownSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Own sound for “{device}”'**
+  String ownSound(String device);
+
+  /// No description provided for @ownSoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer, balance and mono then only apply to this device'**
+  String get ownSoundHint;
+
+  /// No description provided for @ownSoundDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Its sound settings are deleted, and the general ones apply again.'**
+  String get ownSoundDeleted;
+
+  /// No description provided for @outputSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get outputSpeaker;
+
+  /// No description provided for @outputWired.
+  ///
+  /// In en, this message translates to:
+  /// **'Wired headphones'**
+  String get outputWired;
+
   /// No description provided for @eqEnabled.
   ///
   /// In en, this message translates to:

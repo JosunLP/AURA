@@ -149,7 +149,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
       }
     });
     ref
-      ..listen(currentSettingsProvider.select((s) => s.filters), fireImmediately: true, (_, filters) {
+      ..listen(soundProvider.select((s) => s.filters), fireImmediately: true, (_, filters) {
         engine.setFilters(filters);
       })
       ..listen(currentSettingsProvider.select((s) => s.replayGain), fireImmediately: true, (_, mode) {

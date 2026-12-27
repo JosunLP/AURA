@@ -49,6 +49,8 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Überblenden auf 6 Sekunden stellen: Der Übergang klingt sauber, auch bei ausgeschaltetem Bildschirm.
 - [ ] Equalizer einschalten, Preset „Bassanhebung“: Der Bass wird deutlich hörbar stärker.
 - [ ] Balance ganz nach links, dann nach rechts: Es klingt jeweils nur eine Seite.
+- [ ] Bluetooth-Kopfhörer verbinden und im Equalizer „Eigener Klang“ einschalten: Der Name stimmt, die Einstellungen
+  gelten nur dort und kommen beim nächsten Verbinden wieder.
 - [ ] Zwei aufeinanderfolgende Albumtitel gehen ohne Pause und ohne Blende ineinander über.
 - [ ] Ein Album in einer einzigen FLAC-Datei mit eingebettetem Cuesheet erscheint als einzelne Titel, die lückenlos
   ineinander übergehen.

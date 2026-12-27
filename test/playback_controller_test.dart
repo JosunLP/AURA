@@ -301,6 +301,22 @@ void main() {
     expect(app.engine.filters, contains('equalizer=f=31.500'));
   });
 
+  test('a device with a sound of its own is heard with it, and only while it is in use', () async {
+    await start([testFile('A')]);
+    const car = (id: 'name:Car', name: 'Car');
+    await app.repository.updateSettings(
+      (s) => s.withOwnSound(car.id, own: true).withSound(car.id, (s) => s.copyWith(mono: true)),
+    );
+    await settle();
+    expect(app.engine.filters, isEmpty);
+    app.outputs.add(car);
+    await settle();
+    expect(app.engine.filters, contains('mono'));
+    app.outputs.add((id: 'speaker', name: null));
+    await settle();
+    expect(app.engine.filters, isEmpty);
+  });
+
   test('losing access does not empty the library', () async {
     await start([testFile('A')]);
     app.source.access = false;

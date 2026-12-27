@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:aura/library/media_source.dart';
 import 'package:aura/library/opened_files.dart';
 import 'package:aura/library/tag_edit.dart';
+import 'package:aura/playback/audio_output.dart';
 import 'package:aura/playback/player_engine.dart';
 import 'package:aura/providers.dart';
 import 'package:aura_core/aura_core.dart';
@@ -180,6 +181,7 @@ final class TestApp {
         mediaSourceProvider.overrideWithValue(source),
         engineProvider.overrideWithValue(engine),
         openedFilesProvider.overrideWithValue(opened.stream),
+        outputProvider.overrideWith((ref) => outputs.stream),
         clockProvider.overrideWithValue(() => now),
         imagePickerProvider.overrideWithValue(() async => pickedImage),
       ],
@@ -189,6 +191,7 @@ final class TestApp {
   Uint8List? pickedImage;
   DateTime now = DateTime(2026, 5, 1, 9);
   final engine = FakeEngine();
+  final outputs = StreamController<AudioOutput?>.broadcast();
   final opened = StreamController<OpenedFile>.broadcast();
   final FakeSource source;
   late final LibraryRepository repository;

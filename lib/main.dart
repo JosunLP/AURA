@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'library/media_source.dart';
 import 'library/opened_files.dart';
+import 'playback/audio_output.dart';
 import 'playback/crossfade_engine.dart';
 import 'playback/mpv_engine.dart';
 import 'playback/playback_controller.dart';
@@ -36,6 +37,7 @@ Future<void> main() async {
       if (Platform.isIOS)
         openedFilesProvider.overrideWithValue(iosOpenedFiles(await getApplicationDocumentsDirectory())),
       engineProvider.overrideWithValue(CrossfadeEngine(MpvEngine.new)),
+      if (isMobile) outputProvider.overrideWith((ref) => systemOutputs()),
       if (isMobile) audioFocusProvider.overrideWithValue(() async => (await AudioSession.instance).setActive(true)),
     ],
   );

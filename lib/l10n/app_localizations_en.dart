@@ -352,6 +352,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get limitItems => 'Maximum number of songs';
 
   @override
+  String ownSound(String device) {
+    return 'Own sound for “$device”';
+  }
+
+  @override
+  String get ownSoundHint => 'Equalizer, balance and mono then only apply to this device';
+
+  @override
+  String get ownSoundDeleted => 'Its sound settings are deleted, and the general ones apply again.';
+
+  @override
+  String get outputSpeaker => 'Speaker';
+
+  @override
+  String get outputWired => 'Wired headphones';
+
+  @override
   String get eqEnabled => 'Use equalizer';
 
   @override

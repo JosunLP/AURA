@@ -4,6 +4,7 @@ import 'package:aura_core/aura_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'library/media_source.dart';
+import 'playback/audio_output.dart';
 import 'playback/player_engine.dart';
 
 // Provided by main() or by tests.
@@ -18,6 +19,17 @@ final settingsProvider = StreamProvider<AppSettings>((ref) => ref.watch(reposito
 final currentSettingsProvider = Provider<AppSettings>(
   (ref) => ref.watch(settingsProvider).value ?? const AppSettings(),
 );
+
+/// What applies to the sound where it comes out right now.
+final soundProvider = Provider<SoundSettings>(
+  (ref) => ref.watch(currentSettingsProvider).soundOf(ref.watch(outputProvider).value?.id),
+);
+
+/// Changes the settings [soundProvider] shows.
+Future<void> updateSound(WidgetRef ref, SoundSettings Function(SoundSettings) change) {
+  final device = ref.read(outputProvider).value?.id;
+  return ref.read(repositoryProvider).updateSettings((s) => s.withSound(device, change));
+}
 
 final itemsProvider = StreamProvider<List<MediaItem>>((ref) => ref.watch(repositoryProvider).watchItems());
 final statsProvider = StreamProvider<Map<int, MediaStats>>((ref) => ref.watch(repositoryProvider).watchStats());

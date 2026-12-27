@@ -28,11 +28,11 @@ final class _AudioInfo extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final path = ref.watch(_audioPathProvider).value ?? const AudioPath();
-    final settings = ref.watch(currentSettingsProvider);
+    final sound = ref.watch(soundProvider);
+    final replayGain = ref.watch(currentSettingsProvider.select((s) => s.replayGain)) != ReplayGainMode.off;
     final speed = ref.watch(playbackProvider.select((state) => state.speed));
-    final equalizer = settings.equalizer.isActive;
-    final replayGain = settings.replayGain != ReplayGainMode.off;
-    final channels = settings.mono || settings.balance != 0;
+    final equalizer = sound.equalizer.isActive;
+    final channels = sound.mono || sound.balance != 0;
     final processed = equalizer || channels || replayGain || speed != 1 || path.isResampled;
     String state(bool on) => on ? l10n.on : l10n.off;
     String? khz(int? rate) => rate == null ? null : '${(rate / 1000).toStringAsFixed(rate % 1000 == 0 ? 0 : 1)} kHz';
