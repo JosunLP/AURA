@@ -23,8 +23,23 @@ final itemsProvider = StreamProvider<List<MediaItem>>((ref) => ref.watch(reposit
 final statsProvider = StreamProvider<Map<int, MediaStats>>((ref) => ref.watch(repositoryProvider).watchStats());
 
 final libraryProvider = Provider<LibrarySnapshot>(
-  (ref) => LibrarySnapshot(ref.watch(itemsProvider).value ?? const [], ref.watch(statsProvider).value ?? const {}),
+  (ref) => LibrarySnapshot(
+    ref.watch(itemsProvider).value ?? const [],
+    ref.watch(statsProvider).value ?? const {},
+    ref.watch(guestProvider),
+  ),
 );
+
+/// The last file opened from another app that is not in the library.
+final guestProvider = NotifierProvider<GuestNotifier, MediaItem?>(GuestNotifier.new);
+
+final class GuestNotifier extends Notifier<MediaItem?> {
+  @override
+  MediaItem? build() => null;
+
+  /// Every guest gets its own id, so that it is not taken for the one before.
+  MediaItem welcome(ScannedFile file) => state = MediaItem(id: (state?.id ?? 0) - 1, file: file);
+}
 
 final playlistsProvider = StreamProvider<List<Playlist>>((ref) => ref.watch(repositoryProvider).watchPlaylists());
 final smartPlaylistsProvider = StreamProvider<List<SmartPlaylist>>(

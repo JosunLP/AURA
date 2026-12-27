@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'library/media_source.dart';
+import 'library/opened_files.dart';
 import 'playback/mpv_engine.dart';
 import 'playback/playback_controller.dart';
 import 'playback/system_integration.dart';
@@ -30,6 +31,7 @@ Future<void> main() async {
         LibraryRepository(NativeDatabase.createInBackground(File(p.join(support.path, 'library.sqlite')))),
       ),
       mediaSourceProvider.overrideWithValue(await _mediaSource()),
+      if (Platform.isAndroid) openedFilesProvider.overrideWithValue(androidOpenedFiles()),
       engineProvider.overrideWithValue(MpvEngine()),
       if (isMobile) audioFocusProvider.overrideWithValue(() async => (await AudioSession.instance).setActive(true)),
     ],

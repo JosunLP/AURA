@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:aura_core/aura_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../library/opened_files.dart';
 import '../playback/playback_controller.dart';
 import '../providers.dart';
 import 'home_page.dart';
 import 'library_page.dart';
 import 'mini_player.dart';
 import 'mixes_page.dart';
+import 'now_playing_page.dart';
 import 'search_page.dart';
 import 'theme.dart';
 
@@ -52,6 +56,24 @@ final class _ShellState extends ConsumerState<_Shell> {
   /// Areas are only built once they are visited.
   final _visited = {0};
   int _index = 0;
+  late final StreamSubscription<OpenedFile> _opened;
+
+  @override
+  void initState() {
+    super.initState();
+    _opened = ref.read(openedFilesProvider).listen(_open);
+  }
+
+  @override
+  void dispose() {
+    _opened.cancel();
+    super.dispose();
+  }
+
+  Future<void> _open(OpenedFile file) async {
+    await playOpened(ref, file);
+    if (mounted) openNowPlaying(context);
+  }
 
   void _select(int index) {
     if (index == _index) _navigators[index].currentState?.popUntil((route) => route.isFirst);

@@ -367,7 +367,9 @@ final class PlaybackController extends Notifier<PlaybackState> {
 
   /// Stores where the listener is, for the next start of the app.
   Future<void> saveProgress() async {
-    if (state.queue.isEmpty) return;
+    // A guest is gone after a restart; the session before it is still worth returning to.
+    final hasGuest = state.queue.entries.any((entry) => entry.mediaId < 0);
+    if (state.queue.isEmpty || hasGuest) return;
     // Taken before anything is awaited: afterwards the next track may already be playing.
     final repository = _repository;
     final session = PlaybackSession(
@@ -381,7 +383,8 @@ final class PlaybackController extends Notifier<PlaybackState> {
 
   Future<void> _saveItemProgress(Duration position) async {
     final item = _current;
-    if (item != null && item.file.kind != MediaKind.music) await _repository.saveProgress(item.id, position);
+    if (item == null || item.isGuest || item.file.kind == MediaKind.music) return;
+    await _repository.saveProgress(item.id, position);
   }
 
   // ---- Playback
@@ -465,7 +468,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
   /// Books the current item as played or skipped.
   void _leaveCurrent({required bool skipped}) {
     final item = _current;
-    if (item == null || !_loaded) return;
+    if (item == null || item.isGuest || !_loaded) return;
     final duration = _duration;
     if (countsAsPlayed(_listened, duration)) {
       _repository.recordPlay(item.id);

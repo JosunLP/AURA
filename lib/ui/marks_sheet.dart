@@ -67,12 +67,14 @@ final class _Marks extends ConsumerWidget {
               selected: loop != null,
               onTap: player.cycleLoop,
             ),
-            header(l10n.bookmarks),
-            ListTile(
-              leading: const Icon(Icons.bookmark_add_outlined),
-              title: Text(l10n.addBookmark),
-              onTap: () => repository.addBookmark(item.id, ref.read(positionProvider)),
-            ),
+            if (!item.isGuest) ...[
+              header(l10n.bookmarks),
+              ListTile(
+                leading: const Icon(Icons.bookmark_add_outlined),
+                title: Text(l10n.addBookmark),
+                onTap: () => repository.addBookmark(item.id, ref.read(positionProvider)),
+              ),
+            ],
             for (final bookmark in bookmarks)
               ListTile(
                 leading: const Icon(Icons.bookmark_outline),
