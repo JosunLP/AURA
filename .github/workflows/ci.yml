@@ -116,16 +116,20 @@ jobs:
           xcrun simctl bootstatus "$device" -b | tail -1
       - name: Build
         run: flutter build ios --simulator --debug --target integration_test/sound_test.dart
+      # `flutter test` waits forever for a sign of the app in this simulator, so the app runs on its own.
       - name: Measure
         run: |
-          flutter test integration_test -d "$DEVICE" --reporter expanded &
-          test=$!
-          # Shows where the app is if it hangs, as nothing else would.
-          (
-            sleep 600
-            echo "::error::No result after 10 minutes"
-            xcrun simctl spawn "$DEVICE" log show --last 10m --style compact --predicate 'process == "Runner"' | tail -80
-            sample Runner 3 -mayDie 2>&1 | head -200
-            kill $test
-          ) &
-          wait $test
+          xcrun simctl install "$DEVICE" build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch "$DEVICE" app.aura.player
+          result="$(xcrun simctl get_app_container "$DEVICE" app.aura.player data)/tmp/sound_result.txt"
+          for _ in $(seq 60); do
+            [ -s "$result" ] && break
+            sleep 5
+          done
+          if ! [ -s "$result" ]; then
+            echo "::error::No result after 5 minutes"
+            sample Runner 3 -mayDie | head -300
+            exit 1
+          fi
+          cat "$result"
+          [ "$(cat "$result")" = '{sound settings: success}' ]
