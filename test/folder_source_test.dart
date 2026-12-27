@@ -1,0 +1,54 @@
+import 'dart:io';
+
+import 'package:aura/library/folder_scanner.dart';
+import 'package:aura/library/media_source.dart';
+import 'package:aura_core/aura_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late Directory root;
+  setUp(() => root = Directory.systemTemp.createTempSync('aura_folder'));
+  tearDown(() => root.deleteSync(recursive: true));
+
+  void write(String path, [String content = 'broken']) => File('${root.path}/$path')
+    ..createSync(recursive: true)
+    ..writeAsStringSync(content);
+
+  test('lists audio only, survives damaged files and classifies spoken content', () {
+    write('A/Song.MP3');
+    write('Hörbücher/Buch/01.mp3');
+    write('Podcasts/Folge.ogg');
+    write('B/Book.m4b');
+    write('B/cover.jpg');
+    write('.trash/Old.mp3');
+    write('A/import.mp3.part');
+    final files = {for (final file in scanFolder(root, const {})) file.path: file};
+    expect(files.keys, unorderedEquals(['A/Song.MP3', 'Hörbücher/Buch/01.mp3', 'Podcasts/Folge.ogg', 'B/Book.m4b']));
+    expect(files['A/Song.MP3']!.title, 'Song');
+    expect(files['Hörbücher/Buch/01.mp3']!.kind, MediaKind.audiobook);
+    expect(files['B/Book.m4b']!.kind, MediaKind.audiobook);
+    expect(files['Podcasts/Folge.ogg']!.kind, MediaKind.podcast);
+    expect(readArtwork(File('${root.path}/A/Song.MP3')), isNull);
+  });
+
+  test('unchanged files are not opened again', () {
+    write('a.mp3');
+    final first = scanFolder(root, const {}).single;
+    expect(scanFolder(root, {first.path: first}).single, same(first));
+    write('a.mp3', 'longer content');
+    expect(scanFolder(root, {first.path: first}).single, isNot(same(first)));
+  });
+
+  test('imports never overwrite and cannot leave the folder', () async {
+    final source = FolderSource(root, canImport: true);
+    final outside = Directory.systemTemp.createTempSync('aura_import');
+    addTearDown(() => outside.deleteSync(recursive: true));
+    final file = File('${outside.path}/x')..writeAsStringSync('new');
+    write('song.mp3', 'old');
+    await source.import([(name: 'song.mp3', path: file.path), (name: '../../evil.mp3', path: file.path)]);
+    expect(File('${root.path}/song.mp3').readAsStringSync(), 'old');
+    expect([
+      for (final entry in root.listSync()) entry.uri.pathSegments.last,
+    ], unorderedEquals(['song.mp3', 'song (2).mp3', '_.._evil.mp3']));
+  });
+}

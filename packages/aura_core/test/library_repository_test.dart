@@ -1,0 +1,153 @@
+import 'dart:convert';
+
+import 'package:aura_core/aura_core.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:test/test.dart';
+
+import 'fixtures.dart';
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  final now = DateTime(2026, 5, 1);
+
+  LibraryRepository open() {
+    final repo = LibraryRepository(NativeDatabase.memory(), clock: () => now);
+    addTearDown(repo.close);
+    return repo;
+  }
+
+  Future<Map<String, int>> ids(LibraryRepository repo) async => {
+    for (final item in await repo.watchItems().first) item.title: item.id,
+  };
+  Future<MediaStats> stats(LibraryRepository repo, int id) async =>
+      (await repo.watchStats().first)[id] ?? MediaStats.none;
+
+  test('user data survives disappearing and moved files', () async {
+    final repo = open();
+    await repo.applyScan([file('A'), file('B')]);
+    final a = (await ids(repo))['A']!;
+    await repo.setFavorite(a, true);
+    await repo.createPlaylist('Mine', [a, a]);
+
+    await repo.applyScan([]);
+    expect(await ids(repo), isEmpty);
+    await repo.applyScan([file('A', path: 'Elsewhere/A.mp3')]);
+
+    expect(await ids(repo), {'A': a});
+    expect((await stats(repo, a)).favorite, isTrue);
+    expect((await repo.watchPlaylists().first).single.mediaIds, [a, a]);
+  });
+
+  test('playlists can be edited', () async {
+    final repo = open();
+    await repo.applyScan([file('A'), file('B')]);
+    final [a, b] = [(await ids(repo))['A']!, (await ids(repo))['B']!];
+    final id = await repo.createPlaylist('x', [a]);
+    await repo.addToPlaylist(id, [b, a]);
+    expect((await repo.watchPlaylists().first).single.mediaIds, [a, b, a]);
+    await repo.setPlaylistItems(id, [b]);
+    await repo.renamePlaylist(id, 'y');
+    final list = (await repo.watchPlaylists().first).single;
+    expect(list.name, 'y');
+    expect(list.mediaIds, [b]);
+    await repo.deletePlaylist(id);
+    expect(await repo.watchPlaylists().first, isEmpty);
+  });
+
+  test('private mode records nothing but keeps deliberate choices', () async {
+    final repo = open();
+    await repo.applyScan([file('A')]);
+    final a = (await ids(repo))['A']!;
+    await repo.updateSettings((s) => s.copyWith(privateMode: true));
+    await repo.recordPlay(a);
+    await repo.recordSkip(a);
+    await repo.saveProgress(a, const Duration(seconds: 5));
+    await repo.saveSession(PlaybackSession(queue: PlayQueue.of([a]), positionMs: 1));
+    await repo.setRating(a, 4);
+    final s = await stats(repo, a);
+    expect((s.playCount, s.skipCount, s.resumePositionMs, s.lastPlayedAtMs), (0, 0, 0, null));
+    expect(s.rating, 4);
+    expect(await repo.loadSession(), isNull);
+  });
+
+  test('clearing the history removes counts, progress and session but keeps favourites', () async {
+    final repo = open();
+    await repo.applyScan([file('A')]);
+    final a = (await ids(repo))['A']!;
+    await repo.setFavorite(a, true);
+    await repo.recordPlay(a);
+    await repo.recordPlay(a);
+    await repo.saveProgress(a, const Duration(seconds: 5));
+    await repo.saveSession(PlaybackSession(queue: PlayQueue.of([a]), positionMs: 42));
+    expect((await stats(repo, a)).playCount, 2);
+    expect((await repo.loadSession())!.positionMs, 42);
+    await repo.clearHistory();
+    final s = await stats(repo, a);
+    expect((s.playCount, s.lastPlayedAtMs, s.resumePositionMs, s.favorite), (0, null, 0, true));
+    expect(await repo.loadSession(), isNull);
+  });
+
+  test('a backup moves to another install and importing twice changes nothing', () async {
+    final source = open();
+    await source.applyScan([file('A'), file('B'), file('OnlyHere')]);
+    final old = await ids(source);
+    await source.setFavorite(old['A']!, true);
+    await source.recordPlay(old['B']!);
+    await source.setRating(old['OnlyHere']!, 5);
+    await source.createPlaylist('Mix', [old['B']!, old['A']!]);
+    await source.createSmartPlaylist('Neu', Mix.newMusic.definition);
+    await source.updateSettings((s) => s.copyWith(theme: AppTheme.amoled));
+    final backup = await source.exportBackup();
+
+    final target = open();
+    await target.applyScan([file('Z'), file('B'), file('A')]);
+    for (var i = 0; i < 2; i++) {
+      expect(await target.importBackup(backup), 1);
+    }
+    final fresh = await ids(target);
+    expect((await stats(target, fresh['A']!)).favorite, isTrue);
+    expect((await stats(target, fresh['B']!)).playCount, 1);
+    expect((await stats(target, fresh['B']!)).lastPlayedAtMs, now.millisecondsSinceEpoch);
+    expect((await target.watchPlaylists().first).single.mediaIds, [fresh['B'], fresh['A']]);
+    expect((await target.watchSmartPlaylists().first).single.name, 'Neu');
+    expect((await target.watchSettings().first).theme, AppTheme.amoled);
+  });
+
+  test('invalid backups are rejected without side effects', () async {
+    final repo = open();
+    final valid = jsonDecode(await repo.exportBackup()) as Map<String, Object?>;
+    final settings = const AppSettings(theme: AppTheme.light).toJson();
+    for (final content in [
+      '',
+      '{}',
+      '[1]',
+      jsonEncode({...valid, 'version': 2}),
+      jsonEncode({
+        ...valid,
+        'settings': settings,
+        'playlists': [
+          {'name': 3},
+        ],
+      }),
+      jsonEncode({
+        ...valid,
+        'settings': settings,
+        'smartPlaylists': [
+          {
+            'name': 'x',
+            'definition': {'sort': 'x'},
+          },
+        ],
+      }),
+    ]) {
+      await expectLater(repo.importBackup(content), throwsA(isA<InvalidBackupException>()), reason: content);
+    }
+    expect((await repo.watchSettings().first).theme, AppTheme.system);
+  });
+
+  test('settings from other versions stay readable', () {
+    final settings = AppSettings.fromJson({'theme': 'neon', 'uiMode': 'expert', 'equalizer': 3, 'new': true});
+    expect((settings.theme, settings.uiMode), (AppTheme.system, UiMode.expert));
+  });
+}

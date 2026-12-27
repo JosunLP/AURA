@@ -1,0 +1,15 @@
+/// Platform-independent logic of AURA.
+library;
+
+export 'src/equalizer.dart';
+export 'src/grouping.dart';
+export 'src/library_repository.dart';
+export 'src/listening.dart';
+export 'src/media.dart';
+export 'src/play_queue.dart';
+export 'src/scan_planner.dart';
+export 'src/search_index.dart';
+export 'src/settings.dart';
+export 'src/shuffle.dart';
+export 'src/smart_playlist.dart';
+export 'src/text_folding.dart' show fold;

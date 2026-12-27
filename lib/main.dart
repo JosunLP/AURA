@@ -1,0 +1,49 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:audio_session/audio_session.dart';
+import 'package:aura_core/aura_core.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:media_kit/media_kit.dart' show MediaKit;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import 'library/media_source.dart';
+import 'playback/mpv_engine.dart';
+import 'playback/playback_controller.dart';
+import 'playback/system_integration.dart';
+import 'providers.dart';
+import 'ui/app.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  MediaKit.ensureInitialized();
+  final isMobile = Platform.isAndroid || Platform.isIOS;
+  final support = await getApplicationSupportDirectory();
+  await support.create(recursive: true);
+
+  final container = ProviderContainer(
+    overrides: [
+      repositoryProvider.overrideWithValue(
+        LibraryRepository(NativeDatabase.createInBackground(File(p.join(support.path, 'library.sqlite')))),
+      ),
+      mediaSourceProvider.overrideWithValue(await _mediaSource()),
+      engineProvider.overrideWithValue(MpvEngine()),
+      if (isMobile) audioFocusProvider.overrideWithValue(() async => (await AudioSession.instance).setActive(true)),
+    ],
+  );
+  // Playback has to survive the app being closed from the background at any time.
+  AppLifecycleListener(onHide: () => container.read(playbackProvider.notifier).saveProgress());
+  if (isMobile) unawaited(connectToSystem(container, channelName: 'AURA'));
+  runApp(UncontrolledProviderScope(container: container, child: const AuraApp()));
+}
+
+Future<MediaSource> _mediaSource() async {
+  if (Platform.isAndroid) return const MediaStoreSource();
+  if (Platform.isIOS) return FolderSource(await getApplicationDocumentsDirectory(), canImport: true);
+  // Desktop is for development.
+  final folder = Platform.environment['AURA_MUSIC_DIR'] ?? p.join(Platform.environment['HOME'] ?? '.', 'Music');
+  return FolderSource(Directory(folder), canImport: false);
+}

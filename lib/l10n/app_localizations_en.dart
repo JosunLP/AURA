@@ -1,0 +1,577 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get greetingMorning => 'Good morning';
+
+  @override
+  String get greetingDay => 'Hello';
+
+  @override
+  String get greetingEvening => 'Good evening';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get library => 'Library';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get playlistsAndMixes => 'Mixes';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get welcomeTitle => 'Welcome to AURA';
+
+  @override
+  String get welcomeText => 'Your music.\nYour media.\nYour privacy.';
+
+  @override
+  String get promiseNoAds => 'No ads';
+
+  @override
+  String get promiseNoAccount => 'No account needed';
+
+  @override
+  String get promiseOffline => 'Works entirely offline';
+
+  @override
+  String get chooseMedia => 'Allow access to music';
+
+  @override
+  String get importFiles => 'Import files';
+
+  @override
+  String get accessDenied => 'AURA cannot see your music yet. You can also allow access in the system settings.';
+
+  @override
+  String get emptyLibrary => 'No music found';
+
+  @override
+  String get emptyLibraryHint => 'Copy music to this device, then scan again.';
+
+  @override
+  String get emptyImportHint => 'Import files here, or copy them into the AURA folder in the Files app.';
+
+  @override
+  String get scanAgain => 'Scan again';
+
+  @override
+  String get scanning => 'Looking for music…';
+
+  @override
+  String get scanFailed => 'The library could not be updated.';
+
+  @override
+  String get continueListening => 'Continue';
+
+  @override
+  String get recentlyAdded => 'Recently added';
+
+  @override
+  String get recentlyPlayed => 'Recently played';
+
+  @override
+  String get songs => 'Songs';
+
+  @override
+  String get albums => 'Albums';
+
+  @override
+  String get artists => 'Artists';
+
+  @override
+  String get genres => 'Genres';
+
+  @override
+  String get folders => 'Folders';
+
+  @override
+  String get audiobooks => 'Audiobooks & podcasts';
+
+  @override
+  String get unknown => 'Unknown';
+
+  @override
+  String get unknownArtist => 'Unknown artist';
+
+  @override
+  String get searchHint => 'Songs, artists, albums, folders';
+
+  @override
+  String get noResults => 'Nothing found';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get previous => 'Previous';
+
+  @override
+  String get shuffle => 'Shuffle';
+
+  @override
+  String get shuffleOff => 'Shuffle off';
+
+  @override
+  String get shuffleRandom => 'Shuffle: random';
+
+  @override
+  String get shuffleSmart => 'Shuffle: smart';
+
+  @override
+  String get repeatOff => 'Repeat off';
+
+  @override
+  String get repeatAll => 'Repeat all';
+
+  @override
+  String get repeatOne => 'Repeat one';
+
+  @override
+  String get back15 => 'Back 15 seconds';
+
+  @override
+  String get forward30 => 'Forward 30 seconds';
+
+  @override
+  String get nowPlaying => 'Now playing';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get position => 'Position';
+
+  @override
+  String get queue => 'Queue';
+
+  @override
+  String get removeFromQueue => 'Remove from queue';
+
+  @override
+  String get speed => 'Speed';
+
+  @override
+  String get sleepTimer => 'Sleep timer';
+
+  @override
+  String get sleepOff => 'Off';
+
+  @override
+  String get sleepEndOfTrack => 'End of track';
+
+  @override
+  String get equalizer => 'Equalizer';
+
+  @override
+  String get audioInfo => 'Audio information';
+
+  @override
+  String get playNext => 'Play next';
+
+  @override
+  String get addToQueue => 'Add to queue';
+
+  @override
+  String get addToPlaylist => 'Add to playlist';
+
+  @override
+  String get favorite => 'Favourite';
+
+  @override
+  String get addFavorite => 'Add to favourites';
+
+  @override
+  String get removeFavorite => 'Remove from favourites';
+
+  @override
+  String get rating => 'Rating';
+
+  @override
+  String get exclude => 'Leave out of shuffle and mixes';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get newPlaylist => 'New playlist';
+
+  @override
+  String get newSmartPlaylist => 'New smart playlist';
+
+  @override
+  String get playlistName => 'Name';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get playlists => 'Playlists';
+
+  @override
+  String get mixes => 'Mixes';
+
+  @override
+  String get smartPlaylists => 'Smart playlists';
+
+  @override
+  String get emptyList => 'Nothing here yet';
+
+  @override
+  String get removeFromPlaylist => 'Remove from playlist';
+
+  @override
+  String get mixNewMusic => 'New music';
+
+  @override
+  String get mixFavorites => 'Favourites';
+
+  @override
+  String get mixMostPlayed => 'Most played';
+
+  @override
+  String get mixForgotten => 'Forgotten treasures';
+
+  @override
+  String get mixUndiscovered => 'Undiscovered';
+
+  @override
+  String get mixTopRated => 'Four stars and up';
+
+  @override
+  String get mixLossless => 'Lossless';
+
+  @override
+  String get mixShortTrip => 'Short trip (20 min)';
+
+  @override
+  String get matchAll => 'All rules apply';
+
+  @override
+  String get matchAny => 'Any rule applies';
+
+  @override
+  String get addRule => 'Add rule';
+
+  @override
+  String get removeRule => 'Remove rule';
+
+  @override
+  String get fieldTitle => 'Title contains';
+
+  @override
+  String get fieldArtist => 'Artist contains';
+
+  @override
+  String get fieldAlbum => 'Album contains';
+
+  @override
+  String get fieldGenre => 'Genre contains';
+
+  @override
+  String get fieldFolder => 'Folder contains';
+
+  @override
+  String get fieldYearFrom => 'Year from';
+
+  @override
+  String get fieldYearTo => 'Year up to';
+
+  @override
+  String get fieldRatingFrom => 'Stars at least';
+
+  @override
+  String get fieldAddedWithin => 'Added in the last … days';
+
+  @override
+  String get fieldNotPlayedFor => 'Last played more than … days ago';
+
+  @override
+  String get fieldFavorite => 'Is a favourite';
+
+  @override
+  String get fieldLossless => 'Is lossless';
+
+  @override
+  String get value => 'Value';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortTitle => 'Title';
+
+  @override
+  String get sortRecentlyAdded => 'Recently added';
+
+  @override
+  String get sortMostPlayed => 'Most played';
+
+  @override
+  String get sortLeastRecentlyPlayed => 'Longest not played';
+
+  @override
+  String get sortRating => 'Rating';
+
+  @override
+  String get sortRandom => 'Random';
+
+  @override
+  String get limitItems => 'Maximum number of songs';
+
+  @override
+  String get eqEnabled => 'Use equalizer';
+
+  @override
+  String get preset => 'Preset';
+
+  @override
+  String get custom => 'Custom';
+
+  @override
+  String get preamp => 'Preamp';
+
+  @override
+  String get presetFlat => 'Neutral';
+
+  @override
+  String get presetBassBoost => 'Bass boost';
+
+  @override
+  String get presetClassical => 'Classical';
+
+  @override
+  String get presetAcoustic => 'Acoustic';
+
+  @override
+  String get presetVocal => 'Vocal';
+
+  @override
+  String get presetSpeech => 'Speech';
+
+  @override
+  String get presetNight => 'Night';
+
+  @override
+  String get bass => 'Bass';
+
+  @override
+  String get treble => 'Treble';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeAmoled => 'Black (AMOLED)';
+
+  @override
+  String get uiMode => 'Interface';
+
+  @override
+  String get modeSimple => 'Simple';
+
+  @override
+  String get modeStandard => 'Standard';
+
+  @override
+  String get modeExpert => 'Expert';
+
+  @override
+  String get playback => 'Playback';
+
+  @override
+  String get replayGain => 'Even out loudness (ReplayGain)';
+
+  @override
+  String get replayGainOff => 'Off';
+
+  @override
+  String get replayGainTrack => 'Per track';
+
+  @override
+  String get replayGainAlbum => 'Per album';
+
+  @override
+  String get rewindAfterPause => 'Rewind audiobooks after a pause';
+
+  @override
+  String get rewindAfterPauseHint => '3 to 20 seconds, depending on how long you paused';
+
+  @override
+  String get smartShuffle => 'Smart shuffle';
+
+  @override
+  String get weightRecent => 'Avoid recently played';
+
+  @override
+  String get weightFrequent => 'Avoid frequently played';
+
+  @override
+  String get weightSkipped => 'Avoid skipped';
+
+  @override
+  String get weightFavorites => 'Prefer favourites';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get privacyText =>
+      'Everything AURA knows stays on this device. The app contains no ads, no trackers and no account.';
+
+  @override
+  String get privateMode => 'Private mode';
+
+  @override
+  String get privateModeHint => 'Listening is not recorded, and the lock screen does not show what is playing';
+
+  @override
+  String get storedData => 'Stored on this device';
+
+  @override
+  String get clearHistory => 'Delete listening history';
+
+  @override
+  String get clearHistoryText =>
+      'Play counts, positions and the queue are deleted. Favourites, ratings and playlists stay.';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get exportBackup => 'Export data';
+
+  @override
+  String get exportBackupHint => 'Playlists, favourites, history and settings as a file';
+
+  @override
+  String get importBackup => 'Import data';
+
+  @override
+  String get importBackupHint => 'Adds to what is there; replaces only the settings';
+
+  @override
+  String get backupInvalid => 'This file is not a readable AURA backup. Nothing was changed.';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get about => 'About AURA';
+
+  @override
+  String get source => 'Source file';
+
+  @override
+  String get processing => 'Processing';
+
+  @override
+  String get output => 'Output';
+
+  @override
+  String get on => 'On';
+
+  @override
+  String get off => 'Off';
+
+  @override
+  String get resampling => 'Resampling';
+
+  @override
+  String get bitPerfect => 'Bit-perfect output';
+
+  @override
+  String get bitPerfectUnconfirmed => 'Not confirmed';
+
+  @override
+  String get bitPerfectNo => 'No, the signal is processed';
+
+  @override
+  String get playbackFailed => 'A file could not be played.';
+
+  @override
+  String songCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count songs', one: '1 song');
+    return '$_temp0';
+  }
+
+  @override
+  String remaining(String time) {
+    return '$time left';
+  }
+
+  @override
+  String minutes(int count) {
+    return '$count minutes';
+  }
+
+  @override
+  String deleteQuestion(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String addedTo(String name) {
+    return 'Added to “$name”';
+  }
+
+  @override
+  String importedWithMissing(int count) {
+    return 'Imported. $count files from the backup are not in this library.';
+  }
+
+  @override
+  String historySummary(int items, int played) {
+    return '$items files, $played of them with listening history';
+  }
+
+  @override
+  String stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count stars', one: '1 star');
+    return '$_temp0';
+  }
+}
