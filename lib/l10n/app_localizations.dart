@@ -1469,6 +1469,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Disc number'**
   String get tagDisc;
+
+  /// No description provided for @lyrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get lyrics;
+
+  /// No description provided for @lyricsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This file contains no lyrics.'**
+  String get lyricsNone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

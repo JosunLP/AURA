@@ -375,5 +375,7 @@
   "tagGenre": "Genre",
   "tagYear": "Year",
   "tagTrack": "Track number",
-  "tagDisc": "Disc number"
+  "tagDisc": "Disc number",
+  "lyrics": "Lyrics",
+  "lyricsNone": "This file contains no lyrics."
 }

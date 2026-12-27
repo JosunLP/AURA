@@ -229,5 +229,7 @@
   "tagGenre": "Genre",
   "tagYear": "År",
   "tagTrack": "Spårnummer",
-  "tagDisc": "Skivnummer"
+  "tagDisc": "Skivnummer",
+  "lyrics": "Låttext",
+  "lyricsNone": "Den här filen innehåller ingen låttext."
 }

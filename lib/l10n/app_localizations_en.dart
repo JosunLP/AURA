@@ -760,4 +760,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tagDisc => 'Disc number';
+
+  @override
+  String get lyrics => 'Lyrics';
+
+  @override
+  String get lyricsNone => 'This file contains no lyrics.';
 }

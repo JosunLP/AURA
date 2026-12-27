@@ -64,6 +64,18 @@ void main() {
     expect(root.listSync(), hasLength(2), reason: 'no temporary files are left');
   });
 
+  test('lyrics next to a file win over those inside, and unreadable ones are no error', () async {
+    final source = FolderSource(root, canImport: true);
+    write('a.mp3');
+    write('a.lrc', '[00:01]Zeile');
+    write('b.opus');
+    Future<Lyrics?> lyrics(String path) => source.lyrics(ScannedFile(path: path, uri: path, title: path));
+    expect((await lyrics('a.mp3'))!.lines, [(start: const Duration(seconds: 1), text: 'Zeile')]);
+    expect(await lyrics('b.opus'), isNull);
+    await expectLater(lyrics('gone.mp3'), throwsA(isA<FileSystemException>()));
+    await expectLater(lyrics('gone.opus'), throwsA(isA<FileSystemException>()));
+  });
+
   test('imports never overwrite and cannot leave the folder', () async {
     final source = FolderSource(root, canImport: true);
     final outside = Directory.systemTemp.createTempSync('aura_import');

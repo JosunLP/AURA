@@ -762,4 +762,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tagDisc => 'CD-Nummer';
+
+  @override
+  String get lyrics => 'Songtext';
+
+  @override
+  String get lyricsNone => 'Diese Datei enthält keinen Songtext.';
 }

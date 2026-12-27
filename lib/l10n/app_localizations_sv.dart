@@ -755,4 +755,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get tagDisc => 'Skivnummer';
+
+  @override
+  String get lyrics => 'Låttext';
+
+  @override
+  String get lyricsNone => 'Den här filen innehåller ingen låttext.';
 }

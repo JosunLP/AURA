@@ -9,6 +9,7 @@ import 'artwork.dart';
 import 'audio_info_sheet.dart';
 import 'equalizer_page.dart';
 import 'format.dart';
+import 'lyrics_page.dart';
 import 'marks_sheet.dart';
 import 'media_tile.dart';
 import 'queue_sheet.dart';
@@ -48,12 +49,18 @@ final class NowPlayingPage extends ConsumerWidget {
         title: Text(l10n.nowPlaying, style: Theme.of(context).textTheme.titleMedium),
         centerTitle: true,
         actions: [
-          if (item != null)
+          if (item != null) ...[
+            IconButton(
+              icon: const Icon(Icons.lyrics_outlined),
+              tooltip: l10n.lyrics,
+              onPressed: () => openLyrics(context),
+            ),
             IconButton(
               icon: const Icon(Icons.more_horiz),
               tooltip: l10n.more,
               onPressed: () => showItemMenu(context, item),
             ),
+          ],
         ],
       ),
       body: SafeArea(

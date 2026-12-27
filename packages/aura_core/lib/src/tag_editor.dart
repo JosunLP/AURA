@@ -3,6 +3,10 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'lyrics.dart';
+
+part 'lyrics_reader.dart';
+
 enum TagKey { title, artist, album, albumArtist, genre, year, trackNumber, discNumber }
 
 /// The file is not laid out in a way that can be edited without risk. Nothing has been changed.
@@ -339,26 +343,24 @@ List<_Part> _editFlac(_Reader file, Map<TagKey, String> changes) {
   return [_Bytes(output.takeBytes()), _Copy(at, file.length)];
 }
 
+({Uint8List vendor, List<Uint8List> entries}) _readVorbis(Uint8List data) {
+  final view = ByteData.sublistView(data);
+  var at = 0;
+  Uint8List next() {
+    final length = view.getUint32(at, Endian.little);
+    at += 4 + length;
+    return Uint8List.sublistView(data, at - length, at);
+  }
+
+  final vendor = next();
+  final count = view.getUint32(at, Endian.little);
+  at += 4;
+  return (vendor: vendor, entries: [for (var i = 0; i < count; i++) next()]);
+}
+
 Uint8List _editVorbis(Uint8List? old, Map<TagKey, String> changes) {
   Uint8List little(int value) => Uint8List(4)..buffer.asByteData().setUint32(0, value, Endian.little);
-  var vendor = utf8.encode('AURA');
-  final entries = <Uint8List>[];
-  if (old != null) {
-    final view = ByteData.sublistView(old);
-    var at = 0;
-    Uint8List next() {
-      final length = view.getUint32(at, Endian.little);
-      at += 4 + length;
-      return Uint8List.sublistView(old, at - length, at);
-    }
-
-    vendor = next();
-    final count = view.getUint32(at, Endian.little);
-    at += 4;
-    for (var i = 0; i < count; i++) {
-      entries.add(next());
-    }
-  }
+  final (:vendor, :entries) = old == null ? (vendor: utf8.encode('AURA'), entries: <Uint8List>[]) : _readVorbis(old);
   String nameOf(Uint8List entry) {
     final equals = entry.indexOf(0x3D);
     return equals < 0 ? '' : latin1.decode(Uint8List.sublistView(entry, 0, equals)).toUpperCase();
@@ -431,9 +433,7 @@ List<_Part> _editMp4(_Reader file, Map<TagKey, String> changes) {
         ...[0, 0, 0, 0],
         ..._atom('hdlr', [...Uint8List(8), ...latin1.encode('mdirappl'), ...Uint8List(9)]),
       ]);
-      // QuickTime leaves out the four bytes for version and flags.
-      final children = meta.length >= 16 && _ascii(meta, 12, 16) == 'hdlr' ? 8 : 12;
-      return _replaceAtom(meta, children, 'ilst', (ilst) => _editItems(ilst, changes));
+      return _replaceAtom(meta, _metaStart(meta), 'ilst', (ilst) => _editItems(ilst, changes));
     });
   });
   final shift = updated.length - old.length;
@@ -443,6 +443,9 @@ List<_Part> _editMp4(_Reader file, Map<TagKey, String> changes) {
   }
   return [_Copy(0, start), _Bytes(updated), _Copy(end, file.length)];
 }
+
+/// Where the children of a meta atom begin. QuickTime leaves out the four bytes for version and flags.
+int _metaStart(Uint8List meta) => meta.length >= 16 && _ascii(meta, 12, 16) == 'hdlr' ? 8 : 12;
 
 Uint8List _atom(String type, List<int> content) =>
     Uint8List.fromList([..._toUint32(content.length + 8), ...latin1.encode(type), ...content]);

@@ -229,5 +229,7 @@
   "tagGenre": "Genre",
   "tagYear": "Jahr",
   "tagTrack": "Titelnummer",
-  "tagDisc": "CD-Nummer"
+  "tagDisc": "CD-Nummer",
+  "lyrics": "Songtext",
+  "lyricsNone": "Diese Datei enthält keinen Songtext."
 }

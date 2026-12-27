@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'folder_scanner.dart';
+import 'lyrics_loader.dart';
 import 'tag_edit.dart';
 
 /// Where media comes from on this platform.
@@ -25,6 +26,9 @@ abstract interface class MediaSource {
 
   /// Encoded cover image, if there is one.
   Future<Uint8List?> artwork(ScannedFile file);
+
+  /// Lyrics that came with the file, if there are any.
+  Future<Lyrics?> lyrics(ScannedFile file);
 
   /// Asks for permission to change [files], where the system demands that.
   Future<bool> requestEdit(List<ScannedFile> files);
@@ -44,6 +48,9 @@ final class MediaStoreSource implements MediaSource {
   const MediaStoreSource();
 
   static const _channel = MethodChannel('app.aura/media');
+
+  /// Copying a whole audiobook just to look for lyrics would take too long.
+  static const _maxCopyBytes = 200 * 1024 * 1024;
 
   @override
   bool get canImport => false;
@@ -66,6 +73,25 @@ final class MediaStoreSource implements MediaSource {
 
   @override
   Future<Uint8List?> artwork(ScannedFile file) => _channel.invokeMethod<Uint8List>('artwork', file.uri);
+
+  /// Most Android versions let the app open the file itself. Where that is refused, the tags are read from a copy.
+  @override
+  Future<Lyrics?> lyrics(ScannedFile file) async {
+    final path = file.path;
+    try {
+      return await Isolate.run(() => loadLyrics(File(path)));
+    } on FileSystemException {
+      if (file.sizeBytes > _maxCopyBytes) return null;
+    }
+    final folder = await (await getTemporaryDirectory()).createTemp('lyrics');
+    try {
+      final copy = p.join(folder.path, 'copy${p.extension(path)}');
+      await _channel.invokeMethod<void>('copyOut', {'uri': file.uri, 'target': copy});
+      return await Isolate.run(() => loadLyrics(File(copy)));
+    } finally {
+      await folder.delete(recursive: true);
+    }
+  }
 
   @override
   Future<void> import(List<ImportFile> files) => throw UnsupportedError('Android media is found automatically');
@@ -187,6 +213,12 @@ final class FolderSource implements MediaSource {
   Future<Uint8List?> artwork(ScannedFile file) {
     final path = playableUri(file);
     return Isolate.run(() => readArtwork(File(path)));
+  }
+
+  @override
+  Future<Lyrics?> lyrics(ScannedFile file) {
+    final path = playableUri(file);
+    return Isolate.run(() => loadLyrics(File(path)));
   }
 
   @override

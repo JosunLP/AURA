@@ -52,6 +52,14 @@ void main() {
 
   Directory work() => Directory('${dir.path}/tag_edit');
 
+  test('lyrics come from a copy where the file itself cannot be opened', () async {
+    final flac = [...'fLaC'.codeUnits, 0x84, 0, 0, 23, 0, 0, 0, 0, 1, 0, 0, 0, 11, 0, 0, 0, ...'LYRICS=Text'.codeUnits];
+    song.writeAsBytesSync(flac);
+    final hidden = ScannedFile(path: '${dir.path}/hidden.flac', uri: song.path, title: 'x');
+    expect((await source.lyrics(hidden))!.lines.single.text, 'Text');
+    expect(dir.listSync(), hasLength(1), reason: 'the copy is gone');
+  });
+
   test('an edit reaches the file and leaves nothing behind', () async {
     await source.editTags(entry, changes);
     expect(String.fromCharCodes(song.readAsBytesSync()), contains('New'));
