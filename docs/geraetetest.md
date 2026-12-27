@@ -1,0 +1,51 @@
+# Test auf einem Android-Gerät
+
+Dauer: etwa 20 Minuten. Nötig ist ein Gerät mit Android 7 oder neuer und 64-Bit-ARM-Prozessor, also fast jedes aktuelle
+Smartphone.
+
+## Installieren
+
+1. Auf GitHub anmelden und unter [Actions → CI](https://github.com/JosunLP/AURA/actions/workflows/ci.yml?query=branch%3Amain)
+   den neuesten grünen Lauf auf `main` öffnen.
+2. Ganz unten bei „Artifacts“ `aura-test-apk` herunterladen und entpacken. Die Datei bleibt 30 Tage verfügbar.
+3. `app-release.apk` auf dem Gerät öffnen und die Installation aus dieser Quelle erlauben.
+
+Meldet Android einen Konflikt mit einer vorhandenen Version, wurde der Testschlüssel erneuert. Dann in AURA eine Sicherung
+exportieren, die App deinstallieren und neu installieren. Der Testschlüssel ist nicht für eine Veröffentlichung gedacht.
+
+## Vorbereiten
+
+Für den Tag-Editor **Kopien** von zwei oder drei Titeln in einen eigenen Ordner legen, am besten je eine MP3-, FLAC- und
+M4A-Datei. Bitte nicht mit Originalen testen: Das Schreiben ist auf echten Geräten noch ungeprüft.
+
+## Prüfen
+
+### 1. Grundlagen
+- [ ] Nach „Musik freigeben“ erscheinen alle Titel mit Covern.
+- [ ] Musik läuft bei ausgeschaltetem Bildschirm mindestens zehn Minuten weiter.
+- [ ] Sperrbildschirm und Benachrichtigung zeigen Titel und Cover, die Tasten funktionieren.
+- [ ] Kopfhörer abziehen oder Bluetooth trennen: Die Wiedergabe pausiert.
+- [ ] Bei einem Anruf pausiert sie ebenfalls und geht danach weiter.
+- [ ] App aus der Übersicht wischen und neu öffnen: Titel und Stelle sind noch da.
+
+### 2. Tag-Editor (nur mit den Kopien)
+- [ ] Titel ändern: Android fragt um Erlaubnis, danach steht der neue Titel in der Bibliothek.
+- [ ] Die Datei spielt weiterhin bis zum Ende, Cover und übrige Angaben sind noch da.
+- [ ] Die Abfrage von Android ablehnen: Die Datei bleibt unverändert, AURA meldet das.
+- [ ] Den gerade laufenden Titel bearbeiten: Die Wiedergabe geht an derselben Stelle weiter.
+- [ ] Ein Album über den Stift bearbeiten: Alle Kopien sind geändert.
+
+### 3. „Öffnen mit“
+- [ ] Titel im Dateimanager mit AURA öffnen, während AURA geschlossen ist.
+- [ ] Dasselbe, während AURA etwas anderes spielt.
+- [ ] Audiodatei aus einem Messenger öffnen: Sie spielt, erscheint danach aber nicht in der Bibliothek.
+
+### 4. Überblenden und Songtexte
+- [ ] Überblenden auf 6 Sekunden stellen: Der Übergang klingt sauber, auch bei ausgeschaltetem Bildschirm.
+- [ ] Zwei aufeinanderfolgende Albumtitel gehen ohne Pause und ohne Blende ineinander über.
+- [ ] Der Songtext eines Titels mit eingebettetem Text wird angezeigt.
+
+## Melden
+
+Für jeden Fehler genügen: Gerät und Android-Version, die Nummer des Prüfpunkts, was passiert ist und was stattdessen
+passieren sollte. Bei Problemen mit einer Datei hilft auch deren Format.

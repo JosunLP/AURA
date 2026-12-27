@@ -50,6 +50,11 @@ cd packages/aura_core && dart run build_runner build
 Wer das Schema ändert, muss `schemaVersion` erhöhen und eine Migration schreiben, sobald eine Version
 veröffentlicht ist.
 
+## Auf einem Android-Gerät testen
+
+Jeder CI-Lauf legt eine Test-APK ab; Download, Installation und Prüfpunkte stehen in
+[docs/geraetetest.md](docs/geraetetest.md).
+
 ## Lizenz
 
 MIT, siehe [LICENSE](LICENSE). Mitgeliefert wird libmpv mit FFmpeg unter LGPL; vor einer Veröffentlichung in den Stores
