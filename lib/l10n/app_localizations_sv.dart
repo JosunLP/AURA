@@ -46,7 +46,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get promiseNoAccount => 'Inget konto behövs';
 
   @override
-  String get promiseOffline => 'Fungerar helt offline';
+  String get promiseOffline => 'Fungerar offline';
 
   @override
   String get chooseMedia => 'Ge åtkomst till musik';
@@ -478,7 +478,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get privacyText =>
-      'Allt som AURA vet stannar på den här enheten. Appen har ingen reklam, inga spårare och inget konto.';
+      'Allt som AURA vet stannar på den här enheten, om du inte synkroniserar det via en egen server. Appen har ingen reklam, inga spårare och inget konto.';
 
   @override
   String get privateMode => 'Privat läge';
@@ -1076,4 +1076,153 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get volume => 'Volym';
+
+  @override
+  String get network => 'Nätverk';
+
+  @override
+  String get servers => 'Egna servrar';
+
+  @override
+  String get serversHint => 'Spela, ladda ner och synkronisera från en NAS eller ditt eget moln';
+
+  @override
+  String get serversExplanation =>
+      'AURA ansluter bara till servrar som du lägger till här. Utan dem går appen aldrig ut på nätet.';
+
+  @override
+  String get serverAdd => 'Lägg till server';
+
+  @override
+  String get serverEdit => 'Redigera server';
+
+  @override
+  String get serverAddress => 'Adress';
+
+  @override
+  String get serverAddressHint =>
+      'WebDAV: https://cloud.example.org/remote.php/dav/files/namn – Windows-resurs: \\\\nas\\Musik';
+
+  @override
+  String get serverAddressInvalid => 'Det här är ingen fullständig adress';
+
+  @override
+  String get serverUser => 'Användarnamn';
+
+  @override
+  String get serverUserHint => 'Tomt om inget behövs';
+
+  @override
+  String get serverPassword => 'Lösenord';
+
+  @override
+  String get serverPasswordHint => 'Sparas krypterat på den här enheten. Många moln erbjuder applösenord för detta.';
+
+  @override
+  String get serverPasswordKept => 'Lämna tomt för att behålla det nuvarande';
+
+  @override
+  String get serverName => 'Namn i AURA';
+
+  @override
+  String get serverConnect => 'Anslut';
+
+  @override
+  String get connectAnyway => 'Anslut ändå';
+
+  @override
+  String get serverOpen => 'Okrypterad anslutning';
+
+  @override
+  String get serverOpenText =>
+      'Med http kan alla i samma nätverk läsa allt, även ditt lösenord. Använd https om servern stöder det.';
+
+  @override
+  String get serverUntrusted => 'Serverns certifikat är inte känt';
+
+  @override
+  String serverUntrustedText(String fingerprint) {
+    return 'Det är normalt för en server hemma, men någon annan kan också utge sig för att vara den. Jämför detta SHA-256-fingeravtryck med det som servern visar:\n\n$fingerprint';
+  }
+
+  @override
+  String get serverUnreachable => 'Servern kan inte nås.';
+
+  @override
+  String get serverRefused => 'Servern godtar inte användarnamn och lösenord, eller tillåter inte detta.';
+
+  @override
+  String get serverNotFound => 'Mappen finns inte på servern.';
+
+  @override
+  String get serverUnexpected => 'Servern svarade på ett sätt som AURA inte förstår.';
+
+  @override
+  String get serverDeleteText => 'AURA glömmer adressen och lösenordet. Inget ändras på servern.';
+
+  @override
+  String get serverFolderEmpty => 'Ingen musik eller video här';
+
+  @override
+  String get download => 'Ladda ner till enheten';
+
+  @override
+  String get downloadAll => 'Ladda ner alla';
+
+  @override
+  String downloading(int number, int total) {
+    return 'Laddar ner $number av $total';
+  }
+
+  @override
+  String downloaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filer finns nu på enheten',
+      one: 'En fil finns nu på enheten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get downloadFailed => 'Filen kunde inte sparas på enheten';
+
+  @override
+  String get tryAgain => 'Försök igen';
+
+  @override
+  String get refresh => 'Uppdatera';
+
+  @override
+  String get sync => 'Synkronisera enheter';
+
+  @override
+  String get syncWith => 'Synkronisera via';
+
+  @override
+  String syncOn(String server) {
+    return 'Synkronisera via $server';
+  }
+
+  @override
+  String get syncHint =>
+      'Favoriter, betyg, spellistor, bokmärken, historik, positioner och inställningar sparas i en fil på din server, AURA/sync.json. Musikfiler kopieras inte.';
+
+  @override
+  String get syncNow => 'Synkronisera nu';
+
+  @override
+  String get syncRunning => 'Synkroniserar …';
+
+  @override
+  String get syncFailed => 'Synkroniseringen misslyckades.';
+
+  @override
+  String syncLast(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName).add_jm();
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Senast $dateString';
+  }
 }

@@ -12,6 +12,7 @@ import 'scan_planner.dart';
 import 'settings.dart';
 import 'smart_playlist.dart';
 import 'sound_analysis.dart';
+import 'sync_data.dart';
 
 final class Playlist {
   const Playlist({required this.id, required this.name, required this.mediaIds});
@@ -386,6 +387,155 @@ final class LibraryRepository {
     }
     return unmatched.length;
   }
+
+  // ---- Synchronisation
+
+  /// These belong to one device, or must not be changed from another one.
+  static const _localSettings = {'appLock', 'appLockMinutes', 'privateMode', 'deviceSounds'};
+
+  /// The first of the files that share a key stands for all of them.
+  Future<Map<String, MediaItemRow>> _byKey() async {
+    final rows = await (_db.select(_db.mediaItems)..orderBy([(t) => OrderingTerm(expression: t.id)])).get();
+    final result = <String, MediaItemRow>{};
+    for (final row in rows) {
+      result.putIfAbsent(syncKey(_toItem(row).file), () => row);
+    }
+    return result;
+  }
+
+  /// The state of this device. What is in [base] but about files that are not here counts as unchanged.
+  Future<SyncData> syncState(SyncData base) => _db.transaction(() async => _syncState(base, await _byKey()));
+
+  Future<SyncData> _syncState(SyncData base, Map<String, MediaItemRow> items) async {
+    final keys = {for (final MapEntry(:key, :value) in items.entries) value.id: key};
+    Map<String, T> elsewhere<T>(Map<String, T> entries) => {
+      for (final MapEntry(:key, :value) in entries.entries)
+        if (!items.containsKey(key)) key: value,
+    };
+    final media = elsewhere(base.media);
+    for (final row in await _db.select(_db.mediaStatsTable).get()) {
+      final stats = row.toJson()
+        ..remove('mediaId')
+        ..removeWhere((_, value) => value == null || value == 0 || value == false);
+      if (keys[row.mediaId] case final key? when stats.isNotEmpty) media[key] = stats;
+    }
+    final bookmarks = {...elsewhere(base.bookmarks)};
+    for (final row in await _db.select(_db.bookmarks).get()) {
+      if (keys[row.mediaId] case final key?) (bookmarks[key] ??= {})['${row.positionMs}'] = row.name;
+    }
+    // Lists may contain other files with the same key.
+    final allKeys = {for (final row in await _db.select(_db.mediaItems).get()) row.id: syncKey(_toItem(row).file)};
+    final playlists = <String, List<String>>{};
+    for (final list in await watchPlaylists().first) {
+      final here = [for (final id in list.mediaIds) ?allKeys[id]];
+      final before = base.playlists[list.name] ?? const [];
+      final known = [...before.where(items.containsKey)];
+      playlists.putIfAbsent(
+        list.name,
+        () => const ListEquality<String>().equals(known, here) ? before : _withOthers(here, before, items.containsKey),
+      );
+    }
+    return SyncData(
+      media: media,
+      bookmarks: bookmarks,
+      playlists: playlists,
+      smartPlaylists: {
+        for (final row in await _db.select(_db.smartPlaylists).get())
+          row.name: jsonDecode(row.definition) as Map<String, Object?>,
+      },
+      settings: (await _readSettings()).toJson()..removeWhere((key, _) => _localSettings.contains(key)),
+    );
+  }
+
+  /// [here] with those of [before] that are not on this device, each still behind the one it was behind.
+  static List<String> _withOthers(List<String> here, List<String> before, bool Function(String key) isHere) {
+    final result = [...here];
+    for (final (i, key) in before.indexed) {
+      if (!isHere(key)) result.insert(i == 0 ? 0 : result.indexOf(before[i - 1]) + 1, key);
+    }
+    return result;
+  }
+
+  /// Takes over [merged], which is based on [seen], an earlier [syncState]. What has happened here since then stays.
+  Future<void> applySync({required SyncData seen, required SyncData merged}) => _db.transaction(() async {
+    final items = await _byKey();
+    final now = await _syncState(seen, items);
+    final target = SyncData.merge(base: seen, ours: now, theirs: merged);
+    const same = DeepCollectionEquality();
+
+    for (final MapEntry(:key, value: row) in items.entries) {
+      final stats = target.media[key] ?? const {};
+      if (!same.equals(stats, now.media[key] ?? const {})) {
+        T read<T>(String name, T fallback) => stats[name] is T ? stats[name] as T : fallback;
+        await _updateStats(
+          row.id,
+          MediaStatsTableCompanion(
+            favorite: Value(read('favorite', false)),
+            excluded: Value(read('excluded', false)),
+            rating: Value(read('rating', 0).clamp(0, 5)),
+            playCount: Value(read('playCount', 0)),
+            skipCount: Value(read('skipCount', 0)),
+            lastPlayedAtMs: Value(read<int?>('lastPlayedAtMs', null)),
+            resumePositionMs: Value(read('resumePositionMs', 0)),
+          ),
+        );
+      }
+      final marks = target.bookmarks[key] ?? const {};
+      if (!same.equals(marks, now.bookmarks[key] ?? const {})) {
+        await (_db.delete(_db.bookmarks)..where((t) => t.mediaId.equals(row.id))).go();
+        for (final MapEntry(key: position, value: name) in marks.entries) {
+          await addBookmark(row.id, Duration(milliseconds: int.parse(position)), name: name);
+        }
+      }
+    }
+
+    final lists = <String, Playlist>{};
+    for (final list in await watchPlaylists().first) {
+      lists.putIfAbsent(list.name, () => list);
+    }
+    for (final MapEntry(key: name, value: list) in lists.entries) {
+      if (!target.playlists.containsKey(name)) await deletePlaylist(list.id);
+    }
+    for (final MapEntry(key: name, value: members) in target.playlists.entries) {
+      if (same.equals(members, now.playlists[name])) continue;
+      final ids = [for (final key in members) ?items[key]?.id];
+      final list = lists[name];
+      await (list == null ? createPlaylist(name, ids) : setPlaylistItems(list.id, ids));
+    }
+
+    for (final name in {...now.smartPlaylists.keys, ...target.smartPlaylists.keys}) {
+      final definition = target.smartPlaylists[name];
+      if (same.equals(definition, now.smartPlaylists[name])) continue;
+      final SmartDefinition? checked;
+      try {
+        checked = definition == null ? null : SmartDefinition.fromJson(definition);
+      } on Object {
+        continue; // From a version that knows more rules; it stays on the server.
+      }
+      await (_db.delete(_db.smartPlaylists)..where((t) => t.name.equals(name))).go();
+      if (checked != null) await createSmartPlaylist(name, checked);
+    }
+
+    if (!same.equals(target.settings, now.settings)) {
+      final all = {...(await _readSettings()).toJson()};
+      for (final MapEntry(:key, :value) in target.settings.entries) {
+        if (!_localSettings.contains(key)) all[key] = value;
+      }
+      await _writeSetting(_settingsKey, AppSettings.fromJson(all).toJson());
+    }
+  });
+
+  // ---- Notes of the app that are neither settings nor part of a backup
+
+  Stream<Map<String, Object?>?> watchNote(String key) => (_db.select(
+    _db.settings,
+  )..where((t) => t.key.equals('note_$key'))).watchSingleOrNull().map((row) => _decode(row?.value, (json) => json));
+
+  Future<Map<String, Object?>?> readNote(String key) async => _decode(await _readSetting('note_$key'), (json) => json);
+
+  Future<void> writeNote(String key, Map<String, Object?>? value) => value == null
+      ? (_db.delete(_db.settings)..where((t) => t.key.equals('note_$key'))).go()
+      : _writeSetting('note_$key', value);
 
   // ---- Helpers
 

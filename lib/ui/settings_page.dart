@@ -15,6 +15,7 @@ import '../security/device_lock.dart';
 import 'dialogs.dart';
 import 'duplicates_page.dart';
 import 'now_playing_page.dart';
+import 'servers_page.dart';
 import 'share.dart';
 import 'theme.dart';
 import 'vault_page.dart';
@@ -147,6 +148,13 @@ final class SettingsPage extends ConsumerWidget {
             ),
             const _Analyze(),
           ],
+          _Header(l10n.network),
+          ListTile(
+            leading: const Icon(Icons.dns_outlined),
+            title: Text(l10n.servers),
+            subtitle: Text(l10n.serversHint),
+            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ServersPage())),
+          ),
           _Header(l10n.privacy),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), child: Text(l10n.privacyText)),
           SwitchListTile(

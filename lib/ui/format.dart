@@ -9,6 +9,9 @@ String formatDuration(Duration duration) {
   return duration.inHours > 0 ? '${duration.inHours}:${two(minutes)}:$seconds' : '$minutes:$seconds';
 }
 
+/// In megabytes, as files with sound are hardly ever anything else.
+String formatBytes(int bytes) => '${(bytes / 1000000).toStringAsFixed(1)} MB';
+
 String formatFrequency(double hz) {
   String short(double value, int digits) => value.toStringAsFixed(digits).replaceFirst(RegExp(r'\.?0+$'), '');
   // Whole numbers must keep their zeros.

@@ -61,6 +61,9 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
   gelten nur dort und kommen beim nächsten Verbinden wieder.
 - [ ] Bibliothek → Videos: Android fragt erst hier nach Zugriff. Ein Video läuft flüssig, auch in 4K, falls vorhanden.
 - [ ] Video: Drehen, Bild im Bild, Gesten für Helligkeit und Lautstärke, Ton bei ausgeschaltetem Bildschirm.
+- [ ] Einstellungen → Eigene Server: NAS oder Nextcloud einrichten, Ordner öffnen, abspielen, vorspulen, einen Titel laden.
+      iOS fragt dabei nach dem lokalen Netzwerk.
+- [ ] Auf zwei Geräten Synchronisation einschalten: Favorit und Playlist kommen auf dem anderen an.
 - [ ] App-Sperre einschalten, App verlassen und zurückkehren: Es wird gefragt; im App-Umschalter ist nichts zu sehen.
 - [ ] Titel in den Tresor kopieren, dort abspielen, spulen und exportieren. Auf dem Sperrbildschirm steht kein Titel.
 - [ ] Eine Kopie über „Vom Gerät löschen“ löschen: Android fragt nach, danach ist sie weg.

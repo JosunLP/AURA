@@ -1,0 +1,173 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:aura/network/remote_folder.dart';
+import 'package:aura/network/webdav_folder.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// As much of a WebDAV server as AURA needs.
+final class _Server {
+  final files = <String, List<int>>{'/dav/Musik/Größe & Co/Lied 1.flac': List.generate(5000, (i) => i % 256)};
+  final folders = {'/dav/Musik/', '/dav/Musik/Größe & Co/'};
+  final methods = <String>[];
+  bool ranges = true;
+  late final HttpServer _server;
+  late final Uri address;
+
+  Future<void> start({SecurityContext? security}) async {
+    _server = security == null
+        ? await HttpServer.bind('127.0.0.1', 0)
+        : await HttpServer.bindSecure('127.0.0.1', 0, security);
+    address = Uri.parse('${security == null ? 'http' : 'https'}://127.0.0.1:${_server.port}/dav/Musik');
+    _server.listen(_answer);
+  }
+
+  Future<void> stop() => _server.close(force: true);
+
+  Future<void> _answer(HttpRequest request) async {
+    final response = request.response;
+    final path = Uri.decodeComponent(request.uri.path);
+    methods.add('${request.method} $path');
+    final body = [await for (final part in request) ...part];
+    String? header(String name) => request.headers.value(name);
+    String tag(List<int> content) => '"${Object.hashAll(content)}"';
+    if (header('authorization') != 'Basic ${base64Encode(utf8.encode('ich:geheim'))}') {
+      response
+        ..statusCode = 401
+        ..headers.set('WWW-Authenticate', 'Basic realm="Musik"');
+    } else {
+      switch (request.method) {
+        case 'PROPFIND' when folders.contains(path):
+          String entry(String href, String prop) =>
+              '<d:response><d:href>${Uri.encodeFull(href)}</d:href>'
+              '<d:propstat><d:prop>$prop</d:prop></d:propstat></d:response>';
+          bool isChild(String other) =>
+              other.startsWith(path) && other != path && !other.substring(path.length, other.length - 1).contains('/');
+          response
+            ..statusCode = 207
+            ..write(
+              '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">'
+              '${entry(path, '<d:resourcetype><d:collection/></d:resourcetype>')}'
+              '${[for (final folder in folders.where(isChild)) entry(folder, '<d:resourcetype><d:collection/></d:resourcetype>')].join()}'
+              '${[for (final MapEntry(:key, :value) in files.entries)
+                if (isChild(key)) entry(key, '<d:resourcetype/><d:getcontentlength>${value.length}</d:getcontentlength>')].join()}'
+              '<d:response><d:href>/dav/Musik/..%2Fgeheim</d:href></d:response>'
+              '</d:multistatus>',
+            );
+        case 'GET' when files.containsKey(path):
+          final content = files[path]!;
+          final range = RegExp(r'bytes=(\d+)-(\d+)').firstMatch(header('range') ?? '');
+          response.headers.set('ETag', tag(content));
+          if (range == null || !ranges) {
+            response.add(content);
+          } else {
+            response
+              ..statusCode = 206
+              ..add(content.sublist(int.parse(range[1]!), int.parse(range[2]!) + 1));
+          }
+        case 'PUT':
+          final old = files[path];
+          final match = header('if-match');
+          if ((header('if-none-match') == '*' && old != null) ||
+              (match != null && (old == null || match != tag(old)))) {
+            response.statusCode = 412;
+          } else {
+            files[path] = body;
+            response.statusCode = 201;
+          }
+        case 'MKCOL':
+          response.statusCode = folders.add(path) ? 201 : 405;
+        default:
+          response.statusCode = 404;
+      }
+    }
+    await response.close();
+  }
+}
+
+void main() {
+  late _Server server;
+  late WebDavFolder folder;
+
+  setUp(() async {
+    server = _Server();
+    await server.start();
+    folder = WebDavFolder(server.address, user: 'ich', password: 'geheim');
+  });
+  tearDown(() async {
+    await folder.close();
+    await server.stop();
+  });
+
+  Matcher problem(RemoteProblem problem) =>
+      throwsA(isA<RemoteException>().having((e) => e.problem, 'problem', problem));
+
+  test('lists and reads, even from a server that cannot begin in the middle', () async {
+    expect(await folder.list(''), [(name: 'Größe & Co', path: 'Größe & Co', isFolder: true, size: 0)]);
+    final song = (await folder.list('Größe & Co')).single;
+    expect((song.name, song.size, song.isFolder), ('Lied 1.flac', 5000, false));
+    for (final ranges in [true, false]) {
+      server.ranges = ranges;
+      final bytes = [await for (final part in folder.read(song.path, 1000, 1300)) ...part];
+      expect(bytes, server.files.values.first.sublist(1000, 1300));
+    }
+  });
+
+  test('says what is wrong', () async {
+    await expectLater(folder.list('Nichts'), problem(RemoteProblem.notFound));
+    await expectLater(WebDavFolder(server.address, user: 'ich').list(''), problem(RemoteProblem.refused));
+    await expectLater(WebDavFolder(Uri.parse('http://127.0.0.1:1/')).list(''), problem(RemoteProblem.unreachable));
+  });
+
+  test('replaces a small file only as long as nobody else did', () async {
+    expect(await folder.load('AURA/sync.json'), isNull);
+    await folder.store('AURA/sync.json', Uint8List.fromList([1]), version: null);
+    final first = (await folder.load('AURA/sync.json'))!;
+    await folder.store('AURA/sync.json', Uint8List.fromList([2]), version: first.version);
+    await expectLater(
+      folder.store('AURA/sync.json', Uint8List.fromList([3]), version: first.version),
+      problem(RemoteProblem.conflict),
+    );
+    await expectLater(
+      folder.store('AURA/sync.json', Uint8List.fromList([3]), version: null),
+      problem(RemoteProblem.conflict),
+    );
+    expect((await folder.load('AURA/sync.json'))!.content, [2]);
+  });
+
+  test('trusts an unknown certificate only if it is the confirmed one', () async {
+    final keys = Directory.systemTemp.createTempSync('aura_tls');
+    addTearDown(() => keys.deleteSync(recursive: true));
+    final (key, certificate) = ('${keys.path}/key.pem', '${keys.path}/cert.pem');
+    final made = Process.runSync('openssl', [
+      ...['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=nas', '-days', '2'],
+      ...['-keyout', key, '-out', certificate],
+    ]);
+    expect(made.exitCode, 0, reason: '${made.stderr}');
+    final shown = Process.runSync('openssl', ['x509', '-in', certificate, '-noout', '-fingerprint', '-sha256']);
+    final fingerprint = '${shown.stdout}'.split('=').last.trim().replaceAll(':', '').toLowerCase();
+    final secure = _Server();
+    await secure.start(
+      security: SecurityContext()
+        ..useCertificateChain(certificate)
+        ..usePrivateKey(key),
+    );
+    addTearDown(secure.stop);
+    WebDavFolder open(String? fingerprint) =>
+        WebDavFolder(secure.address, user: 'ich', password: 'geheim', fingerprint: fingerprint);
+
+    for (final wrong in [null, fingerprint.replaceRange(0, 1, fingerprint[0] == '0' ? '1' : '0')]) {
+      await expectLater(
+        open(wrong).list(''),
+        throwsA(
+          isA<RemoteException>()
+              .having((e) => e.problem, 'problem', RemoteProblem.untrusted)
+              .having((e) => e.detail, 'detail', fingerprint),
+        ),
+      );
+    }
+    expect(secure.methods, isEmpty);
+    expect(await open(fingerprint).list(''), hasLength(1));
+  });
+}

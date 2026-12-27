@@ -86,6 +86,8 @@
 	</array>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>AURA connects to the servers you add, such as a NAS at home.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>AURA uses Face ID to unlock the app and the vault, if you turn that on.</string>
 	<key>LSRequiresIPhoneOS</key>

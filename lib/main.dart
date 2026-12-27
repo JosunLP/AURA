@@ -14,6 +14,7 @@ import 'app_shortcuts.dart';
 import 'library/local_streams.dart';
 import 'library/media_source.dart';
 import 'library/opened_files.dart';
+import 'network/servers.dart';
 import 'playback/audio_output.dart';
 import 'playback/crossfade_engine.dart';
 import 'playback/mpv_engine.dart';
@@ -48,10 +49,15 @@ Future<void> main() async {
   // Playback has to survive the app being closed from the background at any time.
   AppLifecycleListener(
     onHide: () => container.read(playbackProvider.notifier).saveProgress(),
-    onResume: () => container.read(localStreamsProvider).reviveIfNeeded(),
+    onResume: () {
+      container.read(localStreamsProvider).reviveIfNeeded();
+      container.read(syncProvider.notifier).syncIfDue();
+    },
   );
   if (isMobile) unawaited(connectToSystem(container, channelName: 'AURA', cache: await getTemporaryDirectory()));
   unawaited(clearVaultExports());
+  // The keys of this device and the other only match once the files are known.
+  unawaited(container.read(syncProvider.notifier).syncIfDue());
   runApp(UncontrolledProviderScope(container: container, child: const AuraApp()));
 }
 

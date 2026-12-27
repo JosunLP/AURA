@@ -1,0 +1,324 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:aura_core/aura_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import '../library/folder_scanner.dart';
+import '../library/local_streams.dart';
+import '../playback/playback_controller.dart';
+import '../providers.dart';
+import '../security/secrets.dart';
+import 'remote_folder.dart';
+import 'smb_folder.dart';
+import 'webdav_folder.dart';
+
+/// A server the user has set up. Only these are ever connected to.
+final class Server {
+  const Server({required this.id, required this.name, required this.address, this.user = '', this.fingerprint});
+
+  factory Server.fromJson(Map<String, Object?> json) => Server(
+    id: json['id']! as String,
+    name: json['name']! as String,
+    address: Uri.parse(json['address']! as String),
+    user: json['user']! as String,
+    fingerprint: json['fingerprint'] as String?,
+  );
+
+  final String id;
+  final String name;
+  final Uri address;
+  final String user;
+
+  /// Of the certificate the user trusts although nobody known vouches for it.
+  final String? fingerprint;
+
+  /// The password is in [Secrets].
+  String get secretName => 'server_$id';
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'address': '$address',
+    'user': user,
+    'fingerprint': fingerprint,
+  };
+}
+
+/// Makes sense of what people type, such as `\\nas\Musik` or `cloud.example.org`. `null` if it is no address.
+Uri? parseServerAddress(String text) {
+  var address = text.trim().replaceAll(r'\', '/');
+  if (address.startsWith('//')) address = 'smb:$address';
+  if (!address.contains('://')) address = 'https://$address';
+  final Uri uri;
+  try {
+    uri = Uri.parse(address);
+    // Fails on broken escapes.
+    uri.pathSegments;
+  } on Object {
+    return null;
+  }
+  if (!const {'https', 'http', 'smb'}.contains(uri.scheme) ||
+      uri.host.isEmpty ||
+      uri.host.contains(RegExp('%20|[ %]'))) {
+    return null;
+  }
+  if (uri.scheme == 'smb' && !uri.pathSegments.any((part) => part.isNotEmpty)) return null;
+  // A password in an address would be stored in the open.
+  return Uri(
+    scheme: uri.scheme,
+    host: uri.host,
+    port: uri.hasPort ? uri.port : null,
+    pathSegments: uri.pathSegments.where((part) => part.isNotEmpty),
+  );
+}
+
+/// Opens the folder of a server. Replaced in tests.
+final openFolderProvider = Provider<RemoteFolder Function(Server server, String password)>(
+  (ref) =>
+      (server, password) => server.address.scheme == 'smb'
+      ? SmbFolder(server.address, user: server.user, password: password)
+      : WebDavFolder(server.address, user: server.user, password: password, fingerprint: server.fingerprint),
+);
+
+List<Server> _toServers(Map<String, Object?>? note) => [
+  for (final entry in note?['list'] as List? ?? const []) Server.fromJson(entry as Map<String, Object?>),
+];
+
+final serversProvider = StreamProvider<List<Server>>(
+  (ref) => ref.watch(repositoryProvider).watchNote('servers').map(_toServers),
+);
+
+/// Stays connected for as long as the app runs, as music may be playing from there.
+final remoteFolderProvider = FutureProvider.family<RemoteFolder, String>((ref, id) async {
+  // Not watched, as a change to one server is no reason to leave the others.
+  final servers = _toServers(await ref.watch(repositoryProvider).readNote('servers'));
+  final server = servers.where((server) => server.id == id).firstOrNull;
+  if (server == null) throw const RemoteException(RemoteProblem.notFound);
+  final password = await ref.watch(secretsProvider).read(server.secretName);
+  final folder = ref.watch(openFolderProvider)(server, password ?? '');
+  ref.onDispose(folder.close);
+  return folder;
+}, retry: (_, _) => null);
+
+final remoteListProvider = FutureProvider.autoDispose.family<List<RemoteEntry>, (String server, String path)>((
+  ref,
+  place,
+) async {
+  final (server, path) = place;
+  final entries = await (await ref.watch(remoteFolderProvider(server).future)).list(path);
+  return [
+    for (final entry in entries)
+      if (!entry.name.startsWith('.') && (entry.isFolder || mediaTypeOf(entry.name) != null)) entry,
+  ]..sort((a, b) {
+    if (a.isFolder != b.isFolder) return a.isFolder ? -1 : 1;
+    return _naturalOrder(a.name, b.name);
+  });
+}, retry: (_, _) => null);
+
+/// Puts "Track 2" before "Track 10".
+int _naturalOrder(String a, String b) {
+  String padded(String name) => fold(name).replaceAllMapped(RegExp(r'\d+'), (match) => match[0]!.padLeft(12, '0'));
+  return padded(a).compareTo(padded(b));
+}
+
+final serverActionsProvider = Provider<ServerActions>(ServerActions.new);
+
+final class ServerActions {
+  ServerActions(this._ref);
+
+  final Ref _ref;
+
+  static String newId() {
+    final random = Random.secure();
+    return [for (var i = 0; i < 8; i++) random.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
+  }
+
+  /// Throws a [RemoteException] if [server] cannot be used like this.
+  Future<void> check(Server server, String password) async {
+    final folder = _ref.read(openFolderProvider)(server, password);
+    try {
+      await folder.list('');
+    } finally {
+      await folder.close();
+    }
+  }
+
+  Future<void> save(Server server, String password) async {
+    await _ref.read(secretsProvider).write(server.secretName, password);
+    final servers = await _servers();
+    await _write([
+      for (final other in servers) other.id == server.id ? server : other,
+      if (!servers.any((other) => other.id == server.id)) server,
+    ]);
+    _ref.invalidate(remoteFolderProvider(server.id));
+  }
+
+  Future<void> delete(Server server) async {
+    await _write([...(await _servers()).where((other) => other.id != server.id)]);
+    await _ref.read(secretsProvider).delete(server.secretName);
+    _ref.invalidate(remoteFolderProvider(server.id));
+  }
+
+  Future<List<Server>> _servers() async => _toServers(await _ref.read(repositoryProvider).readNote('servers'));
+
+  Future<void> _write(List<Server> servers) => _ref
+      .read(repositoryProvider)
+      .writeNote(
+        'servers',
+        servers.isEmpty
+            ? null
+            : {
+                'list': [for (final server in servers) server.toJson()],
+              },
+      );
+
+  Future<void> play(String server, List<RemoteEntry> files, int index) async {
+    final folder = await _ref.read(remoteFolderProvider(server).future);
+    final streams = _ref.read(localStreamsProvider);
+    final scanned = <ScannedFile>[];
+    for (final file in files) {
+      final type = mediaTypeOf(file.name) ?? '';
+      scanned.add(
+        ScannedFile(
+          path: '${ScannedFile.remotePrefix}$server/${file.path}',
+          uri: await streams.publish((
+            size: file.size,
+            mimeType: type,
+            read: (start, end) => folder.read(file.path, start, end),
+          ), name: file.name),
+          title: p.basenameWithoutExtension(file.name),
+          album: p.posix.dirname(file.path) == '.' ? null : p.posix.basename(p.posix.dirname(file.path)),
+          durationMs: 0,
+          sizeBytes: file.size,
+          mimeType: type,
+          kind: type.startsWith('video/') ? MediaKind.video : MediaKind.music,
+        ),
+      );
+    }
+    final items = _ref.read(guestProvider.notifier).welcome(scanned);
+    await _ref.read(playbackProvider.notifier).playItems(items, startIndex: index);
+  }
+
+  /// Copies [file] into the library on this device.
+  Future<void> download(String server, RemoteEntry file) async {
+    final folder = await _ref.read(remoteFolderProvider(server).future);
+    final temporary = await (await getTemporaryDirectory()).createTemp('download');
+    try {
+      final copy = File(p.join(temporary.path, 'file${p.extension(file.name)}'));
+      final target = copy.openWrite();
+      try {
+        await target.addStream(folder.read(file.path, 0, file.size));
+      } finally {
+        await target.close();
+      }
+      if (await copy.length() != file.size) throw const RemoteException(RemoteProblem.unexpected, 'incomplete');
+      await _ref.read(scanProvider.notifier).import([(name: file.name, path: copy.path)]);
+    } finally {
+      await temporary.delete(recursive: true);
+    }
+  }
+}
+
+/// What is remembered about synchronisation: where to, when last, and what was the same everywhere then.
+typedef SyncSetup = ({String server, DateTime? last, SyncData base});
+
+SyncSetup? _toSetup(Map<String, Object?>? note) {
+  if (note == null) return null;
+  final last = note['last'] as int?;
+  return (
+    server: note['server']! as String,
+    last: last == null ? null : DateTime.fromMillisecondsSinceEpoch(last),
+    base: SyncData.fromJson(note['base']! as Map<String, Object?>),
+  );
+}
+
+final syncSetupProvider = StreamProvider<SyncSetup?>(
+  (ref) => ref.watch(repositoryProvider).watchNote('sync').map(_toSetup),
+);
+
+typedef SyncState = ({bool running, RemoteProblem? problem});
+
+final syncProvider = NotifierProvider<SyncController, SyncState>(SyncController.new);
+
+/// Keeps devices in step through one file on a server of the user.
+final class SyncController extends Notifier<SyncState> {
+  static const file = 'AURA/sync.json';
+
+  /// Coming back to the app again and again should not mean asking the server each time.
+  static const _pause = Duration(minutes: 5);
+
+  Future<void>? _running;
+  DateTime? _tried;
+
+  @override
+  SyncState build() => (running: false, problem: null);
+
+  /// Begins anew with [server], or stops with `null`. Neither changes anything here or there.
+  Future<void> use(Server? server) async {
+    await _running;
+    await ref
+        .read(repositoryProvider)
+        .writeNote('sync', server == null ? null : {'server': server.id, 'base': const SyncData().toJson()});
+    state = (running: false, problem: null);
+    if (server != null) await sync();
+  }
+
+  Future<void> syncIfDue() async {
+    final now = ref.read(clockProvider)();
+    if (_tried != null && now.difference(_tried!) < _pause) return;
+    await sync();
+  }
+
+  /// Joins one that is already running.
+  Future<void> sync() => _running ??= _sync().whenComplete(() => _running = null);
+
+  Future<void> _sync() async {
+    final setup = _toSetup(await ref.read(repositoryProvider).readNote('sync'));
+    if (setup == null) return;
+    _tried = ref.read(clockProvider)();
+    state = (running: true, problem: null);
+    RemoteProblem? problem;
+    try {
+      final folder = await ref.read(remoteFolderProvider(setup.server).future);
+      // Another device may have been faster.
+      for (var attempt = 1; ; attempt++) {
+        try {
+          await _exchange(folder, setup);
+          break;
+        } on RemoteException catch (error) {
+          if (error.problem != RemoteProblem.conflict || attempt == 3) rethrow;
+        }
+      }
+    } on RemoteException catch (error) {
+      problem = error.problem;
+    } on Exception {
+      problem = RemoteProblem.unexpected;
+    }
+    if (ref.mounted) state = (running: false, problem: problem);
+  }
+
+  Future<void> _exchange(RemoteFolder folder, SyncSetup setup) async {
+    final repository = ref.read(repositoryProvider);
+    final seen = await repository.syncState(setup.base);
+    final there = await folder.load(file);
+    // What cannot be read is left alone; it may come from a later version.
+    final theirs = there == null ? null : SyncData.decode(utf8.decode(there.content));
+    // Without a file somebody has started over, which does not mean that everything here is to go.
+    final base = theirs == null ? const SyncData() : setup.base;
+    final merged = SyncData.merge(base: base, ours: seen, theirs: theirs ?? const SyncData());
+    final content = merged.encode();
+    if (content != theirs?.encode()) {
+      await folder.store(file, utf8.encode(content), version: there?.version);
+    }
+    await repository.applySync(seen: seen, merged: merged);
+    await repository.writeNote('sync', {
+      'server': setup.server,
+      'last': ref.read(clockProvider)().millisecondsSinceEpoch,
+      'base': merged.toJson(),
+    });
+  }
+}

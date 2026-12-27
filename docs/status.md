@@ -21,8 +21,9 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 11 | Erster Start ohne Einrichtung |
 | 12 | Beschriftungen für Screenreader, 48-dp-Flächen, Kontrast und doppelte Schriftgröße automatisch getestet |
 | 13 | App-Sperre mit Gesicht, Fingerabdruck oder Gerätecode, verdeckte Vorschau im App-Umschalter, Tresor mit verschlüsselten Kopien samt Import und Export |
-| 13 | Privater Modus, Verlauf löschen, minimale Berechtigungen, keine Internetberechtigung |
+| 13 | Privater Modus, Verlauf löschen, minimale Berechtigungen; Verbindungen nur zu Servern, die jemand selbst eingerichtet hat |
 | 20 | Fortschritt je Datei, Rücksprung nach Pausen, 15 s zurück / 30 s vor, echte Restzeit |
+| 22 | Eigene Server über WebDAV (Nextcloud, NAS) und SMB 2 (Windows-Freigaben): durchsuchen, abspielen, auf das Gerät laden; Synchronisation von Favoriten, Bewertungen, Playlists, Lesezeichen, Verlauf, Positionen und Einstellungen über eine Datei auf dem eigenen Server |
 | 22 | Export und Import von Playlists, Lesezeichen, Favoriten, Verlauf und Einstellungen |
 
 ## Offen
@@ -39,7 +40,9 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 - **System:** Widgets unter iOS, CarPlay. Das Cover auf dem Sperrbildschirm ist
   eingebaut, aber noch auf keinem Gerät gesehen worden.
 - **Sicherheit:** SBOM.
-- **Später:** Synchronisation, WebDAV, SMB.
+- **Netzwerk:** SMB 3 und dessen Verschlüsselung, Cover und Tags von Dateien, die noch auf dem Server liegen, WebDAV mit
+  Zwei-Faktor-Anmeldung (dafür gibt es App-Passwörter). Getestet gegen Samba und einen nachgebauten WebDAV-Server, noch
+  nicht gegen Nextcloud oder echte NAS-Geräte.
 
 ## Performance
 

@@ -43,6 +43,10 @@ final class ScannedFile {
   final String mimeType;
   final MediaKind kind;
 
+  /// How the path of a file begins that lies on a server.
+  static const remotePrefix = 'server:';
+  bool get isRemote => path.startsWith(remotePrefix);
+
   /// Comes from the vault, so that its name must not appear outside of the app.
   bool get isSecret => path.startsWith('vault:');
 

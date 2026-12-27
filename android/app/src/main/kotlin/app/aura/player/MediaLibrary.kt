@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.RecoverableSecurityException
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
@@ -14,6 +15,7 @@ import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
@@ -90,6 +92,18 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
                 "copyOut" -> scanner.execute {
                     answer(result) {
                         copyOut(Uri.parse(call.argument("uri")!!), File(call.argument<String>("target")!!))
+                    }
+                }
+                "requestAdd" ->
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) result.success(true)
+                    else requestEdit(result, emptyList())
+                "add" -> scanner.execute {
+                    answer(result) {
+                        add(
+                            File(call.argument<String>("path")!!),
+                            call.argument<String>("name")!!,
+                            call.argument<String>("mime")!!,
+                        )
                     }
                 }
                 "replace" -> scanner.execute {
@@ -274,12 +288,59 @@ class MediaLibrary : FlutterPlugin, ActivityAware {
                 output.fd.sync()
             }
         }
+        index(path)
+        return null
+    }
+
+    /** Copies a file to where other apps find it as well, and waits until the media index knows it. */
+    private fun add(file: File, name: String, mime: String): Any? {
+        val isVideo = mime.startsWith("video/")
+        val folder = if (isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_MUSIC
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return addDirectly(file, folder, name)
+        val index = if (isVideo) Video.EXTERNAL_CONTENT_URI else Media.EXTERNAL_CONTENT_URI
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, mime)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "$folder/AURA")
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(index, values) ?: throw IOException("The file cannot be created")
+        try {
+            val output = resolver.openOutputStream(uri) ?: throw IOException("The file cannot be written")
+            output.use { to -> FileInputStream(file).use { it.copyTo(to) } }
+            resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+        } catch (failure: Exception) {
+            resolver.delete(uri, null, null)
+            throw failure
+        }
+        return null
+    }
+
+    @Suppress("DEPRECATION") // The only way there was then.
+    private fun addDirectly(file: File, folder: String, name: String): Any? {
+        val target = File(Environment.getExternalStoragePublicDirectory(folder), "AURA")
+        target.mkdirs()
+        val stem = name.substringBeforeLast('.')
+        val extension = name.substringAfterLast('.')
+        val copy = generateSequence(1) { it + 1 }
+            .map { File(target, if (it == 1) name else "$stem ($it).$extension") }
+            .first { !it.exists() }
+        try {
+            file.copyTo(copy)
+        } catch (failure: IOException) {
+            copy.delete()
+            throw failure
+        }
+        index(copy.path)
+        return null
+    }
+
+    private fun index(path: String) {
         val indexed = CountDownLatch(1)
         MediaScannerConnection.scanFile(context, arrayOf(path), null) { _, _ ->
             indexed.countDown()
         }
         indexed.await(10, TimeUnit.SECONDS)
-        return null
     }
 
     @Suppress("DEPRECATION") // DATA is the only column that identifies a file across re-indexing.

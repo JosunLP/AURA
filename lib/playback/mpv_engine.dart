@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:aura_core/aura_core.dart' show Chapter, ReplayGainMode;
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart' show VideoController;
 
+import '../library/cue_tracks.dart';
 import 'player_engine.dart';
 import 'video.dart';
 
@@ -83,7 +85,27 @@ final class MpvEngine implements PlayerEngine, VideoPlayback {
     return reported;
   }
 
+  /// A file may be a playlist in disguise, and mpv would go wherever it points, even to the internet. Only our own
+  /// passages may refer to something, unless that is such a list again.
+  Future<void> _guard() async {
+    // Set per file, as media_kit itself hands over what is to be played as a list.
+    Future<void> allow(String value) => _native.setProperty('file-local-options/access-references', value);
+    await allow('no');
+    final path = passageSource(await _native.getProperty('path'));
+    if (path != null && !await _isEditList(File(path))) await allow('yes');
+  }
+
+  static Future<bool> _isEditList(File file) async {
+    try {
+      final start = await file.openRead(0, 64).expand((bytes) => bytes).toList();
+      return latin1.decode(start).contains('mpv EDL');
+    } on FileSystemException {
+      return true;
+    }
+  }
+
   Future<void> _configure(Map<String, String> options) async {
+    _native.onLoadHooks.add(_guard);
     for (final MapEntry(:key, :value) in options.entries) {
       await _native.setProperty(key, value);
     }

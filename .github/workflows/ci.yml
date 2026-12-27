@@ -26,8 +26,8 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - name: Install libmpv and FFmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libmpv-dev ffmpeg
+      - name: Install libmpv, FFmpeg and Samba
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libmpv-dev ffmpeg samba
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output none --set-exit-if-changed lib test integration_test packages/aura_core/lib packages/aura_core/test
       - run: flutter analyze
@@ -52,13 +52,11 @@ jobs:
           path: ~/.android/debug.keystore
           key: test-signing-key
       - run: flutter build apk --release --target-platform android-arm64
-      - name: Verify that the app cannot go online
+      - name: Verify that no library adds permissions
         run: |
           apkanalyzer=$(find "$ANDROID_HOME/cmdline-tools" -name apkanalyzer | head -1)
           "$apkanalyzer" manifest permissions build/app/outputs/flutter-apk/app-release.apk | tee permissions.txt
-          # Proves that the list is complete enough to trust what is missing from it.
-          grep -qx android.permission.READ_MEDIA_AUDIO permissions.txt
-          ! grep -qx android.permission.INTERNET permissions.txt
+          grep '^android' permissions.txt | sort | diff .github/permissions.txt -
       - name: Verify that icons only Dart knows are included
         run: |
           apkanalyzer=$(find "$ANDROID_HOME/cmdline-tools" -name apkanalyzer | head -1)

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:aura/library/cue_tracks.dart';
+import 'package:aura/library/local_streams.dart';
 import 'package:aura/playback/crossfade_engine.dart';
 import 'package:aura/playback/mpv_engine.dart';
 import 'package:aura_core/aura_core.dart';
@@ -213,5 +214,50 @@ void main() {
     await fading.completed.first;
     expect(clock.elapsedMilliseconds - start, inInclusiveRange(4500, 6300));
     expect(advances, 1);
+  });
+
+  test('no file can make the player go online', () async {
+    final asked = <String>[];
+    final server = await HttpServer.bind('127.0.0.1', 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((request) {
+      asked.add(request.uri.path);
+      request.response.close();
+    });
+    final url = 'http://127.0.0.1:${server.port}';
+    final traps = {
+      'list.mp3': '#EXTM3U\n#EXTINF:1,x\n$url/m3u\n',
+      'list.m3u': '$url/plain\n',
+      'live.mp3':
+          '#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:1,\n$url/hls.ts\n#EXT-X-ENDLIST\n',
+      'list.pls': '[playlist]\nFile1=$url/pls\nNumberOfEntries=1\n',
+      'parts.mp3': '# mpv EDL v0\n$url/edl\n',
+      'parts.flac': 'ffconcat version 1.0\nfile $url/concat\n',
+      'film.sdp': 'v=0\no=- 0 0 IN IP4 127.0.0.1\nc=IN IP4 127.0.0.1\nm=audio ${server.port} RTP/AVP 0\n',
+    };
+    for (final (name, isPassage) in [
+      for (final name in traps.keys) ...[(name, false), (name, true)],
+    ]) {
+      final trap = File('${dir.path}/$name')..writeAsStringSync(traps[name]!);
+      final passage = ScannedFile(path: '', uri: '', title: '', durationMs: 500, sizeBytes: 0, startMs: 100);
+      await engine.load(isPassage ? passageUri(trap.path, passage) : trap.path);
+      await engine.completed.first.timeout(const Duration(seconds: 1), onTimeout: () {});
+    }
+    expect(asked, isEmpty);
+  });
+
+  test('plays what the app itself hands over', () async {
+    final streams = LocalStreams();
+    addTearDown(streams.close);
+    final content = File(generate('stream.flac', 1)).readAsBytesSync();
+    final url = await streams.publish((
+      size: content.length,
+      mimeType: 'audio/flac',
+      read: (start, end) => Stream.value(content.sublist(start, end)),
+    ), name: 'stream.flac');
+    await engine.load(url);
+    await engine.completed.first.timeout(const Duration(seconds: 5));
+    expect(events, isNot(contains('failed')));
+    expect(events, contains('playing'));
   });
 }

@@ -46,7 +46,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get promiseNoAccount => 'Kein Account erforderlich';
 
   @override
-  String get promiseOffline => 'Vollständig offline nutzbar';
+  String get promiseOffline => 'Funktioniert offline';
 
   @override
   String get chooseMedia => 'Musik freigeben';
@@ -479,7 +479,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyText =>
-      'Alles, was AURA weiß, bleibt auf diesem Gerät. Die App enthält keine Werbung, keine Tracker und kein Konto.';
+      'Alles, was AURA weiß, bleibt auf diesem Gerät, es sei denn, du synchronisierst es über einen eigenen Server. Die App enthält keine Werbung, keine Tracker und kein Konto.';
 
   @override
   String get privateMode => 'Privater Modus';
@@ -1084,4 +1084,154 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get volume => 'Lautstärke';
+
+  @override
+  String get network => 'Netzwerk';
+
+  @override
+  String get servers => 'Eigene Server';
+
+  @override
+  String get serversHint => 'Von einem NAS oder der eigenen Cloud abspielen, laden und synchronisieren';
+
+  @override
+  String get serversExplanation =>
+      'AURA verbindet sich nur mit Servern, die du hier einrichtest. Ohne sie geht die App nie ins Netz.';
+
+  @override
+  String get serverAdd => 'Server hinzufügen';
+
+  @override
+  String get serverEdit => 'Server bearbeiten';
+
+  @override
+  String get serverAddress => 'Adresse';
+
+  @override
+  String get serverAddressHint =>
+      'WebDAV: https://cloud.example.org/remote.php/dav/files/name – Windows-Freigabe: \\\\nas\\Musik';
+
+  @override
+  String get serverAddressInvalid => 'Das ist keine vollständige Adresse';
+
+  @override
+  String get serverUser => 'Benutzername';
+
+  @override
+  String get serverUserHint => 'Leer, wenn keiner nötig ist';
+
+  @override
+  String get serverPassword => 'Passwort';
+
+  @override
+  String get serverPasswordHint =>
+      'Bleibt verschlüsselt auf diesem Gerät. Viele Clouds bieten dafür App-Passwörter an.';
+
+  @override
+  String get serverPasswordKept => 'Leer lassen, um das bisherige zu behalten';
+
+  @override
+  String get serverName => 'Name in AURA';
+
+  @override
+  String get serverConnect => 'Verbinden';
+
+  @override
+  String get connectAnyway => 'Trotzdem verbinden';
+
+  @override
+  String get serverOpen => 'Unverschlüsselte Verbindung';
+
+  @override
+  String get serverOpenText =>
+      'Bei http kann jeder im selben Netz mitlesen, auch dein Passwort. Nimm https, wenn der Server es unterstützt.';
+
+  @override
+  String get serverUntrusted => 'Das Zertifikat des Servers ist nicht bekannt';
+
+  @override
+  String serverUntrustedText(String fingerprint) {
+    return 'Bei einem Server zu Hause ist das normal, es könnte sich aber auch jemand anderes dafür ausgeben. Vergleiche diesen SHA-256-Fingerabdruck mit dem, den der Server anzeigt:\n\n$fingerprint';
+  }
+
+  @override
+  String get serverUnreachable => 'Der Server ist nicht erreichbar.';
+
+  @override
+  String get serverRefused => 'Der Server lehnt Benutzername und Passwort ab oder erlaubt das nicht.';
+
+  @override
+  String get serverNotFound => 'Diesen Ordner gibt es auf dem Server nicht.';
+
+  @override
+  String get serverUnexpected => 'Der Server hat etwas geantwortet, das AURA nicht versteht.';
+
+  @override
+  String get serverDeleteText => 'AURA vergisst Adresse und Passwort. Auf dem Server ändert sich nichts.';
+
+  @override
+  String get serverFolderEmpty => 'Hier gibt es keine Musik und keine Videos';
+
+  @override
+  String get download => 'Auf dieses Gerät laden';
+
+  @override
+  String get downloadAll => 'Alle laden';
+
+  @override
+  String downloading(int number, int total) {
+    return 'Lädt $number von $total';
+  }
+
+  @override
+  String downloaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien sind jetzt auf diesem Gerät',
+      one: 'Eine Datei ist jetzt auf diesem Gerät',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get downloadFailed => 'Die Datei ließ sich auf diesem Gerät nicht speichern';
+
+  @override
+  String get tryAgain => 'Erneut versuchen';
+
+  @override
+  String get refresh => 'Aktualisieren';
+
+  @override
+  String get sync => 'Geräte synchronisieren';
+
+  @override
+  String get syncWith => 'Synchronisieren über';
+
+  @override
+  String syncOn(String server) {
+    return 'Synchronisieren über $server';
+  }
+
+  @override
+  String get syncHint =>
+      'Favoriten, Bewertungen, Playlists, Lesezeichen, Verlauf, Positionen und Einstellungen liegen in einer Datei auf deinem Server, AURA/sync.json. Musikdateien werden nicht kopiert.';
+
+  @override
+  String get syncNow => 'Jetzt synchronisieren';
+
+  @override
+  String get syncRunning => 'Wird synchronisiert …';
+
+  @override
+  String get syncFailed => 'Synchronisieren fehlgeschlagen.';
+
+  @override
+  String syncLast(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName).add_jm();
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Zuletzt am $dateString';
+  }
 }

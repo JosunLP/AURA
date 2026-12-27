@@ -50,8 +50,10 @@ abstract interface class MediaSource {
   /// Deletes the files themselves. The system may ask the user as well; `false` if they are still there.
   Future<bool> delete(List<ScannedFile> files);
 
-  /// Whether files are copied in through [import] instead of being found on the device.
+  /// Whether the library only has what was copied in, instead of finding what is on the device.
   bool get canImport;
+
+  /// Copies files to where the library is.
   Future<void> import(List<ImportFile> files);
 }
 
@@ -170,7 +172,16 @@ final class MediaStoreSource implements MediaSource {
   }
 
   @override
-  Future<void> import(List<ImportFile> files) => throw UnsupportedError('Android media is found automatically');
+  Future<void> import(List<ImportFile> files) async {
+    if (!(await _channel.invokeMethod<bool>('requestAdd'))!) throw const FileSystemException('Not allowed');
+    for (final file in files) {
+      await _channel.invokeMethod<void>('add', {
+        'path': file.path,
+        'name': p.basename(file.name),
+        'mime': mediaTypeOf(file.name),
+      });
+    }
+  }
 
   @override
   Future<bool> requestEdit(List<ScannedFile> files) async =>

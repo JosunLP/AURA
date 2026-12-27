@@ -15,8 +15,12 @@ final soundFactsProvider = StreamProvider<Map<int, SoundFacts>>(
   (ref) => ref.watch(repositoryProvider).watchSoundFacts(),
 );
 
+/// Listening to a file on a server would mean loading all of it.
 bool _canAnalyze(MediaItem item) =>
-    item.file.kind == MediaKind.music && item.file.duration > Duration.zero && item.file.duration <= longestAnalysis;
+    !item.file.isRemote &&
+    item.file.kind == MediaKind.music &&
+    item.file.duration > Duration.zero &&
+    item.file.duration <= longestAnalysis;
 
 Future<SoundAnalysis?> _analyze(Ref ref, MediaItem item) async {
   final repository = ref.read(repositoryProvider);

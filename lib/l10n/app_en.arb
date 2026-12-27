@@ -12,7 +12,7 @@
   "welcomeText": "Your music.\nYour media.\nYour privacy.",
   "promiseNoAds": "No ads",
   "promiseNoAccount": "No account needed",
-  "promiseOffline": "Works entirely offline",
+  "promiseOffline": "Works offline",
   "chooseMedia": "Allow access to music",
   "importFiles": "Import files",
   "accessDenied": "AURA cannot see your music yet. You can also allow access in the system settings.",
@@ -162,7 +162,7 @@
   "weightSkipped": "Avoid skipped",
   "weightFavorites": "Prefer favourites",
   "privacy": "Privacy",
-  "privacyText": "Everything AURA knows stays on this device. The app contains no ads, no trackers and no account.",
+  "privacyText": "Everything AURA knows stays on this device, unless you synchronise it through a server of your own. The app contains no ads, no trackers and no account.",
   "privateMode": "Private mode",
   "privateModeHint": "Listening is not recorded, and the lock screen does not show what is playing",
   "storedData": "Stored on this device",
@@ -527,5 +527,86 @@
   "earlier": "Earlier",
   "later": "Later",
   "brightness": "Brightness",
-  "volume": "Volume"
+  "volume": "Volume",
+  "network": "Network",
+  "servers": "Own servers",
+  "serversHint": "Play, download and synchronise from a NAS or your own cloud",
+  "serversExplanation": "AURA only connects to the servers you add here. Without one, the app never goes online.",
+  "serverAdd": "Add server",
+  "serverEdit": "Edit server",
+  "serverAddress": "Address",
+  "serverAddressHint": "WebDAV: https://cloud.example.org/remote.php/dav/files/name — Windows share: \\\\nas\\Music",
+  "serverAddressInvalid": "This is not a complete address",
+  "serverUser": "User name",
+  "serverUserHint": "Empty if none is needed",
+  "serverPassword": "Password",
+  "serverPasswordHint": "Kept encrypted on this device. Many clouds offer app passwords for this.",
+  "serverPasswordKept": "Leave empty to keep the current one",
+  "serverName": "Name in AURA",
+  "serverConnect": "Connect",
+  "connectAnyway": "Connect anyway",
+  "serverOpen": "Unencrypted connection",
+  "serverOpenText": "With http, everyone in the same network can read along, including your password. Use https if the server supports it.",
+  "serverUntrusted": "The certificate of the server is not known",
+  "serverUntrustedText": "This is normal for a server at home, but could also be somebody else pretending to be it. Compare this SHA-256 fingerprint with the one the server shows:\n\n{fingerprint}",
+  "@serverUntrustedText": {
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      }
+    }
+  },
+  "serverUnreachable": "The server cannot be reached.",
+  "serverRefused": "The server does not accept user name and password, or does not allow this.",
+  "serverNotFound": "This folder does not exist on the server.",
+  "serverUnexpected": "The server answered in a way AURA does not understand.",
+  "serverDeleteText": "AURA forgets the address and the password. Nothing changes on the server.",
+  "serverFolderEmpty": "No music or videos here",
+  "download": "Download to this device",
+  "downloadAll": "Download all",
+  "downloading": "Downloading {number} of {total}",
+  "@downloading": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "downloaded": "{count, plural, one{One file is now on this device} other{{count} files are now on this device}}",
+  "@downloaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadFailed": "The file could not be saved on this device",
+  "tryAgain": "Try again",
+  "refresh": "Refresh",
+  "sync": "Synchronise devices",
+  "syncWith": "Synchronise through",
+  "syncOn": "Synchronise through {server}",
+  "@syncOn": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "syncHint": "Favourites, ratings, playlists, bookmarks, history, positions and settings are kept in one file on your server, AURA/sync.json. Music files are not copied.",
+  "syncNow": "Synchronise now",
+  "syncRunning": "Synchronising …",
+  "syncFailed": "Synchronising failed.",
+  "syncLast": "Last on {date}",
+  "@syncLast": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd+jm"
+      }
+    }
+  }
 }

@@ -165,7 +165,7 @@ abstract class AppLocalizations {
   /// No description provided for @promiseOffline.
   ///
   /// In en, this message translates to:
-  /// **'Works entirely offline'**
+  /// **'Works offline'**
   String get promiseOffline;
 
   /// No description provided for @chooseMedia.
@@ -1023,7 +1023,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyText.
   ///
   /// In en, this message translates to:
-  /// **'Everything AURA knows stays on this device. The app contains no ads, no trackers and no account.'**
+  /// **'Everything AURA knows stays on this device, unless you synchronise it through a server of your own. The app contains no ads, no trackers and no account.'**
   String get privacyText;
 
   /// No description provided for @privateMode.
@@ -2069,6 +2069,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Volume'**
   String get volume;
+
+  /// No description provided for @network.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get network;
+
+  /// No description provided for @servers.
+  ///
+  /// In en, this message translates to:
+  /// **'Own servers'**
+  String get servers;
+
+  /// No description provided for @serversHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Play, download and synchronise from a NAS or your own cloud'**
+  String get serversHint;
+
+  /// No description provided for @serversExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'AURA only connects to the servers you add here. Without one, the app never goes online.'**
+  String get serversExplanation;
+
+  /// No description provided for @serverAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add server'**
+  String get serverAdd;
+
+  /// No description provided for @serverEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit server'**
+  String get serverEdit;
+
+  /// No description provided for @serverAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get serverAddress;
+
+  /// No description provided for @serverAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'WebDAV: https://cloud.example.org/remote.php/dav/files/name — Windows share: \\\\nas\\Music'**
+  String get serverAddressHint;
+
+  /// No description provided for @serverAddressInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a complete address'**
+  String get serverAddressInvalid;
+
+  /// No description provided for @serverUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User name'**
+  String get serverUser;
+
+  /// No description provided for @serverUserHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty if none is needed'**
+  String get serverUserHint;
+
+  /// No description provided for @serverPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get serverPassword;
+
+  /// No description provided for @serverPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept encrypted on this device. Many clouds offer app passwords for this.'**
+  String get serverPasswordHint;
+
+  /// No description provided for @serverPasswordKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to keep the current one'**
+  String get serverPasswordKept;
+
+  /// No description provided for @serverName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in AURA'**
+  String get serverName;
+
+  /// No description provided for @serverConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get serverConnect;
+
+  /// No description provided for @connectAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect anyway'**
+  String get connectAnyway;
+
+  /// No description provided for @serverOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Unencrypted connection'**
+  String get serverOpen;
+
+  /// No description provided for @serverOpenText.
+  ///
+  /// In en, this message translates to:
+  /// **'With http, everyone in the same network can read along, including your password. Use https if the server supports it.'**
+  String get serverOpenText;
+
+  /// No description provided for @serverUntrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'The certificate of the server is not known'**
+  String get serverUntrusted;
+
+  /// No description provided for @serverUntrustedText.
+  ///
+  /// In en, this message translates to:
+  /// **'This is normal for a server at home, but could also be somebody else pretending to be it. Compare this SHA-256 fingerprint with the one the server shows:\n\n{fingerprint}'**
+  String serverUntrustedText(String fingerprint);
+
+  /// No description provided for @serverUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached.'**
+  String get serverUnreachable;
+
+  /// No description provided for @serverRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not accept user name and password, or does not allow this.'**
+  String get serverRefused;
+
+  /// No description provided for @serverNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder does not exist on the server.'**
+  String get serverNotFound;
+
+  /// No description provided for @serverUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered in a way AURA does not understand.'**
+  String get serverUnexpected;
+
+  /// No description provided for @serverDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'AURA forgets the address and the password. Nothing changes on the server.'**
+  String get serverDeleteText;
+
+  /// No description provided for @serverFolderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No music or videos here'**
+  String get serverFolderEmpty;
+
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download to this device'**
+  String get download;
+
+  /// No description provided for @downloadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all'**
+  String get downloadAll;
+
+  /// No description provided for @downloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {number} of {total}'**
+  String downloading(int number, int total);
+
+  /// No description provided for @downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One file is now on this device} other{{count} files are now on this device}}'**
+  String downloaded(int count);
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved on this device'**
+  String get downloadFailed;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise devices'**
+  String get sync;
+
+  /// No description provided for @syncWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise through'**
+  String get syncWith;
+
+  /// No description provided for @syncOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise through {server}'**
+  String syncOn(String server);
+
+  /// No description provided for @syncHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites, ratings, playlists, bookmarks, history, positions and settings are kept in one file on your server, AURA/sync.json. Music files are not copied.'**
+  String get syncHint;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise now'**
+  String get syncNow;
+
+  /// No description provided for @syncRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronising …'**
+  String get syncRunning;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronising failed.'**
+  String get syncFailed;
+
+  /// No description provided for @syncLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last on {date}'**
+  String syncLast(DateTime date);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

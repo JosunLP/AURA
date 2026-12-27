@@ -1,7 +1,7 @@
 # AURA
 
-*Your media. Your way.* Ein Musik- und Hörbuchplayer für Android und iOS, der vollständig offline arbeitet: ohne
-Werbung, ohne Konto, ohne Tracker.
+*Your media. Your way.* Ein Musik-, Hörbuch- und Videoplayer für Android und iOS: ohne Werbung, ohne
+Konto, ohne Tracker. Er arbeitet offline und verbindet sich nur mit Servern, die jemand selbst einrichtet.
 
 ## Stand
 
@@ -15,6 +15,8 @@ Version 0.1 ist der erste durchgängige Schnitt durch das Produkt: Medien finden
 | `packages/aura_core` | Reines Dart ohne Flutter: Bibliothek, Scan-Abgleich, Suche, Playlists, Zufall, Warteschlange, Equalizer, SQLite |
 | `lib/playback` | Wiedergabesteuerung, libmpv-Anbindung, Sperrbildschirm und Audiofokus |
 | `lib/library` | Medienquellen: MediaStore (Android), App-Ordner (iOS, Desktop) |
+| `lib/network` | WebDAV, SMB 2 und Synchronisation über eigene Server |
+| `lib/security` | App-Sperre und Tresor |
 | `lib/ui` | Oberfläche; Texte in `lib/l10n/*.arb` (Englisch als Vorgabe, Deutsch, Schwedisch) |
 | `android/app/src/main/kotlin` | Zugriff auf den MediaStore |
 
@@ -33,8 +35,8 @@ flutter test integration_test      # Klang mit den Bibliotheken eines angeschlos
 (cd packages/aura_core && dart test)
 ```
 
-Die Engine-Tests laufen gegen das echte libmpv und brauchen `libmpv` und `ffmpeg`
-(`apt install libmpv-dev ffmpeg`). Ohne beides: `flutter test -x native`.
+Die Engine-Tests laufen gegen das echte libmpv und brauchen `libmpv` und `ffmpeg`,
+die für Windows-Freigaben Samba (`apt install libmpv-dev ffmpeg samba`). Ohne sie: `flutter test -x native`.
 
 Unter Linux lässt sich die App ohne Smartphone ausprobieren (zusätzlich `apt install libgtk-3-dev`):
 
