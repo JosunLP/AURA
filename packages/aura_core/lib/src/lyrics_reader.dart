@@ -1,11 +1,12 @@
 part of 'tag_editor.dart';
 
-/// Lyrics stored inside an MP3, FLAC or MP4 file, with timing where there is a choice. Blocking.
+/// Lyrics stored inside an MP3, FLAC, MP4 or Ogg file, with timing where there is a choice. Blocking.
 Lyrics? readEmbeddedLyrics(File file) {
   final read = switch (file.path.toLowerCase().split('.').last) {
     'mp3' => _mp3Lyrics,
     'flac' => _flacLyrics,
     'm4a' || 'm4b' => _mp4Lyrics,
+    'ogg' || 'oga' || 'opus' => _oggLyrics,
     _ => null,
   };
   if (read == null) return null;
@@ -100,16 +101,22 @@ Iterable<Lyrics?> _flacLyrics(_Reader file) sync* {
     last = header[0] & 0x80 != 0;
     final length = _uint32(header, 0) & 0xFFFFFF;
     if (header[0] & 0x7F == 4) {
-      for (final entry in _readVorbis(file.read(at + 4, length)).entries) {
-        final equals = entry.indexOf(0x3D);
-        if (equals < 0) continue;
-        final name = latin1.decode(Uint8List.sublistView(entry, 0, equals)).toUpperCase();
-        if (const {'LYRICS', 'SYNCEDLYRICS', 'UNSYNCEDLYRICS'}.contains(name)) {
-          yield parseLyrics(utf8.decode(Uint8List.sublistView(entry, equals + 1), allowMalformed: true));
-        }
-      }
+      yield* _vorbisLyrics(file.read(at + 4, length));
     }
     at += 4 + length;
+  }
+}
+
+Iterable<Lyrics?> _oggLyrics(_Reader file) => _vorbisLyrics(_oggComments(_readOgg(file)));
+
+Iterable<Lyrics?> _vorbisLyrics(Uint8List comments) sync* {
+  for (final entry in _readVorbis(comments).entries) {
+    final equals = entry.indexOf(0x3D);
+    if (equals < 0) continue;
+    final name = latin1.decode(Uint8List.sublistView(entry, 0, equals)).toUpperCase();
+    if (const {'LYRICS', 'SYNCEDLYRICS', 'UNSYNCEDLYRICS'}.contains(name)) {
+      yield parseLyrics(utf8.decode(Uint8List.sublistView(entry, equals + 1), allowMalformed: true));
+    }
   }
 }
 

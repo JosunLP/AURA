@@ -3,6 +3,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:aura/library/folder_scanner.dart';
 import 'package:aura_core/aura_core.dart';
@@ -23,8 +24,13 @@ void main() {
   /// Audio as stored and as decoded, chapters and tags.
   (List<String>, Map<String, Object?>) inspect(File file) {
     String hash(List<String> options) => run('ffmpeg', ['-i', file.path, '-map', '0:a', ...options, '-f', 'md5', '-']);
-    final format = jsonDecode(run('ffprobe', ['-show_format', '-of', 'json', file.path])) as Map<String, Object?>;
-    final tags = (format['format']! as Map<String, Object?>)['tags']! as Map<String, Object?>;
+    final description =
+        jsonDecode(run('ffprobe', ['-show_format', '-show_streams', '-of', 'json', file.path])) as Map<String, Object?>;
+    // Ogg has them in the stream, the others in the container.
+    final tags = {
+      for (final part in [description['format'], ...description['streams']! as List<Object?>])
+        ...?(part! as Map<String, Object?>)['tags'] as Map<String, Object?>?,
+    };
     return (
       [
         hash(const []),
@@ -35,10 +41,51 @@ void main() {
     );
   }
 
+  /// The last page tells how many there are.
+  int pagesOf(File file) {
+    final data = file.readAsBytesSync();
+    final last = latin1.decode(data).lastIndexOf('OggS');
+    return ByteData.sublistView(data).getUint32(last + 18, Endian.little);
+  }
+
+  for (final (name, codec) in [('v.ogg', 'libvorbis'), ('o.opus', 'libopus')]) {
+    test('the sound survives when the tags need more or fewer pages: $name', () {
+      final source = File('${dir.path}/$name');
+      // Just under one page; covers are stored as text like this.
+      run('ffmpeg', [
+        '-f', 'lavfi', '-i', 'sine=f=440:d=5', '-c:a', codec, //
+        '-metadata', 'title=Old', '-metadata', 'cover=${'x' * 60500}', source.path,
+      ]);
+      final longer = File('${dir.path}/longer_$name');
+      const added = {
+        TagKey.artist: 'artist',
+        TagKey.album: 'album',
+        TagKey.albumArtist: 'album_artist',
+        TagKey.genre: 'genre',
+        TagKey.year: 'date',
+      };
+      copyWithTags(source, longer, {for (final key in added.keys) key: 'z' * 1000});
+      final shorter = File('${dir.path}/shorter_$name');
+      copyWithTags(longer, shorter, {for (final key in added.keys) key: ''});
+      expect(pagesOf(longer), pagesOf(shorter) + 1);
+      final (content, tags) = inspect(source);
+      for (final (file, expected) in [
+        (longer, {...tags, for (final name in added.values) name: 'z' * 1000}),
+        (shorter, tags),
+      ]) {
+        final (newContent, newTags) = inspect(file);
+        expect(newContent, content);
+        expect(newTags, expected);
+      }
+    });
+  }
+
   for (final (name, options) in [
     ('v3.mp3', ['-id3v2_version', '3', '-write_id3v1', '1']),
     ('v4.mp3', ['-id3v2_version', '4']),
     ('a.flac', <String>[]),
+    ('v.ogg', ['-c:a', 'libvorbis']),
+    ('o.opus', ['-c:a', 'libopus']),
     ('end.m4a', <String>[]),
     ('start.m4b', ['-movflags', '+faststart']),
   ]) {

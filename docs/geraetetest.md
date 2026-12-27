@@ -15,8 +15,8 @@ exportieren, die App deinstallieren und neu installieren. Der Testschlüssel ist
 
 ## Vorbereiten
 
-Für den Tag-Editor **Kopien** von zwei oder drei Titeln in einen eigenen Ordner legen, am besten je eine MP3-, FLAC- und
-M4A-Datei. Bitte nicht mit Originalen testen: Das Schreiben ist auf echten Geräten noch ungeprüft.
+Für den Tag-Editor **Kopien** von zwei oder drei Titeln in einen eigenen Ordner legen, am besten je eine MP3-, FLAC-,
+M4A- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schreiben ist auf echten Geräten noch ungeprüft.
 
 ## Prüfen
 

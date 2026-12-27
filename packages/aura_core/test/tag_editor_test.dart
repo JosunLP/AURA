@@ -84,6 +84,104 @@ List<int> _mp4({bool headerFirst = true, bool tagged = true}) {
       : [...ftyp, ...media, ...moov(ftyp.length + 8)];
 }
 
+final _crcTable = [for (var i = 0; i < 256; i++) _shifted(i << 24, 8)];
+
+int _shifted(int crc, int bits) =>
+    bits == 0 ? crc : _shifted((crc << 1 ^ (crc & 0x80000000 != 0 ? 0x04C11DB7 : 0)) & 0xFFFFFFFF, bits - 1);
+
+int _crc(List<int> data) {
+  var crc = 0;
+  for (final byte in data) {
+    crc = (crc << 8 & 0xFFFFFFFF) ^ _crcTable[crc >> 24 ^ byte];
+  }
+  return crc;
+}
+
+/// A page with whole packets.
+List<int> _page(int number, List<List<int>> packets, {int flags = 0, int serial = 77}) {
+  final lacing = [
+    for (final packet in packets) ...[...List.filled(packet.length ~/ 255, 255), packet.length % 255],
+  ];
+  List<int> page(int crc) => [
+    ...latin1.encode('OggS'), 0, flags, ...List.filled(8, 0), ..._le(serial), ..._le(number), ..._le(crc), //
+    lacing.length, ...lacing, for (final packet in packets) ...packet,
+  ];
+  return page(_crc(page(0)));
+}
+
+List<int> _comments(List<String> entries) => [
+  ..._le(6), ...latin1.encode('vendor'), ..._le(entries.length), //
+  for (final entry in entries) ...[..._le(utf8.encode(entry).length), ...utf8.encode(entry)],
+];
+
+final _oggAudio = [for (var i = 0; i < 3; i++) List.filled(700, i + 1)];
+final _oggTags = _comments(['title=Old', 'TRACKNUMBER=3/12', 'MYTAG=keep ü']);
+
+List<int> _vorbis({List<int>? tags, int serial = 77}) => [
+  ..._page(
+    0,
+    [
+      [1, ...latin1.encode('vorbis'), ...List.filled(23, 9)],
+    ],
+    flags: 2,
+    serial: serial,
+  ),
+  ..._page(1, [
+    [3, ...latin1.encode('vorbis'), ...tags ?? _oggTags, 1],
+    [5, ...latin1.encode('vorbis'), ..._private],
+  ], serial: serial),
+  for (final (i, packet) in _oggAudio.indexed) ..._page(i + 2, [packet], flags: i == 2 ? 4 : 0, serial: serial),
+];
+
+List<int> _opus({List<int>? tags}) => [
+  ..._page(0, [
+    [...latin1.encode('OpusHead'), ...List.filled(11, 1)],
+  ], flags: 2),
+  ..._page(1, [
+    [...latin1.encode('OpusTags'), ...tags ?? _oggTags, 1, 2, 3],
+  ]),
+  for (final (i, packet) in _oggAudio.indexed) ..._page(i + 2, [packet], flags: i == 2 ? 4 : 0),
+];
+
+/// Gives every page a valid checksum, as far as pages can be found.
+void _seal(List<int> data) {
+  for (var at = 0; at + 27 < data.length && data[at + 26] + at + 27 <= data.length;) {
+    final end = data.sublist(at + 27, at + 27 + data[at + 26]).fold(at + 27 + data[at + 26], (sum, v) => sum + v);
+    if (end > data.length) return;
+    data.setRange(at + 22, at + 26, [0, 0, 0, 0]);
+    data.setRange(at + 22, at + 26, _le(_crc(data.sublist(at, end))));
+    at = end;
+  }
+}
+
+/// Packets of a stream whose pages must be numbered without a gap and have valid checksums.
+List<List<int>> _packets(Uint8List data) {
+  final packets = <List<int>>[];
+  var open = <int>[];
+  var number = 0;
+  for (var at = 0; at < data.length; number++) {
+    final count = data[at + 26];
+    final lacing = data.sublist(at + 27, at + 27 + count);
+    var from = at + 27 + count;
+    final end = lacing.fold(from, (sum, value) => sum + value);
+    final view = ByteData.sublistView(data, at, end);
+    expect(view.getUint32(18, Endian.little), number);
+    expect(data[at + 5] & 1, open.isEmpty ? 0 : 1);
+    final blank = data.sublist(at, end)..fillRange(22, 26, 0);
+    expect(view.getUint32(22, Endian.little), _crc(blank));
+    for (final length in lacing) {
+      open.addAll(data.sublist(from, from += length));
+      if (length < 255) {
+        packets.add(open);
+        open = [];
+      }
+    }
+    at = end;
+  }
+  expect(open, isEmpty);
+  return packets;
+}
+
 bool _contains(List<int> data, List<int> part) => latin1.decode(data).contains(latin1.decode(part));
 
 void main() {
@@ -177,8 +275,46 @@ void main() {
     }
   });
 
+  for (final (extension, sample, magic, rest, nearlyFull) in [
+    ('ogg', _vorbis, [3, ...latin1.encode('vorbis')], [1], 62300),
+    ('opus', _opus, latin1.encode('OpusTags'), [1, 2, 3], 62750),
+  ]) {
+    test('Ogg: only the chosen comments change, on one page or on more: $extension', () {
+      final album = 'ü' * 1000;
+      final pageCounts = <int>{};
+      // The tags grow past what fits on one page (255 * 255 bytes); lengths around that are the ones to get wrong.
+      for (final filler in [0, 300, for (var i = 0; i < 300; i++) nearlyFull + i]) {
+        final cover = 'COVER=${'x' * filler}';
+        final source = sample(tags: _comments(['title=Old', 'TRACKNUMBER=3/12', cover]));
+        final result = edit(extension, source, {...changes, TagKey.album: album});
+        final before = _packets(Uint8List.fromList(source));
+        final expected = [
+          before.first,
+          [
+            ...magic,
+            ..._comments(['TITLE=Neu 音', 'TRACKNUMBER=5/12', cover, 'ALBUM=$album']),
+            ...rest,
+          ],
+          ...before.skip(2),
+        ];
+        final packets = _packets(result);
+        expect(const DeepCollectionEquality().equals(packets, expected), isTrue, reason: 'filler $filler');
+        pageCounts.add('OggS'.allMatches(latin1.decode(result)).length);
+      }
+      expect(pageCounts, {5, 6});
+    });
+  }
+
+  test('Ogg: a second recording in the same file stays as it is', () {
+    final second = _vorbis(serial: 5);
+    final first = _vorbis(tags: _comments(['title=Old', 'COVER=${'x' * 64000}']));
+    final result = edit('ogg', [...first, ...second], {TagKey.album: 'z' * 1000});
+    expect(result.sublist(result.length - second.length), second);
+    expect(_packets(result.sublist(0, result.length - second.length)), hasLength(6));
+  });
+
   test('what cannot be edited safely is refused', () {
-    expect(canEditTags('a/b.OGG'), isFalse);
+    expect(canEditTags('a/b.wav'), isFalse);
     expect(canEditTags('a/b.Mp3'), isTrue);
     final fragmented = [..._mp4(), ..._atom('moof', [])];
     final cases = {
@@ -202,6 +338,18 @@ void main() {
         ]),
       ],
       'flac': [latin1.encode('OggS1234'), _flac().sublist(0, 60)],
+      'ogg': [
+        <int>[],
+        _flac(),
+        _vorbis().sublist(0, 200),
+        [..._vorbis()]..[150] ^= 1, // checksum
+        [..._vorbis(serial: 1).sublist(0, 58), ..._vorbis()], // two streams side by side
+        // Damaged sound, noticed only when it has to be renumbered.
+        [
+          ..._vorbis(tags: _comments(['COVER=${'x' * 64470}'])),
+        ]..[66000] ^= 1,
+        _vorbis(tags: _comments(['COVER=${'x' * 64470}'])).sublist(0, 66000), // cut off
+      ],
       'm4a': [_mp4().sublist(0, 200), fragmented, _mp3(3, const [])],
     };
     for (final MapEntry(key: extension, value: contents) in cases.entries) {
@@ -224,16 +372,20 @@ void main() {
       ],
       'flac': [_flac()],
       'm4a': [_mp4(), _mp4(headerFirst: false)],
+      'ogg': [_vorbis()],
+      'opus': [_opus()],
     };
     var refused = 0;
-    for (var round = 0; round < 1500; round++) {
-      final extension = samples.keys.elementAt(round % 3);
+    for (var round = 0; round < 2500; round++) {
+      final extension = samples.keys.elementAt(round % 5);
       final sample = samples[extension]!;
       final content = [...sample[random.nextInt(sample.length)]];
       for (var i = 0; i <= random.nextInt(4); i++) {
         content[random.nextInt(min(content.length, 500))] = random.nextInt(256);
       }
       if (random.nextInt(4) == 0) content.length = random.nextInt(content.length);
+      // With a valid checksum the damage gets past the first line of defence.
+      if ((extension == 'ogg' || extension == 'opus') && round.isEven) _seal(content);
       try {
         edit(extension, content, changes);
       } on UneditableFileException {
