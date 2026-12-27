@@ -10,9 +10,13 @@ class MainActivity : AudioServiceActivity() {
     private var openedFiles: OpenedFiles? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // An activity that is restored or comes back from the list of recent apps still carries the file or shortcut
+        // that has already been dealt with.
+        if (savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) {
+            intent = Intent(Intent.ACTION_MAIN).addFlags(intent.flags)
+        }
         super.onCreate(savedInstanceState)
-        // A restored activity still carries the intent that has already been dealt with.
-        if (savedInstanceState == null) openedFiles?.offer(intent)
+        openedFiles?.offer(intent)
     }
 
     override fun onNewIntent(intent: Intent) {

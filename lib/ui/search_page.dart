@@ -7,7 +7,9 @@ import '../providers.dart';
 import 'media_tile.dart';
 
 final class SearchPage extends ConsumerStatefulWidget {
-  const SearchPage({super.key});
+  const SearchPage({super.key, this.focus});
+
+  final FocusNode? focus;
 
   @override
   ConsumerState<SearchPage> createState() => _SearchPageState();
@@ -34,6 +36,7 @@ final class _SearchPageState extends ConsumerState<SearchPage> {
           listenable: _query,
           builder: (_, _) => SearchBar(
             controller: _query,
+            focusNode: widget.focus,
             hintText: l10n.searchHint,
             leading: const Padding(padding: EdgeInsets.only(left: 8), child: Icon(Icons.search)),
             trailing: [

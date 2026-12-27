@@ -4,6 +4,7 @@ import 'package:aura_core/aura_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app_shortcuts.dart';
 import '../l10n/app_localizations.dart';
 import '../library/opened_files.dart';
 import '../playback/playback_controller.dart';
@@ -61,30 +62,67 @@ final class _Shell extends ConsumerStatefulWidget {
 }
 
 final class _ShellState extends ConsumerState<_Shell> {
-  static const _pages = [HomePage(), LibraryPage(), SearchPage(), MixesPage()];
+  late final _pages = [const HomePage(), const LibraryPage(), SearchPage(focus: _searchFocus), const MixesPage()];
 
-  final _navigators = [for (final _ in _pages) GlobalKey<NavigatorState>()];
+  late final _navigators = [for (final _ in _pages) GlobalKey<NavigatorState>()];
+
+  static const _search = 2;
 
   /// Areas are only built once they are visited.
   final _visited = {0};
   int _index = 0;
-  late final StreamSubscription<OpenedFile> _opened;
+  final _searchFocus = FocusNode();
+  late final List<StreamSubscription<void>> _requests;
 
   @override
   void initState() {
     super.initState();
-    _opened = ref.read(openedFilesProvider).listen(_open);
+    _requests = [ref.read(openedFilesProvider).listen(_open), ref.read(shortcutsProvider).used.listen(_follow)];
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final l10n = AppLocalizations.of(context);
+    ref.read(shortcutsProvider).show({
+      AppShortcut.resume: l10n.continueListening,
+      AppShortcut.shuffle: l10n.shuffle,
+      AppShortcut.search: l10n.search,
+    });
   }
 
   @override
   void dispose() {
-    _opened.cancel();
+    for (final requests in _requests) {
+      requests.cancel();
+    }
+    _searchFocus.dispose();
     super.dispose();
   }
 
   Future<void> _open(OpenedFile file) async {
     await playOpened(ref, file);
     if (mounted) openNowPlaying(context);
+  }
+
+  Future<void> _follow(AppShortcut shortcut) async {
+    final player = ref.read(playbackProvider.notifier);
+    switch (shortcut) {
+      case AppShortcut.resume:
+        if (await player.resume() && mounted) openNowPlaying(context);
+      case AppShortcut.shuffle:
+        await ref.read(itemsProvider.future);
+        if (!mounted) return;
+        final songs = ref.read(songsProvider);
+        await player.playItems(songs, shuffle: ShuffleMode.smart);
+        if (mounted && songs.isNotEmpty) openNowPlaying(context);
+      case AppShortcut.search:
+        Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst);
+        _navigators[_search].currentState?.popUntil((route) => route.isFirst);
+        _select(_search);
+        // The page may not have been built before.
+        WidgetsBinding.instance.addPostFrameCallback((_) => _searchFocus.requestFocus());
+    }
   }
 
   void _select(int index) {

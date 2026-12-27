@@ -59,6 +59,11 @@ jobs:
           # Proves that the list is complete enough to trust what is missing from it.
           grep -qx android.permission.READ_MEDIA_AUDIO permissions.txt
           ! grep -qx android.permission.INTERNET permissions.txt
+      - name: Verify that icons only Dart knows are included
+        run: |
+          apkanalyzer=$(find "$ANDROID_HOME/cmdline-tools" -name apkanalyzer | head -1)
+          "$apkanalyzer" resources names --config default --type drawable build/app/outputs/flutter-apk/app-release.apk > drawables.txt
+          for icon in ic_notification shortcut_resume shortcut_shuffle shortcut_search; do grep -x "$icon" drawables.txt; done
       - uses: actions/upload-artifact@v4
         with:
           name: aura-test-apk
