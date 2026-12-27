@@ -822,4 +822,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get duplicatesNone => 'Keine doppelten Titel gefunden';
+
+  @override
+  String get cover => 'Cover';
+
+  @override
+  String get coverNew => '(neues Bild)';
+
+  @override
+  String get coverChoose => 'Cover wählen';
+
+  @override
+  String get coverRemove => 'Cover entfernen';
+
+  @override
+  String get coverUndo => 'Bisheriges Cover behalten';
+
+  @override
+  String get coverUnusable => 'Nur unbeschädigte JPEG- und PNG-Bilder bis 5 MB lassen sich verwenden.';
 }

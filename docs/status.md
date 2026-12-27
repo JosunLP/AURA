@@ -9,7 +9,7 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 2 | Bedienmodi Einfach, Standard, Experte |
 | 3 | P0-Formate, Hintergrundwiedergabe, Gapless, Crossfade, Warteschlange, Wiederholen, Tempo ohne Tonhöhenänderung, Sleep-Timer mit Ausblenden, ReplayGain, Fortsetzen nach Neustart, reiner und intelligenter Zufall, Kapitel, Lesezeichen, A-B-Wiederholung, „Öffnen mit“ unter Android, Songtexte aus Tags und LRC-Dateien, mitlaufend, wenn sie Zeitangaben enthalten |
 | 4 | Equalizer mit 10 Bändern und Presets, mit 31 Bändern und parametrisch (Expertenmodus), automatische Pegelkorrektur, Balance, Mono, Anzeige des tatsächlichen Audiopfads |
-| 6 | Inkrementeller Scan mit Erkennung verschobener Dateien, Alben, Künstler, Genres, Ordner, Hörbücher und Podcasts, Tag-Editor für MP3, FLAC, M4A/M4B, Ogg Vorbis und Opus (einzeln und je Album), Liste doppelter Titel |
+| 6 | Inkrementeller Scan mit Erkennung verschobener Dateien, Alben, Künstler, Genres, Ordner, Hörbücher und Podcasts, Tag-Editor für MP3, FLAC, M4A/M4B, Ogg Vorbis und Opus (einzeln und je Album, mit Cover), Liste doppelter Titel |
 | 7 | Fehlertolerante Suche, eigene und intelligente Playlists mit visuellem Regel-Editor, automatische Mixe |
 | – | Deutsch, Englisch und Schwedisch; Englisch für alle anderen Gerätesprachen; Sprachwahl in der App |
 | 8–10 | Themes Hell, Dunkel, AMOLED, hoher Kontrast (auch über die Systemeinstellung), fünf Akzentfarben, Player in den Farben des Covers; Navigation, Mini-Player, Now Playing, Quer- und Tablet-Layout |
@@ -25,7 +25,7 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
   Lizenzprüfung für libmpv/FFmpeg.
 - **Wiedergabe:** CUE, Stille überspringen.
 - **Audio:** Geräteprofile.
-- **Bibliothek:** Tag-Editor für WAV und AIFF, Cover ändern, Duplikate aus der App heraus löschen, weitere Ordner und SD-Karten unter iOS bzw. ohne MediaStore.
+- **Bibliothek:** Tag-Editor für WAV und AIFF, Duplikate aus der App heraus löschen, weitere Ordner und SD-Karten unter iOS bzw. ohne MediaStore.
 - **Video** (Kapitel 5).
 - **System:** Widgets, Android Auto, CarPlay, Kurzbefehle, „Öffnen mit“ unter iOS. Das Cover auf dem Sperrbildschirm ist
   eingebaut, aber noch auf keinem Gerät gesehen worden.

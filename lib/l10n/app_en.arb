@@ -401,5 +401,11 @@
   "duplicates": "Duplicates",
   "duplicatesSubtitle": "Files with the same title, artist and length",
   "duplicatesHint": "These files probably hold the same recording. The best quality comes first. AURA deletes nothing; to remove a copy, use your file manager.",
-  "duplicatesNone": "No duplicates found"
+  "duplicatesNone": "No duplicates found",
+  "cover": "Cover",
+  "coverNew": "(new image)",
+  "coverChoose": "Choose cover",
+  "coverRemove": "Remove cover",
+  "coverUndo": "Keep previous cover",
+  "coverUnusable": "Only intact JPEG and PNG images up to 5 MB can be used."
 }

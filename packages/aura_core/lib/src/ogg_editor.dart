@@ -70,13 +70,11 @@ typedef _OggHeader = ({
 _OggHeader _readOgg(_Reader file) {
   final first = _oggPage(file, 0);
   final id = first.content;
-  bool startsWith(Uint8List data, List<int> magic) =>
-      data.length >= magic.length && Iterable<int>.generate(magic.length).every((i) => data[i] == magic[i]);
   Uint8List vorbis(int type) => Uint8List.fromList([type, ...latin1.encode('vorbis')]);
   final List<Uint8List> magics;
-  if (startsWith(id, vorbis(1))) {
+  if (_startsWith(id, vorbis(1))) {
     magics = [vorbis(3), vorbis(5)];
-  } else if (startsWith(id, latin1.encode('OpusHead'))) {
+  } else if (_startsWith(id, latin1.encode('OpusHead'))) {
     magics = [latin1.encode('OpusTags')];
   } else {
     throw const UneditableFileException('neither Vorbis nor Opus');
@@ -118,7 +116,7 @@ _OggHeader _readOgg(_Reader file) {
     pages++;
   }
   for (final (i, magic) in magics.indexed) {
-    if (!startsWith(packets[i], magic)) throw const UneditableFileException('unexpected Ogg packets');
+    if (!_startsWith(packets[i], magic)) throw const UneditableFileException('unexpected Ogg packets');
   }
   return (
     serial: first.serial,
@@ -132,13 +130,13 @@ _OggHeader _readOgg(_Reader file) {
 
 Uint8List _oggComments(_OggHeader header) => Uint8List.sublistView(header.packets.first, header.magic.length);
 
-List<_Part> _editOgg(_Reader file, Map<TagKey, String> changes) {
+List<_Part> _editOgg(_Reader file, Map<TagKey, String> changes, CoverChange? cover) {
   final header = _readOgg(file);
-  final comments = _editVorbis(_oggComments(header), changes, keepRest: true);
+  final comments = _editVorbis(_oggComments(header), changes, keepRest: true, cover: cover);
   final firstNumber = _oggPage(file, 0).number + 1;
   final pages = _oggPages(
     [
-      Uint8List.fromList([...header.magic, ...comments]),
+      _joined([header.magic, comments]),
       ...header.packets.skip(1),
     ],
     header.serial,
@@ -156,7 +154,7 @@ List<_OggPage> _oggPages(List<Uint8List> packets, int serial, int number) {
   final lacing = [
     for (final packet in packets) ...[for (var i = 0; i < packet.length ~/ 255; i++) 255, packet.length % 255],
   ];
-  final content = (BytesBuilder(copy: false)..add([for (final packet in packets) ...packet])).takeBytes();
+  final content = _joined(packets);
   final pages = <_OggPage>[];
   var from = 0;
   for (var i = 0; i < lacing.length; i += 255) {

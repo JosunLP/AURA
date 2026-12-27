@@ -820,4 +820,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get duplicatesNone => 'No duplicates found';
+
+  @override
+  String get cover => 'Cover';
+
+  @override
+  String get coverNew => '(new image)';
+
+  @override
+  String get coverChoose => 'Choose cover';
+
+  @override
+  String get coverRemove => 'Remove cover';
+
+  @override
+  String get coverUndo => 'Keep previous cover';
+
+  @override
+  String get coverUnusable => 'Only intact JPEG and PNG images up to 5 MB can be used.';
 }

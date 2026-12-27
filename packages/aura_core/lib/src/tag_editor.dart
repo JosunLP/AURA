@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'lyrics.dart';
 
+part 'cover_editor.dart';
 part 'lyrics_reader.dart';
 part 'ogg_editor.dart';
 
@@ -22,17 +23,20 @@ final class UneditableFileException implements Exception {
 
 bool canEditTags(String path) => _editorFor(path) != null;
 
-/// Writes a copy of [source] to [target] in which only [changes] differ; an empty value removes the field.
+/// Writes a copy of [source] to [target] in which only [changes] and the [cover] differ; an empty value removes the
+/// field.
 ///
 /// Whatever is not understood is copied byte by byte, and a file with an unexpected structure is refused with an
 /// [UneditableFileException], possibly after a part of [target] was written. [source] is never modified.
 /// Blocking; run it in an isolate.
-void copyWithTags(File source, File target, Map<TagKey, String> changes) {
+void copyWithTags(File source, File target, Map<TagKey, String> changes, {CoverChange? cover}) {
   final edit = _editorFor(source.path);
   if (edit == null) throw const UneditableFileException('unsupported format');
   final input = source.openSync();
   try {
-    final parts = edit(_Reader(input), {for (final MapEntry(:key, :value) in changes.entries) key: _clean(value)});
+    final parts = edit(_Reader(input), {
+      for (final MapEntry(:key, :value) in changes.entries) key: _clean(value),
+    }, cover);
     final output = target.openSync(mode: FileMode.write);
     try {
       for (final part in parts) {
@@ -51,7 +55,7 @@ void copyWithTags(File source, File target, Map<TagKey, String> changes) {
   }
 }
 
-typedef _Edit = List<_Part> Function(_Reader file, Map<TagKey, String> changes);
+typedef _Edit = List<_Part> Function(_Reader file, Map<TagKey, String> changes, CoverChange? cover);
 
 _Edit? _editorFor(String path) => switch (path.toLowerCase().split('.').last) {
   'mp3' => _editMp3,
@@ -60,6 +64,10 @@ _Edit? _editorFor(String path) => switch (path.toLowerCase().split('.').last) {
   'ogg' || 'oga' || 'opus' => _editOgg,
   _ => null,
 };
+
+/// How much empty space to leave, given that [free] bytes are left of the old tag. The space of a cover that is gone is
+/// given back.
+int _padding(int free, CoverChange? cover, int fresh) => free < 0 || (cover != null && free > 64 * 1024) ? fresh : free;
 
 String _clean(String value) {
   final clean = value.replaceAll(RegExp(r'[\x00-\x1F\x7F]+'), ' ').trim();
@@ -139,7 +147,7 @@ const _id3Frames = {
   TagKey.discNumber: 'TPOS',
 };
 
-List<_Part> _editMp3(_Reader file, Map<TagKey, String> changes) {
+List<_Part> _editMp3(_Reader file, Map<TagKey, String> changes, CoverChange? cover) {
   final head = file.read(0, min(10, file.length));
   var version = 3; // understood by more devices than 2.4, so new tags use it
   var tagEnd = 0;
@@ -175,6 +183,8 @@ List<_Part> _editMp3(_Reader file, Map<TagKey, String> changes) {
     }
   }
 
+  if (cover != null) _changeId3Cover(frames, version, cover);
+
   final body = BytesBuilder(copy: false);
   for (final frame in frames) {
     body
@@ -184,7 +194,7 @@ List<_Part> _editMp3(_Reader file, Map<TagKey, String> changes) {
       ..add(frame.data);
   }
   // Keeping the old size where possible also keeps byte offsets stored elsewhere valid.
-  final padding = body.length + 10 <= tagEnd ? tagEnd - 10 - body.length : 2048;
+  final padding = _padding(tagEnd - 10 - body.length, cover, 2048);
   body.add(Uint8List(padding));
   final content = body.takeBytes();
   if (content.length >= 1 << 28) throw const UneditableFileException('ID3 tag too large');
@@ -312,7 +322,7 @@ const _vorbisNames = {
   TagKey.discNumber: ['DISCNUMBER'],
 };
 
-List<_Part> _editFlac(_Reader file, Map<TagKey, String> changes) {
+List<_Part> _editFlac(_Reader file, Map<TagKey, String> changes, CoverChange? cover) {
   if (file.length < 8 || _ascii(file.read(0, 4), 0, 4) != 'fLaC') throw const UneditableFileException('not FLAC');
   final blocks = <(int type, Uint8List data)>[];
   var at = 4;
@@ -330,9 +340,19 @@ List<_Part> _editFlac(_Reader file, Map<TagKey, String> changes) {
   final comments = _editVorbis(position < 0 ? null : blocks[position].$2, changes);
   position < 0 ? blocks.insert(1, (4, comments)) : blocks[position] = (4, comments);
   blocks.removeWhere((block) => block.$1 == 1);
+  if (cover != null) {
+    _changeCover(
+      blocks,
+      cover,
+      isPicture: (block) => block.$1 == 6,
+      typeOf: (block) => _uint32(block.$2, 0),
+      create: (cover) => (6, _flacPicture(cover)),
+    );
+  }
 
   final used = blocks.fold(4, (sum, block) => sum + 4 + block.$2.length);
-  blocks.add((1, Uint8List(used + 4 <= at && at - used - 4 < 1 << 24 ? at - used - 4 : 4096)));
+  final padding = _padding(at - used - 4, cover, 4096);
+  blocks.add((1, Uint8List(padding < 1 << 24 ? padding : 4096)));
   final output = BytesBuilder(copy: false)..add(latin1.encode('fLaC'));
   for (final (i, (type, data)) in blocks.indexed) {
     if (data.length >= 1 << 24) throw const UneditableFileException('FLAC block too large');
@@ -359,27 +379,28 @@ List<_Part> _editFlac(_Reader file, Map<TagKey, String> changes) {
   return (vendor: vendor, entries: entries, rest: Uint8List.sublistView(data, at));
 }
 
-/// [keepRest] is for Ogg, where a marker or further data may follow the comments.
-Uint8List _editVorbis(Uint8List? old, Map<TagKey, String> changes, {bool keepRest = false}) {
+String _vorbisName(Uint8List entry) {
+  final equals = entry.indexOf(0x3D);
+  return equals < 0 ? '' : latin1.decode(Uint8List.sublistView(entry, 0, equals)).toUpperCase();
+}
+
+/// [cover] and [keepRest] are for Ogg, where a marker or further data may follow the comments.
+Uint8List _editVorbis(Uint8List? old, Map<TagKey, String> changes, {bool keepRest = false, CoverChange? cover}) {
   Uint8List little(int value) => Uint8List(4)..buffer.asByteData().setUint32(0, value, Endian.little);
   final (:vendor, :entries, :rest) = old == null
       ? (vendor: utf8.encode('AURA'), entries: <Uint8List>[], rest: Uint8List(0))
       : _readVorbis(old);
-  String nameOf(Uint8List entry) {
-    final equals = entry.indexOf(0x3D);
-    return equals < 0 ? '' : latin1.decode(Uint8List.sublistView(entry, 0, equals)).toUpperCase();
-  }
-
   for (final MapEntry(:key, :value) in changes.entries) {
     final names = _vorbisNames[key]!;
-    final at = entries.indexWhere((entry) => names.contains(nameOf(entry)));
+    final at = entries.indexWhere((entry) => names.contains(_vorbisName(entry)));
     var text = value;
     if (at >= 0 && (key == TagKey.trackNumber || key == TagKey.discNumber)) {
       text = _withTotal(value, utf8.decode(entries[at], allowMalformed: true));
     }
-    entries.removeWhere((entry) => names.contains(nameOf(entry)));
+    entries.removeWhere((entry) => names.contains(_vorbisName(entry)));
     if (text.isNotEmpty) entries.insert(at < 0 ? entries.length : at, utf8.encode('${names.first}=$text'));
   }
+  if (cover != null) _changeOggCover(entries, cover);
   final output = BytesBuilder()
     ..add(little(vendor.length))
     ..add(vendor)
@@ -409,7 +430,7 @@ const _mp4Atoms = {
 /// [data] includes the header of 8 bytes.
 typedef _Atom = ({String type, Uint8List data});
 
-List<_Part> _editMp4(_Reader file, Map<TagKey, String> changes) {
+List<_Part> _editMp4(_Reader file, Map<TagKey, String> changes, CoverChange? cover) {
   (int, int)? moov;
   for (var at = 0; at < file.length;) {
     final header = file.read(at, min(16, file.length - at));
@@ -438,7 +459,7 @@ List<_Part> _editMp4(_Reader file, Map<TagKey, String> changes) {
         ...[0, 0, 0, 0],
         ..._atom('hdlr', [...Uint8List(8), ...latin1.encode('mdirappl'), ...Uint8List(9)]),
       ]);
-      return _replaceAtom(meta, _metaStart(meta), 'ilst', (ilst) => _editItems(ilst, changes));
+      return _replaceAtom(meta, _metaStart(meta), 'ilst', (ilst) => _editItems(ilst, changes, cover));
     });
   });
   final shift = updated.length - old.length;
@@ -453,7 +474,7 @@ List<_Part> _editMp4(_Reader file, Map<TagKey, String> changes) {
 int _metaStart(Uint8List meta) => meta.length >= 16 && _ascii(meta, 12, 16) == 'hdlr' ? 8 : 12;
 
 Uint8List _atom(String type, List<int> content) =>
-    Uint8List.fromList([..._toUint32(content.length + 8), ...latin1.encode(type), ...content]);
+    _joined([_toUint32(content.length + 8), latin1.encode(type), content]);
 
 List<_Atom> _atoms(Uint8List data, int start) {
   final atoms = <_Atom>[];
@@ -486,7 +507,7 @@ Uint8List _replaceAtom(Uint8List parent, int start, String type, Uint8List Funct
   return result..setRange(0, 4, _toUint32(result.length));
 }
 
-Uint8List _editItems(Uint8List? old, Map<TagKey, String> changes) {
+Uint8List _editItems(Uint8List? old, Map<TagKey, String> changes, CoverChange? cover) {
   final items = old == null ? <_Atom>[] : _atoms(old, 8);
   for (final MapEntry(:key, :value) in changes.entries) {
     final type = _mp4Atoms[key]!;
@@ -512,7 +533,8 @@ Uint8List _editItems(Uint8List? old, Map<TagKey, String> changes) {
     }
     items.insert(at < 0 ? items.length : at, (type: type, data: _atom(type, data)));
   }
-  return _atom('ilst', [for (final item in items) ...item.data]);
+  if (cover != null) _changeMp4Cover(items, cover);
+  return _atom('ilst', _joined([for (final item in items) item.data]));
 }
 
 /// Adds [shift] to every position of audio data that lies behind the header, which used to end at [from].

@@ -1583,6 +1583,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No duplicates found'**
   String get duplicatesNone;
+
+  /// No description provided for @cover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get cover;
+
+  /// No description provided for @coverNew.
+  ///
+  /// In en, this message translates to:
+  /// **'(new image)'**
+  String get coverNew;
+
+  /// No description provided for @coverChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose cover'**
+  String get coverChoose;
+
+  /// No description provided for @coverRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cover'**
+  String get coverRemove;
+
+  /// No description provided for @coverUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep previous cover'**
+  String get coverUndo;
+
+  /// No description provided for @coverUnusable.
+  ///
+  /// In en, this message translates to:
+  /// **'Only intact JPEG and PNG images up to 5 MB can be used.'**
+  String get coverUnusable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

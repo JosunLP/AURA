@@ -248,5 +248,11 @@
   "duplicates": "Doppelte Titel",
   "duplicatesSubtitle": "Dateien mit gleichem Titel, Interpreten und gleicher Länge",
   "duplicatesHint": "Diese Dateien enthalten wahrscheinlich dieselbe Aufnahme. Die beste Qualität steht oben. AURA löscht nichts; Kopien entfernst du im Dateimanager.",
-  "duplicatesNone": "Keine doppelten Titel gefunden"
+  "duplicatesNone": "Keine doppelten Titel gefunden",
+  "cover": "Cover",
+  "coverNew": "(neues Bild)",
+  "coverChoose": "Cover wählen",
+  "coverRemove": "Cover entfernen",
+  "coverUndo": "Bisheriges Cover behalten",
+  "coverUnusable": "Nur unbeschädigte JPEG- und PNG-Bilder bis 5 MB lassen sich verwenden."
 }

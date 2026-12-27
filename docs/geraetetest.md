@@ -33,6 +33,8 @@ M4A- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schreiben 
 - [ ] Die Datei spielt weiterhin bis zum Ende, Cover und übrige Angaben sind noch da.
 - [ ] Die Abfrage von Android ablehnen: Die Datei bleibt unverändert, AURA meldet das.
 - [ ] Den gerade laufenden Titel bearbeiten: Die Wiedergabe geht an derselben Stelle weiter.
+- [ ] Ein Cover wählen: Das neue Bild erscheint in der Bibliothek und auf dem Sperrbildschirm.
+- [ ] Das Cover wieder entfernen.
 - [ ] Ein Album über den Stift bearbeiten: Alle Kopien sind geändert.
 
 ### 3. „Öffnen mit“

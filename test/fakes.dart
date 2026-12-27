@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:aura/library/media_source.dart';
 import 'package:aura/library/opened_files.dart';
+import 'package:aura/library/tag_edit.dart';
 import 'package:aura/playback/player_engine.dart';
 import 'package:aura/providers.dart';
 import 'package:aura_core/aura_core.dart';
@@ -156,7 +157,12 @@ final class FakeSource implements MediaSource {
   @override
   Future<bool> requestEdit(List<ScannedFile> files) async => allowsEdit;
   @override
-  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes) async => edits.add((file.title, changes));
+  Future<void> editTags(ScannedFile file, Map<TagKey, String> changes, {CoverChange? cover}) async {
+    edits.add((file.title, changes));
+    coverEdits.add(cover);
+  }
+
+  final coverEdits = <CoverChange?>[];
   @override
   Future<void> import(List<ImportFile> files) async {}
 }
@@ -172,10 +178,12 @@ final class TestApp {
         engineProvider.overrideWithValue(engine),
         openedFilesProvider.overrideWithValue(opened.stream),
         clockProvider.overrideWithValue(() => now),
+        imagePickerProvider.overrideWithValue(() async => pickedImage),
       ],
     );
   }
 
+  Uint8List? pickedImage;
   DateTime now = DateTime(2026, 5, 1, 9);
   final engine = FakeEngine();
   final opened = StreamController<OpenedFile>.broadcast();

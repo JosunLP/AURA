@@ -111,11 +111,9 @@ Iterable<Lyrics?> _oggLyrics(_Reader file) => _vorbisLyrics(_oggComments(_readOg
 
 Iterable<Lyrics?> _vorbisLyrics(Uint8List comments) sync* {
   for (final entry in _readVorbis(comments).entries) {
-    final equals = entry.indexOf(0x3D);
-    if (equals < 0) continue;
-    final name = latin1.decode(Uint8List.sublistView(entry, 0, equals)).toUpperCase();
+    final name = _vorbisName(entry);
     if (const {'LYRICS', 'SYNCEDLYRICS', 'UNSYNCEDLYRICS'}.contains(name)) {
-      yield parseLyrics(utf8.decode(Uint8List.sublistView(entry, equals + 1), allowMalformed: true));
+      yield parseLyrics(utf8.decode(Uint8List.sublistView(entry, name.length + 1), allowMalformed: true));
     }
   }
 }

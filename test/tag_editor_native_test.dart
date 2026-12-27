@@ -41,6 +41,56 @@ void main() {
     );
   }
 
+  for (final (name, options) in [
+    ('a.mp3', <String>[]),
+    ('a.flac', <String>[]),
+    ('a.m4a', <String>[]),
+    ('v.ogg', ['-c:a', 'libvorbis']),
+    ('o.opus', ['-c:a', 'libopus']),
+  ]) {
+    test('covers are found by FFmpeg and by AURA, and the sound survives: $name', () {
+      File image(String name, String color) {
+        final file = File('${dir.path}/$name');
+        run('ffmpeg', ['-f', 'lavfi', '-i', 'color=$color:s=300x300:d=1', '-frames:v', '1', file.path]);
+        return file;
+      }
+
+      final source = File('${dir.path}/$name');
+      run('ffmpeg', ['-f', 'lavfi', '-i', 'sine=f=440:d=2', '-metadata', 'title=Old', ...options, source.path]);
+      var current = source;
+      for (final (i, cover) in [image('1.jpg', 'red'), image('2.png', 'blue')].indexed) {
+        final bytes = cover.readAsBytesSync();
+        final target = File('${dir.path}/$i$name');
+        copyWithTags(current, target, const {}, cover: CoverChange(Cover.tryParse(bytes)));
+        final extracted = File('${dir.path}/$i.out')..createSync();
+        run('ffmpeg', [
+          '-y',
+          '-i',
+          target.path,
+          '-map',
+          '0:v',
+          '-c',
+          'copy',
+          '-f',
+          'image2',
+          '-update',
+          '1',
+          extracted.path,
+        ]);
+        expect(extracted.readAsBytesSync(), bytes);
+        expect(readArtwork(target), bytes);
+        expect(inspect(target).$1, inspect(source).$1);
+        expect(inspect(target).$2['title'], 'Old');
+        current = target;
+      }
+      final without = File('${dir.path}/without_$name');
+      copyWithTags(current, without, const {}, cover: const CoverChange(null));
+      expect(readArtwork(without), isNull);
+      expect(inspect(without), isNotNull);
+      expect(inspect(without).$1, inspect(source).$1);
+    });
+  }
+
   /// The last page tells how many there are.
   int pagesOf(File file) {
     final data = file.readAsBytesSync();
