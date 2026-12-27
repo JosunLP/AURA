@@ -1,0 +1,244 @@
+{
+  "@@locale": "en",
+  "greetingMorning": "Good morning",
+  "greetingDay": "Hello",
+  "greetingEvening": "Good evening",
+  "home": "Home",
+  "library": "Library",
+  "search": "Search",
+  "playlistsAndMixes": "Mixes",
+  "settings": "Settings",
+  "welcomeTitle": "Welcome to AURA",
+  "welcomeText": "Your music.\nYour media.\nYour privacy.",
+  "promiseNoAds": "No ads",
+  "promiseNoAccount": "No account needed",
+  "promiseOffline": "Works entirely offline",
+  "chooseMedia": "Allow access to music",
+  "importFiles": "Import files",
+  "accessDenied": "AURA cannot see your music yet. You can also allow access in the system settings.",
+  "emptyLibrary": "No music found",
+  "emptyLibraryHint": "Copy music to this device, then scan again.",
+  "emptyImportHint": "Import files here, or copy them into the AURA folder in the Files app.",
+  "scanAgain": "Scan again",
+  "scanning": "Looking for music…",
+  "scanFailed": "The library could not be updated.",
+  "continueListening": "Continue",
+  "recentlyAdded": "Recently added",
+  "recentlyPlayed": "Recently played",
+  "songs": "Songs",
+  "albums": "Albums",
+  "artists": "Artists",
+  "genres": "Genres",
+  "folders": "Folders",
+  "audiobooks": "Audiobooks & podcasts",
+  "unknown": "Unknown",
+  "unknownArtist": "Unknown artist",
+  "searchHint": "Songs, artists, albums, folders",
+  "noResults": "Nothing found",
+  "play": "Play",
+  "pause": "Pause",
+  "next": "Next",
+  "previous": "Previous",
+  "shuffle": "Shuffle",
+  "shuffleOff": "Shuffle off",
+  "shuffleRandom": "Shuffle: random",
+  "shuffleSmart": "Shuffle: smart",
+  "repeatOff": "Repeat off",
+  "repeatAll": "Repeat all",
+  "repeatOne": "Repeat one",
+  "back15": "Back 15 seconds",
+  "forward30": "Forward 30 seconds",
+  "nowPlaying": "Now playing",
+  "close": "Close",
+  "position": "Position",
+  "queue": "Queue",
+  "removeFromQueue": "Remove from queue",
+  "speed": "Speed",
+  "sleepTimer": "Sleep timer",
+  "sleepOff": "Off",
+  "sleepEndOfTrack": "End of track",
+  "equalizer": "Equalizer",
+  "audioInfo": "Audio information",
+  "playNext": "Play next",
+  "addToQueue": "Add to queue",
+  "addToPlaylist": "Add to playlist",
+  "favorite": "Favourite",
+  "addFavorite": "Add to favourites",
+  "removeFavorite": "Remove from favourites",
+  "rating": "Rating",
+  "exclude": "Leave out of shuffle and mixes",
+  "more": "More",
+  "newPlaylist": "New playlist",
+  "newSmartPlaylist": "New smart playlist",
+  "playlistName": "Name",
+  "create": "Create",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "rename": "Rename",
+  "save": "Save",
+  "playlists": "Playlists",
+  "mixes": "Mixes",
+  "smartPlaylists": "Smart playlists",
+  "emptyList": "Nothing here yet",
+  "removeFromPlaylist": "Remove from playlist",
+  "mixNewMusic": "New music",
+  "mixFavorites": "Favourites",
+  "mixMostPlayed": "Most played",
+  "mixForgotten": "Forgotten treasures",
+  "mixUndiscovered": "Undiscovered",
+  "mixTopRated": "Four stars and up",
+  "mixLossless": "Lossless",
+  "mixShortTrip": "Short trip (20 min)",
+  "matchAll": "All rules apply",
+  "matchAny": "Any rule applies",
+  "addRule": "Add rule",
+  "removeRule": "Remove rule",
+  "fieldTitle": "Title contains",
+  "fieldArtist": "Artist contains",
+  "fieldAlbum": "Album contains",
+  "fieldGenre": "Genre contains",
+  "fieldFolder": "Folder contains",
+  "fieldYearFrom": "Year from",
+  "fieldYearTo": "Year up to",
+  "fieldRatingFrom": "Stars at least",
+  "fieldAddedWithin": "Added in the last … days",
+  "fieldNotPlayedFor": "Last played more than … days ago",
+  "fieldFavorite": "Is a favourite",
+  "fieldLossless": "Is lossless",
+  "value": "Value",
+  "sortBy": "Sort by",
+  "sortTitle": "Title",
+  "sortRecentlyAdded": "Recently added",
+  "sortMostPlayed": "Most played",
+  "sortLeastRecentlyPlayed": "Longest not played",
+  "sortRating": "Rating",
+  "sortRandom": "Random",
+  "limitItems": "Maximum number of songs",
+  "eqEnabled": "Use equalizer",
+  "preset": "Preset",
+  "custom": "Custom",
+  "preamp": "Preamp",
+  "presetFlat": "Neutral",
+  "presetBassBoost": "Bass boost",
+  "presetClassical": "Classical",
+  "presetAcoustic": "Acoustic",
+  "presetVocal": "Vocal",
+  "presetSpeech": "Speech",
+  "presetNight": "Night",
+  "bass": "Bass",
+  "treble": "Treble",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeAmoled": "Black (AMOLED)",
+  "uiMode": "Interface",
+  "modeSimple": "Simple",
+  "modeStandard": "Standard",
+  "modeExpert": "Expert",
+  "playback": "Playback",
+  "replayGain": "Even out loudness (ReplayGain)",
+  "replayGainOff": "Off",
+  "replayGainTrack": "Per track",
+  "replayGainAlbum": "Per album",
+  "rewindAfterPause": "Rewind audiobooks after a pause",
+  "rewindAfterPauseHint": "3 to 20 seconds, depending on how long you paused",
+  "smartShuffle": "Smart shuffle",
+  "weightRecent": "Avoid recently played",
+  "weightFrequent": "Avoid frequently played",
+  "weightSkipped": "Avoid skipped",
+  "weightFavorites": "Prefer favourites",
+  "privacy": "Privacy",
+  "privacyText": "Everything AURA knows stays on this device. The app contains no ads, no trackers and no account.",
+  "privateMode": "Private mode",
+  "privateModeHint": "Listening is not recorded, and the lock screen does not show what is playing",
+  "storedData": "Stored on this device",
+  "clearHistory": "Delete listening history",
+  "clearHistoryText": "Play counts, positions and the queue are deleted. Favourites, ratings and playlists stay.",
+  "backup": "Backup",
+  "exportBackup": "Export data",
+  "exportBackupHint": "Playlists, favourites, history and settings as a file",
+  "importBackup": "Import data",
+  "importBackupHint": "Adds to what is there; replaces only the settings",
+  "backupInvalid": "This file is not a readable AURA backup. Nothing was changed.",
+  "done": "Done",
+  "about": "About AURA",
+  "source": "Source file",
+  "processing": "Processing",
+  "output": "Output",
+  "on": "On",
+  "off": "Off",
+  "resampling": "Resampling",
+  "bitPerfect": "Bit-perfect output",
+  "bitPerfectUnconfirmed": "Not confirmed",
+  "bitPerfectNo": "No, the signal is processed",
+  "playbackFailed": "A file could not be played.",
+  "songCount": "{count, plural, =1{1 song} other{{count} songs}}",
+  "@songCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remaining": "{time} left",
+  "@remaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "minutes": "{count} minutes",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteQuestion": "Delete “{name}”?",
+  "@deleteQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addedTo": "Added to “{name}”",
+  "@addedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importedWithMissing": "Imported. {count} files from the backup are not in this library.",
+  "@importedWithMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historySummary": "{items} files, {played} of them with listening history",
+  "@historySummary": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "played": {
+        "type": "int"
+      }
+    }
+  },
+  "stars": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@stars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

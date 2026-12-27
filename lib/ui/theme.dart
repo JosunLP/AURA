@@ -1,0 +1,91 @@
+import 'package:aura_core/aura_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+abstract final class AuraColors {
+  static const primary = Color(0xFF8B7CFF);
+
+  /// The brand colour is too light for text on white (3.3:1); this shade reaches 6:1.
+  static const primaryOnLight = Color(0xFF5A48D6);
+  static const secondary = Color(0xFF38D9C5);
+  static const secondaryOnLight = Color(0xFF0B7568);
+  static const error = Color(0xFFFF647C);
+  static const errorOnLight = Color(0xFFB3233C);
+}
+
+const _dark = ColorScheme(
+  brightness: Brightness.dark,
+  primary: AuraColors.primary,
+  onPrimary: Color(0xFF0D0F14),
+  primaryContainer: Color(0xFF37306B),
+  onPrimaryContainer: Color(0xFFE5E1FF),
+  secondary: AuraColors.secondary,
+  onSecondary: Color(0xFF0D0F14),
+  secondaryContainer: Color(0xFF2E2A55),
+  onSecondaryContainer: Color(0xFFE5E1FF),
+  error: AuraColors.error,
+  onError: Color(0xFF0D0F14),
+  surface: Color(0xFF0D0F14),
+  onSurface: Color(0xFFF5F5F7),
+  onSurfaceVariant: Color(0xFFA7ADBA),
+  surfaceContainerLowest: Color(0xFF0D0F14),
+  surfaceContainerLow: Color(0xFF171A21),
+  surfaceContainer: Color(0xFF171A21),
+  surfaceContainerHigh: Color(0xFF222630),
+  surfaceContainerHighest: Color(0xFF222630),
+  outline: Color(0xFF7D8494),
+  outlineVariant: Color(0xFF333845),
+);
+
+const _light = ColorScheme(
+  brightness: Brightness.light,
+  primary: AuraColors.primaryOnLight,
+  onPrimary: Colors.white,
+  primaryContainer: Color(0xFFE5E1FF),
+  onPrimaryContainer: Color(0xFF241A73),
+  secondary: AuraColors.secondaryOnLight,
+  onSecondary: Colors.white,
+  secondaryContainer: Color(0xFFE5E1FF),
+  onSecondaryContainer: Color(0xFF241A73),
+  error: AuraColors.errorOnLight,
+  onError: Colors.white,
+  surface: Color(0xFFF7F8FA),
+  onSurface: Color(0xFF14161C),
+  onSurfaceVariant: Color(0xFF555C6B),
+  surfaceContainerLowest: Colors.white,
+  surfaceContainerLow: Colors.white,
+  surfaceContainer: Colors.white,
+  surfaceContainerHigh: Color(0xFFECEEF3),
+  surfaceContainerHighest: Color(0xFFE3E6ED),
+  outline: Color(0xFF6F7686),
+  outlineVariant: Color(0xFFD3D7E0),
+);
+
+final auraLight = _theme(_light);
+final auraDark = _theme(_dark);
+
+/// True black switches pixels off on OLED displays.
+final auraAmoled = _theme(
+  _dark.copyWith(
+    surface: Colors.black,
+    surfaceContainerLowest: Colors.black,
+    surfaceContainerLow: const Color(0xFF0D0F14),
+    surfaceContainer: const Color(0xFF0D0F14),
+  ),
+);
+
+ThemeData _theme(ColorScheme colors) => ThemeData(
+  colorScheme: colors,
+  // Touch targets stay at 48 dp on every platform.
+  materialTapTargetSize: MaterialTapTargetSize.padded,
+  visualDensity: VisualDensity.standard,
+  appBarTheme: AppBarTheme(backgroundColor: colors.surface, scrolledUnderElevation: 0),
+  cardTheme: CardThemeData(color: colors.surfaceContainer, elevation: 0, margin: EdgeInsets.zero),
+  navigationBarTheme: NavigationBarThemeData(backgroundColor: colors.surfaceContainer),
+  snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+);
+
+ThemeMode themeModeOf(AppTheme theme) => switch (theme) {
+  AppTheme.system => ThemeMode.system,
+  AppTheme.light => ThemeMode.light,
+  AppTheme.dark || AppTheme.amoled => ThemeMode.dark,
+};

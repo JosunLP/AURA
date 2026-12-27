@@ -1,0 +1,118 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:audio_metadata_reader/audio_metadata_reader.dart';
+import 'package:aura_core/aura_core.dart';
+import 'package:path/path.dart' as p;
+
+const audioTypes = {
+  '.mp3': 'audio/mpeg',
+  '.flac': 'audio/flac',
+  '.wav': 'audio/wav',
+  '.aac': 'audio/aac',
+  '.m4a': 'audio/mp4',
+  '.m4b': 'audio/mp4',
+  '.ogg': 'audio/ogg',
+  '.oga': 'audio/ogg',
+  '.opus': 'audio/opus',
+  '.aif': 'audio/aiff',
+  '.aiff': 'audio/aiff',
+};
+
+final _audiobookFolder = RegExp(r'(^|/)(audiobooks?|hörbuch|hörbücher)/', caseSensitive: false);
+final _podcastFolder = RegExp(r'(^|/)podcasts?/', caseSensitive: false);
+
+const _maxArtworkBytes = 20 * 1024 * 1024;
+
+/// Lists all audio files below [root]. Files in [known] with unchanged size and date are not opened again.
+/// Blocking; run it in an isolate.
+List<ScannedFile> scanFolder(Directory root, Map<String, ScannedFile> known) {
+  final result = <ScannedFile>[];
+  for (final entity in _listFiles(root)) {
+    final type = audioTypes[p.extension(entity.path).toLowerCase()];
+    if (type == null) continue;
+    final path = p.posix.joinAll(p.split(p.relative(entity.path, from: root.path)));
+    final stat = entity.statSync();
+    if (stat.type != FileSystemEntityType.file) continue; // vanished while scanning
+    final modified = stat.modified.millisecondsSinceEpoch;
+    final previous = known[path];
+    result.add(
+      previous != null && previous.sizeBytes == stat.size && previous.modifiedAtMs == modified
+          ? previous
+          : _describe(entity, path, type, stat.size, modified),
+    );
+  }
+  return result;
+}
+
+/// Like a recursive listing, but an unreadable folder does not end the scan. Hidden folders are left out.
+Iterable<File> _listFiles(Directory directory) sync* {
+  final List<FileSystemEntity> entries;
+  try {
+    entries = directory.listSync(followLinks: false);
+  } on FileSystemException {
+    return;
+  }
+  for (final entry in entries) {
+    if (p.basename(entry.path).startsWith('.')) continue;
+    if (entry is File) yield entry;
+    if (entry is Directory) yield* _listFiles(entry);
+  }
+}
+
+ScannedFile _describe(File file, String path, String type, int size, int modified) {
+  final tags = _readTags(file);
+  final genre = _text(tags?.genres.firstOrNull);
+  return ScannedFile(
+    path: path,
+    uri: path,
+    title: _text(tags?.title) ?? p.basenameWithoutExtension(path),
+    artist: _text(tags?.artist),
+    album: _text(tags?.album),
+    albumArtist: _text(tags?.albumArtist),
+    genre: genre,
+    year: switch (tags?.year?.year) {
+      final year? when year > 0 => year,
+      _ => null,
+    },
+    trackNumber: _positive(tags?.trackNumber),
+    discNumber: _positive(tags?.discNumber),
+    durationMs: tags?.duration?.inMilliseconds ?? 0,
+    sizeBytes: size,
+    modifiedAtMs: modified,
+    mimeType: type,
+    kind: switch (path) {
+      _ when _podcastFolder.hasMatch(path) || genre?.toLowerCase() == 'podcast' => MediaKind.podcast,
+      _
+          when path.toLowerCase().endsWith('.m4b') ||
+              _audiobookFolder.hasMatch(path) ||
+              const {'audiobook', 'hörbuch'}.contains(genre?.toLowerCase()) =>
+        MediaKind.audiobook,
+      _ => MediaKind.music,
+    },
+  );
+}
+
+/// Tags are untrusted input: whatever goes wrong with them must not keep a file out of the library.
+AudioMetadata? _readTags(File file, {bool withImage = false}) {
+  try {
+    return readMetadata(file, getImage: withImage);
+  } on Object {
+    return null;
+  }
+}
+
+Uint8List? readArtwork(File file) {
+  final pictures = _readTags(file, withImage: true)?.pictures ?? const [];
+  final cover = pictures.where((picture) => picture.pictureType == PictureType.coverFront).firstOrNull;
+  final bytes = (cover ?? pictures.firstOrNull)?.bytes;
+  return bytes == null || bytes.isEmpty || bytes.length > _maxArtworkBytes ? null : bytes;
+}
+
+int? _positive(int? number) => number != null && number > 0 ? number : null;
+
+String? _text(String? tag) {
+  final clean = tag?.replaceAll(RegExp(r'[\x00-\x1F\x7F]+'), ' ').trim();
+  if (clean == null || clean.isEmpty) return null;
+  return clean.length > 1000 ? clean.substring(0, 1000) : clean;
+}

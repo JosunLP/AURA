@@ -1,0 +1,163 @@
+import 'package:aura_core/aura_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+import '../playback/playback_controller.dart';
+import '../providers.dart';
+import 'artwork.dart';
+import 'dialogs.dart';
+import 'format.dart';
+
+/// Fixed row height for the current text size, which lets long lists scroll without measuring every row.
+double tileExtent(BuildContext context) => 40 + MediaQuery.textScalerOf(context).scale(32);
+
+final class MediaTile extends ConsumerWidget {
+  const MediaTile({super.key, required this.item, required this.onTap, this.extraActions = const []});
+
+  final MediaItem item;
+  final VoidCallback onTap;
+  final List<ItemAction> extraActions;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final current = ref.watch(playbackProvider.select((state) => state.currentId == item.id));
+    return ListTile(
+      selected: current,
+      leading: Artwork(item, size: 48),
+      title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text([artistOf(item, l10n), ?item.album].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: IconButton(
+        icon: const Icon(Icons.more_vert),
+        tooltip: l10n.more,
+        onPressed: () => showItemMenu(context, item, extraActions: extraActions),
+      ),
+      onTap: onTap,
+      onLongPress: () => showItemMenu(context, item, extraActions: extraActions),
+    );
+  }
+}
+
+typedef ItemAction = ({IconData icon, String label, VoidCallback run});
+
+Future<void> showItemMenu(BuildContext context, MediaItem item, {List<ItemAction> extraActions = const []}) =>
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _ItemMenu(item: item, extraActions: extraActions, pageContext: context),
+    );
+
+final class _ItemMenu extends ConsumerWidget {
+  const _ItemMenu({required this.item, required this.extraActions, required this.pageContext});
+
+  final MediaItem item;
+  final List<ItemAction> extraActions;
+  final BuildContext pageContext;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final stats = ref.watch(libraryProvider).statsOf(item.id);
+    final repository = ref.read(repositoryProvider);
+    final player = ref.read(playbackProvider.notifier);
+    final actions = <ItemAction>[
+      (icon: Icons.playlist_play, label: l10n.playNext, run: () => player.playNext([item])),
+      (icon: Icons.add_to_queue, label: l10n.addToQueue, run: () => player.addToQueue([item])),
+      (icon: Icons.playlist_add, label: l10n.addToPlaylist, run: () => showAddToPlaylist(pageContext, [item.id])),
+      ...extraActions,
+    ];
+    return SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Artwork(item, size: 48),
+              title: Text(item.title),
+              subtitle: Text(artistOf(item, l10n)),
+              trailing: IconButton(
+                icon: Icon(stats.favorite ? Icons.favorite : Icons.favorite_border),
+                isSelected: stats.favorite,
+                tooltip: stats.favorite ? l10n.removeFavorite : l10n.addFavorite,
+                onPressed: () => repository.setFavorite(item.id, !stats.favorite),
+              ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var star = 1; star <= 5; star++)
+                  IconButton(
+                    icon: Icon(star <= stats.rating ? Icons.star : Icons.star_border),
+                    color: Theme.of(context).colorScheme.primary,
+                    tooltip: l10n.stars(star),
+                    isSelected: star == stats.rating,
+                    // Tapping the current rating again takes it back.
+                    onPressed: () => repository.setRating(item.id, star == stats.rating ? 0 : star),
+                  ),
+              ],
+            ),
+            const Divider(),
+            for (final action in actions)
+              ListTile(
+                leading: Icon(action.icon),
+                title: Text(action.label),
+                onTap: () {
+                  Navigator.pop(context);
+                  action.run();
+                },
+              ),
+            SwitchListTile(
+              secondary: const Icon(Icons.shuffle),
+              title: Text(l10n.exclude),
+              value: stats.excluded,
+              onChanged: (value) => repository.setExcluded(item.id, value),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> showAddToPlaylist(BuildContext context, List<int> mediaIds) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final repository = container.read(repositoryProvider);
+  final l10n = AppLocalizations.of(context);
+  final playlists = await repository.watchPlaylists().first;
+  if (!context.mounted) return;
+  final choice = await showDialog<int>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(l10n.addToPlaylist),
+      children: [
+        ListTile(
+          leading: const Icon(Icons.add),
+          title: Text(l10n.newPlaylist),
+          onTap: () => Navigator.pop(context, -1),
+        ),
+        for (final playlist in playlists)
+          ListTile(
+            leading: const Icon(Icons.queue_music),
+            title: Text(playlist.name),
+            subtitle: Text(l10n.songCount(playlist.mediaIds.length)),
+            onTap: () => Navigator.pop(context, playlist.id),
+          ),
+      ],
+    ),
+  );
+  if (choice == null || !context.mounted) return;
+  final String name;
+  if (choice == -1) {
+    final entered = await askForName(context, title: l10n.newPlaylist, action: l10n.create);
+    if (entered == null) return;
+    name = entered;
+    await repository.createPlaylist(name, mediaIds);
+  } else {
+    name = playlists.firstWhere((playlist) => playlist.id == choice).name;
+    await repository.addToPlaylist(choice, mediaIds);
+  }
+  if (context.mounted) showMessage(context, l10n.addedTo(name));
+}

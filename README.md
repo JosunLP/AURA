@@ -1,0 +1,56 @@
+# AURA
+
+*Your media. Your way.* Ein Musik- und Hörbuchplayer für Android und iOS, der vollständig offline arbeitet: ohne
+Werbung, ohne Konto, ohne Tracker.
+
+## Stand
+
+Version 0.1 ist der erste durchgängige Schnitt durch das Produkt: Medien finden, suchen, abspielen, sammeln.
+[docs/status.md](docs/status.md) zeigt, was vom Projektplan umgesetzt ist und was noch fehlt.
+
+## Aufbau
+
+| Pfad | Inhalt |
+|---|---|
+| `packages/aura_core` | Reines Dart ohne Flutter: Bibliothek, Scan-Abgleich, Suche, Playlists, Zufall, Warteschlange, Equalizer, SQLite |
+| `lib/playback` | Wiedergabesteuerung, libmpv-Anbindung, Sperrbildschirm und Audiofokus |
+| `lib/library` | Medienquellen: MediaStore (Android), App-Ordner (iOS, Desktop) |
+| `lib/ui` | Oberfläche; Texte in `lib/l10n/*.arb` (Deutsch, Englisch) |
+| `android/app/src/main/kotlin` | Zugriff auf den MediaStore |
+
+Die Entscheidungen dahinter stehen in [docs/architecture.md](docs/architecture.md).
+
+## Entwickeln
+
+Benötigt wird Flutter 3.50 oder neuer.
+
+```sh
+flutter pub get
+flutter run                        # Android- oder iOS-Gerät
+flutter analyze
+flutter test                       # Oberfläche, Steuerung und Engine
+(cd packages/aura_core && dart test)
+```
+
+Die Engine-Tests laufen gegen das echte libmpv und brauchen `libmpv` und `ffmpeg`
+(`apt install libmpv-dev ffmpeg`). Ohne beides: `flutter test -x native`.
+
+Unter Linux lässt sich die App ohne Smartphone ausprobieren (zusätzlich `apt install libgtk-3-dev`):
+
+```sh
+AURA_MUSIC_DIR=~/Musik flutter run -d linux
+```
+
+Nach Änderungen an `packages/aura_core/lib/src/database.dart`:
+
+```sh
+cd packages/aura_core && dart run build_runner build
+```
+
+Wer das Schema ändert, muss `schemaVersion` erhöhen und eine Migration schreiben, sobald eine Version
+veröffentlicht ist.
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). Mitgeliefert wird libmpv mit FFmpeg unter LGPL; vor einer Veröffentlichung in den Stores
+sind deren Pflichten zu prüfen, besonders für iOS.

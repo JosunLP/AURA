@@ -1,0 +1,152 @@
+import 'dart:async';
+
+import 'package:aura/library/media_source.dart';
+import 'package:aura/playback/player_engine.dart';
+import 'package:aura/providers.dart';
+import 'package:aura_core/aura_core.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+ScannedFile testFile(
+  String title, {
+  MediaKind kind = MediaKind.music,
+  String? artist,
+  String? album,
+  int minutes = 3,
+}) => ScannedFile(
+  path: 'Music/$title.mp3',
+  uri: title,
+  title: title,
+  artist: artist,
+  album: album,
+  durationMs: minutes * 60000,
+  sizeBytes: 1000 + title.length,
+  mimeType: 'audio/mpeg',
+  kind: kind,
+);
+
+/// Records what it is told and lets tests play the part of the real player.
+final class FakeEngine implements PlayerEngine {
+  final log = <String>[];
+  String? next;
+  String filterGraph = '';
+  double volume = 1;
+
+  final measured = StreamController<Duration>.broadcast(sync: true);
+  final _playing = StreamController<bool>.broadcast(sync: true);
+  final _position = StreamController<Duration>.broadcast(sync: true);
+  final _advanced = StreamController<void>.broadcast(sync: true);
+  final _completed = StreamController<void>.broadcast(sync: true);
+  final _failures = StreamController<String>.broadcast(sync: true);
+
+  void listen(Duration from, Duration to) {
+    for (var at = from; at <= to; at += const Duration(seconds: 1)) {
+      _position.add(at);
+    }
+  }
+
+  void finish() {
+    if (next != null) {
+      _advanced.add(null);
+    } else {
+      _playing.add(false);
+      _completed.add(null);
+    }
+  }
+
+  void fail() {
+    _failures.add('Failed to open');
+    finish();
+  }
+
+  @override
+  Stream<bool> get playing => _playing.stream;
+  @override
+  Stream<Duration> get position => _position.stream;
+  @override
+  Stream<Duration> get duration => measured.stream;
+  @override
+  Stream<void> get advanced => _advanced.stream;
+  @override
+  Stream<void> get completed => _completed.stream;
+  @override
+  Stream<String> get failures => _failures.stream;
+
+  @override
+  Future<void> load(String uri, {Duration start = Duration.zero, bool play = true, String? next}) async {
+    log.add('load $uri@${start.inSeconds}');
+    this.next = next;
+    _playing.add(play);
+  }
+
+  @override
+  Future<void> setNext(String? uri) async => next = uri;
+  @override
+  Future<void> play() async => _playing.add(true);
+  @override
+  Future<void> pause() async => _playing.add(false);
+  @override
+  Future<void> stop() async {
+    log.add('stop');
+    _playing.add(false);
+  }
+
+  @override
+  Future<void> seek(Duration position) async => log.add('seek ${position.inSeconds}');
+  @override
+  Future<void> setSpeed(double speed) async => log.add('speed $speed');
+  @override
+  Future<void> setVolume(double volume) async => this.volume = volume;
+  @override
+  Future<void> setFilterGraph(String graph) async => filterGraph = graph;
+  @override
+  Future<void> setReplayGain(ReplayGainMode mode) async {}
+  @override
+  Future<AudioPath> describe() async => const AudioPath(codec: 'flac', sourceRate: 96000, outputRate: 48000);
+  @override
+  Future<void> dispose() async {}
+}
+
+final class FakeSource implements MediaSource {
+  FakeSource(this.files, {this.access = true});
+
+  List<ScannedFile> files;
+  bool access;
+
+  @override
+  bool get canImport => false;
+  @override
+  Future<bool> hasAccess() async => access;
+  @override
+  Future<bool> requestAccess() async => access = true;
+  @override
+  Future<List<ScannedFile>> scan(Map<String, ScannedFile> known) async => files;
+  @override
+  String playableUri(ScannedFile file) => file.uri;
+  @override
+  Future<Uint8List?> artwork(ScannedFile file) => SynchronousFuture(null);
+  @override
+  Future<void> import(List<ImportFile> files) async {}
+}
+
+final class TestApp {
+  TestApp(List<ScannedFile> files, {bool access = true, LibraryRepository? repository})
+    : source = FakeSource(files, access: access) {
+    this.repository = repository ?? LibraryRepository(NativeDatabase.memory(), clock: () => now);
+    container = ProviderContainer(
+      overrides: [
+        repositoryProvider.overrideWithValue(this.repository),
+        mediaSourceProvider.overrideWithValue(source),
+        engineProvider.overrideWithValue(engine),
+        clockProvider.overrideWithValue(() => now),
+      ],
+    );
+  }
+
+  DateTime now = DateTime(2026, 5, 1, 9);
+  final engine = FakeEngine();
+  final FakeSource source;
+  late final LibraryRepository repository;
+  late final ProviderContainer container;
+}

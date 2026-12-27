@@ -1,0 +1,226 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:aura_core/aura_core.dart';
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
+
+import '../l10n/app_localizations.dart';
+import '../providers.dart';
+import 'dialogs.dart';
+
+final class SettingsPage extends ConsumerWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final settings = ref.watch(currentSettingsProvider);
+    void update(AppSettings Function(AppSettings) change) => ref.read(repositoryProvider).updateSettings(change);
+
+    Widget choice<T>(String label, T value, Map<T, String> options, ValueChanged<T> onChanged) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: DropdownButtonFormField<T>(
+        key: ValueKey((label, value)),
+        initialValue: value,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: label),
+        items: [for (final MapEntry(:key, :value) in options.entries) DropdownMenuItem(value: key, child: Text(value))],
+        onChanged: (value) => onChanged(value as T),
+      ),
+    );
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settings)),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          _Header(l10n.appearance),
+          choice(l10n.theme, settings.theme, {
+            AppTheme.system: l10n.themeSystem,
+            AppTheme.light: l10n.themeLight,
+            AppTheme.dark: l10n.themeDark,
+            AppTheme.amoled: l10n.themeAmoled,
+          }, (theme) => update((s) => s.copyWith(theme: theme))),
+          choice(l10n.uiMode, settings.uiMode, {
+            UiMode.simple: l10n.modeSimple,
+            UiMode.standard: l10n.modeStandard,
+            UiMode.expert: l10n.modeExpert,
+          }, (mode) => update((s) => s.copyWith(uiMode: mode))),
+          _Header(l10n.playback),
+          choice(l10n.replayGain, settings.replayGain, {
+            ReplayGainMode.off: l10n.replayGainOff,
+            ReplayGainMode.track: l10n.replayGainTrack,
+            ReplayGainMode.album: l10n.replayGainAlbum,
+          }, (mode) => update((s) => s.copyWith(replayGain: mode))),
+          SwitchListTile(
+            title: Text(l10n.rewindAfterPause),
+            subtitle: Text(l10n.rewindAfterPauseHint),
+            value: settings.rewindAfterPause,
+            onChanged: (value) => update((s) => s.copyWith(rewindAfterPause: value)),
+          ),
+          if (settings.uiMode == UiMode.expert) ...[_Header(l10n.smartShuffle), _Weights(settings.shuffleWeights)],
+          _Header(l10n.privacy),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), child: Text(l10n.privacyText)),
+          SwitchListTile(
+            title: Text(l10n.privateMode),
+            subtitle: Text(l10n.privateModeHint),
+            value: settings.privateMode,
+            onChanged: (value) => update((s) => s.copyWith(privateMode: value)),
+          ),
+          const _StoredData(),
+          ListTile(
+            leading: const Icon(Icons.delete_outline),
+            title: Text(l10n.clearHistory),
+            onTap: () async {
+              if (await confirmDeletion(context, title: l10n.clearHistory, text: l10n.clearHistoryText)) {
+                await ref.read(repositoryProvider).clearHistory();
+                if (context.mounted) showMessage(context, l10n.done);
+              }
+            },
+          ),
+          _Header(l10n.backup),
+          ListTile(
+            leading: const Icon(Icons.upload_file),
+            title: Text(l10n.exportBackup),
+            subtitle: Text(l10n.exportBackupHint),
+            onTap: () => _export(context, ref),
+          ),
+          ListTile(
+            leading: const Icon(Icons.download),
+            title: Text(l10n.importBackup),
+            subtitle: Text(l10n.importBackupHint),
+            onTap: () => _import(context, ref),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(l10n.about),
+            onTap: () => showLicensePage(context: context, applicationName: 'AURA'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _export(BuildContext context, WidgetRef ref) async {
+    const name = 'aura-backup.json';
+    final box = context.findRenderObject() as RenderBox?;
+    final content = await ref.read(repositoryProvider).exportBackup();
+    if (Platform.isAndroid || Platform.isIOS) {
+      final file = File(p.join((await getTemporaryDirectory()).path, name));
+      await file.writeAsString(content);
+      try {
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(file.path, mimeType: 'application/json')],
+            // iPads anchor the share sheet here.
+            sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & const Size(1, 1),
+          ),
+        );
+      } finally {
+        // On Android the receiving app may still be reading; the system clears the cache there.
+        if (Platform.isIOS) await file.delete();
+      }
+    } else {
+      final location = await getSaveLocation(suggestedName: name);
+      if (location != null) await File(location.path).writeAsString(content);
+    }
+  }
+
+  Future<void> _import(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final file = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(label: 'JSON', extensions: ['json'], uniformTypeIdentifiers: ['public.json']),
+      ],
+    );
+    if (file == null) return;
+    String message;
+    try {
+      final missing = await ref.read(repositoryProvider).importBackup(utf8.decode(await file.readAsBytes()));
+      message = missing == 0 ? l10n.done : l10n.importedWithMissing(missing);
+    } on FormatException {
+      message = l10n.backupInvalid;
+    } on InvalidBackupException {
+      message = l10n.backupInvalid;
+    }
+    if (context.mounted) showMessage(context, message);
+  }
+}
+
+final class _Header extends StatelessWidget {
+  const _Header(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+    child: Semantics(
+      header: true,
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary),
+      ),
+    ),
+  );
+}
+
+final class _StoredData extends ConsumerWidget {
+  const _StoredData();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final library = ref.watch(libraryProvider);
+    final played = library.items.where((item) => library.statsOf(item.id).lastPlayedAtMs != null).length;
+    return ListTile(
+      leading: const Icon(Icons.storage),
+      title: Text(l10n.storedData),
+      subtitle: Text(l10n.historySummary(library.items.length, played)),
+    );
+  }
+}
+
+final class _Weights extends ConsumerWidget {
+  const _Weights(this.weights);
+
+  final ShuffleWeights weights;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    Widget slider(String label, double value, ShuffleWeights Function(double) change) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: MergeSemantics(
+        child: Row(
+          children: [
+            Expanded(child: Text(label)),
+            Expanded(
+              child: Slider(
+                value: value,
+                divisions: 10,
+                semanticFormatterCallback: (value) => '${(value * 100).round()} %',
+                onChanged: (value) =>
+                    ref.read(repositoryProvider).updateSettings((s) => s.copyWith(shuffleWeights: change(value))),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Column(
+      children: [
+        slider(l10n.weightRecent, weights.avoidRecent, (v) => weights.copyWith(avoidRecent: v)),
+        slider(l10n.weightFrequent, weights.avoidFrequent, (v) => weights.copyWith(avoidFrequent: v)),
+        slider(l10n.weightSkipped, weights.avoidSkipped, (v) => weights.copyWith(avoidSkipped: v)),
+        slider(l10n.weightFavorites, weights.preferFavorites, (v) => weights.copyWith(preferFavorites: v)),
+      ],
+    );
+  }
+}

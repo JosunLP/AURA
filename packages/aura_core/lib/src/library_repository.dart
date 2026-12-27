@@ -1,0 +1,383 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:collection/collection.dart';
+import 'package:drift/drift.dart';
+
+import 'database.dart';
+import 'media.dart';
+import 'play_queue.dart';
+import 'scan_planner.dart';
+import 'settings.dart';
+import 'smart_playlist.dart';
+
+final class Playlist {
+  const Playlist({required this.id, required this.name, required this.mediaIds});
+
+  final int id;
+  final String name;
+
+  /// May contain ids of files that are currently missing.
+  final List<int> mediaIds;
+}
+
+final class InvalidBackupException implements Exception {
+  const InvalidBackupException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'InvalidBackupException: $message';
+}
+
+/// Single access point to stored data.
+final class LibraryRepository {
+  LibraryRepository(QueryExecutor executor, {this._clock = DateTime.now}) : _db = AuraDatabase(executor);
+
+  static const _settingsKey = 'app_settings';
+  static const _sessionKey = 'playback_session';
+  static const _backupFormat = 'aura-backup';
+  static const _backupVersion = 1;
+
+  final AuraDatabase _db;
+  final DateTime Function() _clock;
+
+  int get _now => _clock().millisecondsSinceEpoch;
+
+  Future<void> close() => _db.close();
+
+  // ---- Reading
+
+  Stream<List<MediaItem>> watchItems() =>
+      (_db.select(_db.mediaItems)..where((t) => t.missing.not())).watch().map((rows) => rows.map(_toItem).toList());
+
+  Stream<Map<int, MediaStats>> watchStats() =>
+      _db.select(_db.mediaStatsTable).watch().map((rows) => {for (final row in rows) row.mediaId: _toStats(row)});
+
+  Stream<List<Playlist>> watchPlaylists() {
+    final query = _db.select(_db.playlists).join([
+      leftOuterJoin(_db.playlistItems, _db.playlistItems.playlistId.equalsExp(_db.playlists.id)),
+    ])..orderBy([OrderingTerm.asc(_db.playlists.name.lower()), OrderingTerm.asc(_db.playlistItems.position)]);
+    return query.watch().map((rows) {
+      final lists = <int, Playlist>{};
+      for (final row in rows) {
+        final list = row.readTable(_db.playlists);
+        final playlist = lists[list.id] ??= Playlist(id: list.id, name: list.name, mediaIds: []);
+        final item = row.readTableOrNull(_db.playlistItems);
+        if (item != null) playlist.mediaIds.add(item.mediaId);
+      }
+      return lists.values.toList();
+    });
+  }
+
+  Stream<List<SmartPlaylist>> watchSmartPlaylists() =>
+      (_db.select(_db.smartPlaylists)..orderBy([(t) => OrderingTerm.asc(t.name.lower())])).watch().map(
+        (rows) => [
+          for (final row in rows)
+            if (_decode(row.definition, SmartDefinition.fromJson) case final definition?)
+              SmartPlaylist(id: row.id, name: row.name, definition: definition),
+        ],
+      );
+
+  Stream<AppSettings> watchSettings() => (_db.select(
+    _db.settings,
+  )..where((t) => t.key.equals(_settingsKey))).watchSingleOrNull().map((row) => _toSettings(row?.value));
+
+  Future<PlaybackSession?> loadSession() async => _decode(await _readSetting(_sessionKey), PlaybackSession.fromJson);
+
+  // ---- Library
+
+  /// [found] must be a complete listing: files absent from it are treated as gone.
+  Future<ScanPlan> applyScan(List<ScannedFile> found) => _db.transaction(() async {
+    final known = (await _db.select(_db.mediaItems).get()).map(_toItem).toList();
+    final plan = planScan(known, found);
+    final addedAt = _now;
+    await _db.batch((batch) {
+      for (final id in plan.missing) {
+        batch.update(_db.mediaItems, const MediaItemsCompanion(missing: Value(true)), where: (t) => t.id.equals(id));
+      }
+      for (final MapEntry(key: id, value: file) in plan.updated.entries) {
+        batch.update(_db.mediaItems, _toRow(file).copyWith(missing: const Value(false)), where: (t) => t.id.equals(id));
+      }
+      batch.insertAll(_db.mediaItems, [
+        for (final file in plan.added) _toRow(file).copyWith(addedAtMs: Value(addedAt)),
+      ]);
+    });
+    return plan;
+  });
+
+  Future<void> setFavorite(int id, bool favorite) =>
+      _updateStats(id, MediaStatsTableCompanion(favorite: Value(favorite)));
+
+  Future<void> setRating(int id, int rating) =>
+      _updateStats(id, MediaStatsTableCompanion(rating: Value(rating.clamp(0, 5))));
+
+  Future<void> setExcluded(int id, bool excluded) =>
+      _updateStats(id, MediaStatsTableCompanion(excluded: Value(excluded)));
+
+  // ---- Listening; nothing here is stored in private mode
+
+  Future<void> recordPlay(int id) => _recordListening(
+    id,
+    MediaStatsTableCompanion.custom(
+      playCount: _db.mediaStatsTable.playCount + const Constant(1),
+      lastPlayedAtMs: Variable(_now),
+    ),
+  );
+
+  Future<void> recordSkip(int id) => _recordListening(
+    id,
+    MediaStatsTableCompanion.custom(skipCount: _db.mediaStatsTable.skipCount + const Constant(1)),
+  );
+
+  Future<void> saveProgress(int id, Duration position) =>
+      _recordListening(id, MediaStatsTableCompanion(resumePositionMs: Value(position.inMilliseconds)));
+
+  /// The queue reveals what was heard, so private mode does not store it either.
+  Future<void> saveSession(PlaybackSession session) => _db.transaction(() async {
+    if (!(await _readSettings()).privateMode) await _writeSetting(_sessionKey, session.toJson());
+  });
+
+  Future<void> clearHistory() => _db.transaction(() async {
+    await _db
+        .update(_db.mediaStatsTable)
+        .write(
+          const MediaStatsTableCompanion(
+            playCount: Value(0),
+            skipCount: Value(0),
+            lastPlayedAtMs: Value(null),
+            resumePositionMs: Value(0),
+          ),
+        );
+    await (_db.delete(_db.settings)..where((t) => t.key.equals(_sessionKey))).go();
+  });
+
+  // ---- Playlists
+
+  Future<int> createPlaylist(String name, [List<int> mediaIds = const []]) => _db.transaction(() async {
+    final id = await _db.into(_db.playlists).insert(PlaylistsCompanion.insert(name: name, createdAtMs: _now));
+    await _append(id, 0, mediaIds);
+    return id;
+  });
+
+  Future<void> renamePlaylist(int id, String name) =>
+      (_db.update(_db.playlists)..where((t) => t.id.equals(id))).write(PlaylistsCompanion(name: Value(name)));
+
+  Future<void> deletePlaylist(int id) => (_db.delete(_db.playlists)..where((t) => t.id.equals(id))).go();
+
+  Future<void> addToPlaylist(int id, List<int> mediaIds) => _db.transaction(() async {
+    final last = _db.playlistItems.position.max();
+    final query = _db.selectOnly(_db.playlistItems)
+      ..addColumns([last])
+      ..where(_db.playlistItems.playlistId.equals(id));
+    await _append(id, ((await query.getSingle()).read(last) ?? -1) + 1, mediaIds);
+  });
+
+  Future<void> setPlaylistItems(int id, List<int> mediaIds) => _db.transaction(() async {
+    await (_db.delete(_db.playlistItems)..where((t) => t.playlistId.equals(id))).go();
+    await _append(id, 0, mediaIds);
+  });
+
+  Future<void> _append(int playlistId, int start, List<int> mediaIds) => _db.batch(
+    (batch) => batch.insertAll(_db.playlistItems, [
+      for (final (i, mediaId) in mediaIds.indexed)
+        PlaylistItemsCompanion.insert(playlistId: playlistId, position: start + i, mediaId: mediaId),
+    ]),
+  );
+
+  Future<void> createSmartPlaylist(String name, SmartDefinition definition) => _db
+      .into(_db.smartPlaylists)
+      .insert(SmartPlaylistsCompanion.insert(name: name, definition: jsonEncode(definition.toJson())));
+
+  Future<void> deleteSmartPlaylist(int id) => (_db.delete(_db.smartPlaylists)..where((t) => t.id.equals(id))).go();
+
+  // ---- Settings
+
+  Future<void> updateSettings(AppSettings Function(AppSettings) change) =>
+      _db.transaction(() async => _writeSetting(_settingsKey, change(await _readSettings()).toJson()));
+
+  // ---- Backup
+
+  /// Everything that cannot be rebuilt by scanning, as JSON. Files are identified by path.
+  Future<String> exportBackup() => _db.transaction(() async {
+    final paths = {for (final row in await _db.select(_db.mediaItems).get()) row.id: row.path};
+    final playlists = await watchPlaylists().first;
+    return jsonEncode({
+      'format': _backupFormat,
+      'version': _backupVersion,
+      'settings': (await _readSettings()).toJson(),
+      'media': [
+        for (final row in await _db.select(_db.mediaStatsTable).get())
+          {'path': paths[row.mediaId], ...row.toJson()..remove('mediaId')},
+      ],
+      'playlists': [
+        for (final list in playlists)
+          {
+            'name': list.name,
+            'paths': [for (final id in list.mediaIds) paths[id]],
+          },
+      ],
+      'smartPlaylists': [
+        for (final row in await _db.select(_db.smartPlaylists).get())
+          {'name': row.name, 'definition': jsonDecode(row.definition)},
+      ],
+    });
+  });
+
+  /// Merges a backup into the current data; nothing is deleted. Entries whose file is not in the library are
+  /// skipped; their number is returned. Throws [InvalidBackupException], having changed nothing, if [content]
+  /// is not a backup this version can read.
+  Future<int> importBackup(String content) async {
+    try {
+      final json = jsonDecode(content) as Map<String, Object?>;
+      if (json['format'] != _backupFormat) throw const InvalidBackupException('Not an AURA backup');
+      if (json['version'] != _backupVersion) throw InvalidBackupException('Unsupported version ${json['version']}');
+      return await _db.transaction(() => _merge(json));
+    } on FormatException catch (e) {
+      throw InvalidBackupException(e.message);
+      // Wrongly typed content surfaces as these errors; the transaction has been rolled back.
+      // ignore: avoid_catching_errors
+    } on TypeError {
+      throw const InvalidBackupException('Damaged backup');
+      // ignore: avoid_catching_errors
+    } on ArgumentError {
+      throw const InvalidBackupException('Damaged backup');
+    }
+  }
+
+  Future<int> _merge(Map<String, Object?> json) async {
+    List<Map<String, Object?>> objects(String key) => (json[key]! as List).cast();
+    final ids = {for (final row in await _db.select(_db.mediaItems).get()) row.path: row.id};
+    final unmatched = <String>{};
+    int? idOf(String path) {
+      if (!ids.containsKey(path)) unmatched.add(path);
+      return ids[path];
+    }
+
+    await _writeSetting(_settingsKey, AppSettings.fromJson(json['settings']! as Map<String, Object?>).toJson());
+
+    final current = {for (final row in await _db.select(_db.mediaStatsTable).get()) row.mediaId: row};
+    for (final media in objects('media')) {
+      final id = idOf(media['path']! as String);
+      if (id == null) continue;
+      final backup = MediaStatsRow.fromJson({...media, 'mediaId': id});
+      final old = current[id];
+      await _db
+          .into(_db.mediaStatsTable)
+          .insertOnConflictUpdate(
+            backup.copyWith(
+              rating: backup.rating.clamp(0, 5),
+              playCount: [backup.playCount, old?.playCount ?? 0].max,
+              skipCount: [backup.skipCount, old?.skipCount ?? 0].max,
+              lastPlayedAtMs: Value([?backup.lastPlayedAtMs, ?old?.lastPlayedAtMs].maxOrNull),
+              resumePositionMs: [backup.resumePositionMs, 0].max,
+            ),
+          );
+    }
+
+    // Importing the same backup twice must not duplicate playlists.
+    final existing = await watchPlaylists().first;
+    for (final list in objects('playlists')) {
+      final name = list['name']! as String;
+      final members = [for (final path in (list['paths']! as List).cast<String>()) ?idOf(path)];
+      if (!existing.any((other) => other.name == name && const ListEquality<int>().equals(other.mediaIds, members))) {
+        await createPlaylist(name, members);
+      }
+    }
+    final existingSmart = {for (final row in await _db.select(_db.smartPlaylists).get()) (row.name, row.definition)};
+    for (final smart in objects('smartPlaylists')) {
+      final name = smart['name']! as String;
+      final definition = SmartDefinition.fromJson(smart['definition']! as Map<String, Object?>);
+      if (!existingSmart.contains((name, jsonEncode(definition.toJson())))) {
+        await createSmartPlaylist(name, definition);
+      }
+    }
+    return unmatched.length;
+  }
+
+  // ---- Helpers
+
+  Future<void> _updateStats(int id, Insertable<MediaStatsRow> change) => _db.transaction(() async {
+    await _db
+        .into(_db.mediaStatsTable)
+        .insert(MediaStatsTableCompanion(mediaId: Value(id)), mode: InsertMode.insertOrIgnore);
+    await (_db.update(_db.mediaStatsTable)..where((t) => t.mediaId.equals(id))).write(change);
+  });
+
+  Future<void> _recordListening(int id, Insertable<MediaStatsRow> change) => _db.transaction(() async {
+    if (!(await _readSettings()).privateMode) await _updateStats(id, change);
+  });
+
+  Future<String?> _readSetting(String key) async =>
+      (await (_db.select(_db.settings)..where((t) => t.key.equals(key))).getSingleOrNull())?.value;
+
+  Future<void> _writeSetting(String key, Map<String, Object?> value) =>
+      _db.into(_db.settings).insertOnConflictUpdate(SettingRow(key: key, value: jsonEncode(value)));
+
+  Future<AppSettings> _readSettings() async => _toSettings(await _readSetting(_settingsKey));
+
+  static AppSettings _toSettings(String? stored) => _decode(stored, AppSettings.fromJson) ?? const AppSettings();
+
+  /// Unreadable values count as absent instead of making the app unusable.
+  static T? _decode<T>(String? value, T Function(Map<String, Object?>) convert) {
+    if (value == null) return null;
+    try {
+      return convert(jsonDecode(value) as Map<String, Object?>);
+    } on Object {
+      return null;
+    }
+  }
+}
+
+MediaItemsCompanion _toRow(ScannedFile file) => MediaItemsCompanion(
+  path: Value(file.path),
+  uri: Value(file.uri),
+  title: Value(file.title),
+  artist: Value(file.artist),
+  album: Value(file.album),
+  albumArtist: Value(file.albumArtist),
+  genre: Value(file.genre),
+  composer: Value(file.composer),
+  year: Value(file.year),
+  trackNumber: Value(file.trackNumber),
+  discNumber: Value(file.discNumber),
+  durationMs: Value(file.durationMs),
+  sizeBytes: Value(file.sizeBytes),
+  modifiedAtMs: Value(file.modifiedAtMs),
+  mimeType: Value(file.mimeType),
+  kind: Value(file.kind),
+);
+
+MediaItem _toItem(MediaItemRow row) => MediaItem(
+  id: row.id,
+  addedAtMs: row.addedAtMs,
+  missing: row.missing,
+  file: ScannedFile(
+    path: row.path,
+    uri: row.uri,
+    title: row.title,
+    artist: row.artist,
+    album: row.album,
+    albumArtist: row.albumArtist,
+    genre: row.genre,
+    composer: row.composer,
+    year: row.year,
+    trackNumber: row.trackNumber,
+    discNumber: row.discNumber,
+    durationMs: row.durationMs,
+    sizeBytes: row.sizeBytes,
+    modifiedAtMs: row.modifiedAtMs,
+    mimeType: row.mimeType,
+    kind: row.kind,
+  ),
+);
+
+MediaStats _toStats(MediaStatsRow row) => MediaStats(
+  favorite: row.favorite,
+  rating: row.rating,
+  excluded: row.excluded,
+  playCount: row.playCount,
+  skipCount: row.skipCount,
+  lastPlayedAtMs: row.lastPlayedAtMs,
+  resumePositionMs: row.resumePositionMs,
+);

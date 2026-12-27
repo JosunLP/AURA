@@ -1,0 +1,46 @@
+# Architektur
+
+## Datenfluss
+
+```text
+MediaSource ──scan──▶ LibraryRepository (SQLite) ──streams──▶ Provider ──▶ UI
+                              ▲                                  │
+                              └── Hörverlauf, Position ── PlaybackController ◀── Befehle (UI, Sperrbildschirm)
+                                                                 │
+                                                            PlayerEngine (libmpv)
+```
+
+Daten fließen in eine Richtung. Die Oberfläche liest unveränderliche Momentaufnahmen und ruft Befehle auf; auf die
+Datenbank greift nur `LibraryRepository` zu.
+
+## Entscheidungen
+
+**Flutter statt nativer Oberflächen mit Kotlin Multiplatform.** Abweichend vom Projektplan, auf Wunsch des Auftraggebers.
+Eine Codebasis statt zwei. Der Kern bleibt ein eigenes Paket ohne Flutter, damit er schnell testbar und die Oberfläche
+austauschbar ist.
+
+**libmpv (`media_kit`) als Engine.** Die Systemplayer unterscheiden sich: AVPlayer spielt weder Ogg Vorbis noch Opus. Mit
+libmpv verhalten sich Formate, Gapless, ReplayGain und Equalizer überall gleich. Preis: eine größere App und
+LGPL-Pflichten. `PlayerEngine` hält die Engine austauschbar.
+
+**Die Engine kennt nur den aktuellen und den nächsten Titel.** Das genügt für lückenlose Übergänge. Warteschlangen mit
+100.000 Einträgen kosten dadurch nichts, und ihre Logik lässt sich ohne Player testen.
+
+**Suche im Arbeitsspeicher statt SQLite-Volltext.** Der Index versteht Umlautvarianten (Müller, Mueller, muller) und
+Tippfehler. Er wird im Hintergrund-Isolate gebaut.
+
+**Verschwundene Dateien werden markiert, nicht gelöscht.** Eine entnommene SD-Karte oder eine entzogene Berechtigung darf
+keine Playlist zerstören. Verschobene Dateien werden an Name, Größe und Länge erkannt, aber nur, wenn das eindeutig ist.
+
+**Der Equalizer senkt den Pegel um seine eigene Anhebung.** So kann er nicht übersteuern. Neutrale Bänder und ein
+ausgeschalteter Equalizer erzeugen gar keinen Filter.
+
+## Datenschutz
+
+- Release-Versionen haben unter Android **keine Internetberechtigung**; das Manifest entfernt sie auch dann, wenn eine
+  Bibliothek sie anfordert.
+- Cloud-Sicherungen der App-Daten durch Android sind ausgeschlossen.
+- Im privaten Modus werden Verlauf, Positionen und Warteschlange nicht gespeichert, und der Sperrbildschirm nennt keinen
+  Titel. Bewusste Eingaben wie Favoriten werden weiterhin gespeichert.
+- Tags, Cover und Sicherungsdateien gelten als nicht vertrauenswürdig: Fehler darin dürfen weder den Scan abbrechen noch
+  Daten verändern.

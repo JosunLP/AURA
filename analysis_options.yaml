@@ -1,0 +1,19 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - linux/**
+    - lib/l10n/*.dart
+    - "**/*.g.dart"
+
+formatter:
+  page_width: 120
+
+linter:
+  rules:
+    - unawaited_futures
+    - avoid_print
+    - cancel_subscriptions

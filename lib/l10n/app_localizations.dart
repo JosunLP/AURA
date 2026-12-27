@@ -1,0 +1,1215 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_de.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('de'), Locale('en')];
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get greetingMorning;
+
+  /// No description provided for @greetingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello'**
+  String get greetingDay;
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get greetingEvening;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @library.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get library;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @playlistsAndMixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixes'**
+  String get playlistsAndMixes;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to AURA'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your music.\nYour media.\nYour privacy.'**
+  String get welcomeText;
+
+  /// No description provided for @promiseNoAds.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads'**
+  String get promiseNoAds;
+
+  /// No description provided for @promiseNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account needed'**
+  String get promiseNoAccount;
+
+  /// No description provided for @promiseOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works entirely offline'**
+  String get promiseOffline;
+
+  /// No description provided for @chooseMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access to music'**
+  String get chooseMedia;
+
+  /// No description provided for @importFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Import files'**
+  String get importFiles;
+
+  /// No description provided for @accessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'AURA cannot see your music yet. You can also allow access in the system settings.'**
+  String get accessDenied;
+
+  /// No description provided for @emptyLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'No music found'**
+  String get emptyLibrary;
+
+  /// No description provided for @emptyLibraryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy music to this device, then scan again.'**
+  String get emptyLibraryHint;
+
+  /// No description provided for @emptyImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Import files here, or copy them into the AURA folder in the Files app.'**
+  String get emptyImportHint;
+
+  /// No description provided for @scanAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get scanAgain;
+
+  /// No description provided for @scanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for music…'**
+  String get scanning;
+
+  /// No description provided for @scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The library could not be updated.'**
+  String get scanFailed;
+
+  /// No description provided for @continueListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueListening;
+
+  /// No description provided for @recentlyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get recentlyAdded;
+
+  /// No description provided for @recentlyPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently played'**
+  String get recentlyPlayed;
+
+  /// No description provided for @songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs'**
+  String get songs;
+
+  /// No description provided for @albums.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get albums;
+
+  /// No description provided for @artists.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get artists;
+
+  /// No description provided for @genres.
+  ///
+  /// In en, this message translates to:
+  /// **'Genres'**
+  String get genres;
+
+  /// No description provided for @folders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get folders;
+
+  /// No description provided for @audiobooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Audiobooks & podcasts'**
+  String get audiobooks;
+
+  /// No description provided for @unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknown;
+
+  /// No description provided for @unknownArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown artist'**
+  String get unknownArtist;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs, artists, albums, folders'**
+  String get searchHint;
+
+  /// No description provided for @noResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get noResults;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// No description provided for @pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previous;
+
+  /// No description provided for @shuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get shuffle;
+
+  /// No description provided for @shuffleOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle off'**
+  String get shuffleOff;
+
+  /// No description provided for @shuffleRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle: random'**
+  String get shuffleRandom;
+
+  /// No description provided for @shuffleSmart.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle: smart'**
+  String get shuffleSmart;
+
+  /// No description provided for @repeatOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat off'**
+  String get repeatOff;
+
+  /// No description provided for @repeatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat all'**
+  String get repeatAll;
+
+  /// No description provided for @repeatOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat one'**
+  String get repeatOne;
+
+  /// No description provided for @back15.
+  ///
+  /// In en, this message translates to:
+  /// **'Back 15 seconds'**
+  String get back15;
+
+  /// No description provided for @forward30.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 30 seconds'**
+  String get forward30;
+
+  /// No description provided for @nowPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get nowPlaying;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @position.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get position;
+
+  /// No description provided for @queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get queue;
+
+  /// No description provided for @removeFromQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from queue'**
+  String get removeFromQueue;
+
+  /// No description provided for @speed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get speed;
+
+  /// No description provided for @sleepTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get sleepTimer;
+
+  /// No description provided for @sleepOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get sleepOff;
+
+  /// No description provided for @sleepEndOfTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'End of track'**
+  String get sleepEndOfTrack;
+
+  /// No description provided for @equalizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer'**
+  String get equalizer;
+
+  /// No description provided for @audioInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio information'**
+  String get audioInfo;
+
+  /// No description provided for @playNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Play next'**
+  String get playNext;
+
+  /// No description provided for @addToQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to queue'**
+  String get addToQueue;
+
+  /// No description provided for @addToPlaylist.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to playlist'**
+  String get addToPlaylist;
+
+  /// No description provided for @favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite'**
+  String get favorite;
+
+  /// No description provided for @addFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get addFavorite;
+
+  /// No description provided for @removeFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get removeFavorite;
+
+  /// No description provided for @rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get rating;
+
+  /// No description provided for @exclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out of shuffle and mixes'**
+  String get exclude;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @newPlaylist.
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist'**
+  String get newPlaylist;
+
+  /// No description provided for @newSmartPlaylist.
+  ///
+  /// In en, this message translates to:
+  /// **'New smart playlist'**
+  String get newSmartPlaylist;
+
+  /// No description provided for @playlistName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get playlistName;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists'**
+  String get playlists;
+
+  /// No description provided for @mixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixes'**
+  String get mixes;
+
+  /// No description provided for @smartPlaylists.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart playlists'**
+  String get smartPlaylists;
+
+  /// No description provided for @emptyList.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get emptyList;
+
+  /// No description provided for @removeFromPlaylist.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from playlist'**
+  String get removeFromPlaylist;
+
+  /// No description provided for @mixNewMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'New music'**
+  String get mixNewMusic;
+
+  /// No description provided for @mixFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get mixFavorites;
+
+  /// No description provided for @mixMostPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Most played'**
+  String get mixMostPlayed;
+
+  /// No description provided for @mixForgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgotten treasures'**
+  String get mixForgotten;
+
+  /// No description provided for @mixUndiscovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Undiscovered'**
+  String get mixUndiscovered;
+
+  /// No description provided for @mixTopRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Four stars and up'**
+  String get mixTopRated;
+
+  /// No description provided for @mixLossless.
+  ///
+  /// In en, this message translates to:
+  /// **'Lossless'**
+  String get mixLossless;
+
+  /// No description provided for @mixShortTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Short trip (20 min)'**
+  String get mixShortTrip;
+
+  /// No description provided for @matchAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All rules apply'**
+  String get matchAll;
+
+  /// No description provided for @matchAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any rule applies'**
+  String get matchAny;
+
+  /// No description provided for @addRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rule'**
+  String get addRule;
+
+  /// No description provided for @removeRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove rule'**
+  String get removeRule;
+
+  /// No description provided for @fieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title contains'**
+  String get fieldTitle;
+
+  /// No description provided for @fieldArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist contains'**
+  String get fieldArtist;
+
+  /// No description provided for @fieldAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Album contains'**
+  String get fieldAlbum;
+
+  /// No description provided for @fieldGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre contains'**
+  String get fieldGenre;
+
+  /// No description provided for @fieldFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder contains'**
+  String get fieldFolder;
+
+  /// No description provided for @fieldYearFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Year from'**
+  String get fieldYearFrom;
+
+  /// No description provided for @fieldYearTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Year up to'**
+  String get fieldYearTo;
+
+  /// No description provided for @fieldRatingFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars at least'**
+  String get fieldRatingFrom;
+
+  /// No description provided for @fieldAddedWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Added in the last … days'**
+  String get fieldAddedWithin;
+
+  /// No description provided for @fieldNotPlayedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Last played more than … days ago'**
+  String get fieldNotPlayedFor;
+
+  /// No description provided for @fieldFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Is a favourite'**
+  String get fieldFavorite;
+
+  /// No description provided for @fieldLossless.
+  ///
+  /// In en, this message translates to:
+  /// **'Is lossless'**
+  String get fieldLossless;
+
+  /// No description provided for @value.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get value;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get sortTitle;
+
+  /// No description provided for @sortRecentlyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get sortRecentlyAdded;
+
+  /// No description provided for @sortMostPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Most played'**
+  String get sortMostPlayed;
+
+  /// No description provided for @sortLeastRecentlyPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest not played'**
+  String get sortLeastRecentlyPlayed;
+
+  /// No description provided for @sortRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get sortRating;
+
+  /// No description provided for @sortRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get sortRandom;
+
+  /// No description provided for @limitItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum number of songs'**
+  String get limitItems;
+
+  /// No description provided for @eqEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Use equalizer'**
+  String get eqEnabled;
+
+  /// No description provided for @preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset'**
+  String get preset;
+
+  /// No description provided for @custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get custom;
+
+  /// No description provided for @preamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Preamp'**
+  String get preamp;
+
+  /// No description provided for @presetFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get presetFlat;
+
+  /// No description provided for @presetBassBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Bass boost'**
+  String get presetBassBoost;
+
+  /// No description provided for @presetClassical.
+  ///
+  /// In en, this message translates to:
+  /// **'Classical'**
+  String get presetClassical;
+
+  /// No description provided for @presetAcoustic.
+  ///
+  /// In en, this message translates to:
+  /// **'Acoustic'**
+  String get presetAcoustic;
+
+  /// No description provided for @presetVocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Vocal'**
+  String get presetVocal;
+
+  /// No description provided for @presetSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech'**
+  String get presetSpeech;
+
+  /// No description provided for @presetNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get presetNight;
+
+  /// No description provided for @bass.
+  ///
+  /// In en, this message translates to:
+  /// **'Bass'**
+  String get bass;
+
+  /// No description provided for @treble.
+  ///
+  /// In en, this message translates to:
+  /// **'Treble'**
+  String get treble;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeAmoled.
+  ///
+  /// In en, this message translates to:
+  /// **'Black (AMOLED)'**
+  String get themeAmoled;
+
+  /// No description provided for @uiMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface'**
+  String get uiMode;
+
+  /// No description provided for @modeSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get modeSimple;
+
+  /// No description provided for @modeStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get modeStandard;
+
+  /// No description provided for @modeExpert.
+  ///
+  /// In en, this message translates to:
+  /// **'Expert'**
+  String get modeExpert;
+
+  /// No description provided for @playback.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback'**
+  String get playback;
+
+  /// No description provided for @replayGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Even out loudness (ReplayGain)'**
+  String get replayGain;
+
+  /// No description provided for @replayGainOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get replayGainOff;
+
+  /// No description provided for @replayGainTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Per track'**
+  String get replayGainTrack;
+
+  /// No description provided for @replayGainAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Per album'**
+  String get replayGainAlbum;
+
+  /// No description provided for @rewindAfterPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewind audiobooks after a pause'**
+  String get rewindAfterPause;
+
+  /// No description provided for @rewindAfterPauseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'3 to 20 seconds, depending on how long you paused'**
+  String get rewindAfterPauseHint;
+
+  /// No description provided for @smartShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart shuffle'**
+  String get smartShuffle;
+
+  /// No description provided for @weightRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid recently played'**
+  String get weightRecent;
+
+  /// No description provided for @weightFrequent.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid frequently played'**
+  String get weightFrequent;
+
+  /// No description provided for @weightSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid skipped'**
+  String get weightSkipped;
+
+  /// No description provided for @weightFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer favourites'**
+  String get weightFavorites;
+
+  /// No description provided for @privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacy;
+
+  /// No description provided for @privacyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything AURA knows stays on this device. The app contains no ads, no trackers and no account.'**
+  String get privacyText;
+
+  /// No description provided for @privateMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Private mode'**
+  String get privateMode;
+
+  /// No description provided for @privateModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening is not recorded, and the lock screen does not show what is playing'**
+  String get privateModeHint;
+
+  /// No description provided for @storedData.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on this device'**
+  String get storedData;
+
+  /// No description provided for @clearHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete listening history'**
+  String get clearHistory;
+
+  /// No description provided for @clearHistoryText.
+  ///
+  /// In en, this message translates to:
+  /// **'Play counts, positions and the queue are deleted. Favourites, ratings and playlists stay.'**
+  String get clearHistoryText;
+
+  /// No description provided for @backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backup;
+
+  /// No description provided for @exportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get exportBackup;
+
+  /// No description provided for @exportBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists, favourites, history and settings as a file'**
+  String get exportBackupHint;
+
+  /// No description provided for @importBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get importBackup;
+
+  /// No description provided for @importBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds to what is there; replaces only the settings'**
+  String get importBackupHint;
+
+  /// No description provided for @backupInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a readable AURA backup. Nothing was changed.'**
+  String get backupInvalid;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About AURA'**
+  String get about;
+
+  /// No description provided for @source.
+  ///
+  /// In en, this message translates to:
+  /// **'Source file'**
+  String get source;
+
+  /// No description provided for @processing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get processing;
+
+  /// No description provided for @output.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get output;
+
+  /// No description provided for @on.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get on;
+
+  /// No description provided for @off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get off;
+
+  /// No description provided for @resampling.
+  ///
+  /// In en, this message translates to:
+  /// **'Resampling'**
+  String get resampling;
+
+  /// No description provided for @bitPerfect.
+  ///
+  /// In en, this message translates to:
+  /// **'Bit-perfect output'**
+  String get bitPerfect;
+
+  /// No description provided for @bitPerfectUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed'**
+  String get bitPerfectUnconfirmed;
+
+  /// No description provided for @bitPerfectNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No, the signal is processed'**
+  String get bitPerfectNo;
+
+  /// No description provided for @playbackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'A file could not be played.'**
+  String get playbackFailed;
+
+  /// No description provided for @songCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String songCount(int count);
+
+  /// No description provided for @remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String remaining(String time);
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} minutes'**
+  String minutes(int count);
+
+  /// No description provided for @deleteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String deleteQuestion(String name);
+
+  /// No description provided for @addedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to “{name}”'**
+  String addedTo(String name);
+
+  /// No description provided for @importedWithMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported. {count} files from the backup are not in this library.'**
+  String importedWithMissing(int count);
+
+  /// No description provided for @historySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} files, {played} of them with listening history'**
+  String historySummary(int items, int played);
+
+  /// No description provided for @stars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star} other{{count} stars}}'**
+  String stars(int count);
+}
+
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) => <String>['de', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

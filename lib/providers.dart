@@ -1,0 +1,112 @@
+import 'dart:isolate';
+
+import 'package:aura_core/aura_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'library/media_source.dart';
+import 'playback/player_engine.dart';
+
+// Provided by main() or by tests.
+final repositoryProvider = Provider<LibraryRepository>((ref) => throw UnimplementedError());
+final mediaSourceProvider = Provider<MediaSource>((ref) => throw UnimplementedError());
+final engineProvider = Provider<PlayerEngine>((ref) => throw UnimplementedError());
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+final settingsProvider = StreamProvider<AppSettings>((ref) => ref.watch(repositoryProvider).watchSettings());
+
+/// Current settings, or the defaults for the moment before they are loaded.
+final currentSettingsProvider = Provider<AppSettings>(
+  (ref) => ref.watch(settingsProvider).value ?? const AppSettings(),
+);
+
+final itemsProvider = StreamProvider<List<MediaItem>>((ref) => ref.watch(repositoryProvider).watchItems());
+final statsProvider = StreamProvider<Map<int, MediaStats>>((ref) => ref.watch(repositoryProvider).watchStats());
+
+final libraryProvider = Provider<LibrarySnapshot>(
+  (ref) => LibrarySnapshot(ref.watch(itemsProvider).value ?? const [], ref.watch(statsProvider).value ?? const {}),
+);
+
+final playlistsProvider = StreamProvider<List<Playlist>>((ref) => ref.watch(repositoryProvider).watchPlaylists());
+final smartPlaylistsProvider = StreamProvider<List<SmartPlaylist>>(
+  (ref) => ref.watch(repositoryProvider).watchSmartPlaylists(),
+);
+
+/// Depends on the files only, so that it is not rebuilt whenever something is played.
+final songsProvider = Provider<List<MediaItem>>(
+  (ref) =>
+      sortedByTitle((ref.watch(itemsProvider).value ?? const []).where((item) => item.file.kind == MediaKind.music)),
+);
+
+final spokenProvider = Provider<List<MediaGroup>>((ref) {
+  final items = (ref.watch(itemsProvider).value ?? const []).where((item) => item.file.kind != MediaKind.music);
+  return groupItems(items, GroupKind.album);
+});
+
+final groupsProvider = Provider.family<List<MediaGroup>, GroupKind>((ref, kind) {
+  final items = ref.watch(itemsProvider).value ?? const <MediaItem>[];
+  return groupItems(kind == GroupKind.folder ? items : items.where((item) => item.file.kind == MediaKind.music), kind);
+});
+
+final mixProvider = Provider.family<List<MediaItem>, Mix>(
+  (ref, mix) =>
+      mix.definition.evaluate(ref.watch(libraryProvider), nowMs: ref.watch(clockProvider)().millisecondsSinceEpoch),
+);
+
+/// Built in the background; the old index keeps answering meanwhile.
+final searchIndexProvider = FutureProvider<SearchIndex>((ref) async {
+  final items = await ref.watch(itemsProvider.future);
+  return _buildIndex(items);
+});
+
+// A top-level function, so that the closure sent to the isolate captures nothing but the items.
+Future<SearchIndex> _buildIndex(List<MediaItem> items) =>
+    items.length < 500 ? Future.value(SearchIndex(items)) : Isolate.run(() => SearchIndex(items));
+
+enum LibraryAccess { unknown, denied, granted }
+
+typedef ScanState = ({LibraryAccess access, bool scanning, bool failed});
+
+/// Keeps the library in step with the files on the device.
+final class ScanController extends Notifier<ScanState> {
+  @override
+  ScanState build() {
+    Future.microtask(refresh);
+    return (access: LibraryAccess.unknown, scanning: false, failed: false);
+  }
+
+  MediaSource get _source => ref.read(mediaSourceProvider);
+
+  Future<void> requestAccess() async {
+    if (await _source.requestAccess()) {
+      await refresh();
+    } else {
+      state = (access: LibraryAccess.denied, scanning: false, failed: false);
+    }
+  }
+
+  Future<void> import(List<ImportFile> files) async {
+    await _source.import(files);
+    await refresh();
+  }
+
+  Future<void> refresh() async {
+    if (state.scanning) return;
+    if (!await _source.hasAccess()) {
+      // The library stays as it is: missing access does not mean that files are gone.
+      state = (access: LibraryAccess.denied, scanning: false, failed: false);
+      return;
+    }
+    state = (access: LibraryAccess.granted, scanning: true, failed: false);
+    var failed = false;
+    try {
+      final known = await ref.read(itemsProvider.future);
+      final found = await _source.scan({for (final item in known) item.file.path: item.file});
+      await ref.read(repositoryProvider).applyScan(found);
+    } on Exception {
+      failed = true;
+    }
+    if (ref.mounted) state = (access: LibraryAccess.granted, scanning: false, failed: failed);
+  }
+}
+
+final scanProvider = NotifierProvider<ScanController, ScanState>(ScanController.new);

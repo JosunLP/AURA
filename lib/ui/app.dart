@@ -1,0 +1,130 @@
+import 'package:aura_core/aura_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+import '../playback/playback_controller.dart';
+import '../providers.dart';
+import 'home_page.dart';
+import 'library_page.dart';
+import 'mini_player.dart';
+import 'mixes_page.dart';
+import 'search_page.dart';
+import 'theme.dart';
+
+final class AuraApp extends ConsumerWidget {
+  const AuraApp({super.key, this.locale});
+
+  final Locale? locale;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = ref.watch(currentSettingsProvider.select((s) => s.theme));
+    return MaterialApp(
+      title: 'AURA',
+      debugShowCheckedModeBanner: false,
+      locale: locale,
+      localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: auraLight,
+      darkTheme: theme == AppTheme.amoled ? auraAmoled : auraDark,
+      themeMode: themeModeOf(theme),
+      home: const _Shell(),
+    );
+  }
+}
+
+/// Four areas that keep their own navigation history, with the player always in reach.
+final class _Shell extends ConsumerStatefulWidget {
+  const _Shell();
+
+  @override
+  ConsumerState<_Shell> createState() => _ShellState();
+}
+
+final class _ShellState extends ConsumerState<_Shell> {
+  static const _pages = [HomePage(), LibraryPage(), SearchPage(), MixesPage()];
+
+  final _navigators = [for (final _ in _pages) GlobalKey<NavigatorState>()];
+
+  /// Areas are only built once they are visited.
+  final _visited = {0};
+  int _index = 0;
+
+  void _select(int index) {
+    if (index == _index) _navigators[index].currentState?.popUntil((route) => route.isFirst);
+    setState(() {
+      _index = index;
+      _visited.add(index);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    ref.listen(playbackProvider.select((state) => state.failures), (_, _) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.playbackFailed)));
+    });
+    final areas = [
+      (Icons.home_outlined, Icons.home, l10n.home),
+      (Icons.library_music_outlined, Icons.library_music, l10n.library),
+      (Icons.search, Icons.search, l10n.search),
+      (Icons.queue_music_outlined, Icons.queue_music, l10n.playlistsAndMixes),
+    ];
+    final wide = MediaQuery.sizeOf(context).width >= 720;
+    final body = IndexedStack(
+      index: _index,
+      children: [
+        for (final (i, page) in _pages.indexed)
+          if (_visited.contains(i))
+            NavigatorPopHandler(
+              enabled: i == _index,
+              onPopWithResult: (_) => _navigators[i].currentState?.maybePop(),
+              child: Navigator(
+                key: _navigators[i],
+                onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => page),
+              ),
+            )
+          else
+            const SizedBox.shrink(),
+      ],
+    );
+    return Scaffold(
+      body: wide
+          ? Row(
+              children: [
+                SafeArea(
+                  child: NavigationRail(
+                    selectedIndex: _index,
+                    onDestinationSelected: _select,
+                    labelType: NavigationRailLabelType.all,
+                    destinations: [
+                      for (final (icon, selected, label) in areas)
+                        NavigationRailDestination(icon: Icon(icon), selectedIcon: Icon(selected), label: Text(label)),
+                    ],
+                  ),
+                ),
+                Expanded(child: body),
+              ],
+            )
+          : body,
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SafeArea(top: false, bottom: wide, child: const MiniPlayer()),
+          if (!wide)
+            NavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: _select,
+              destinations: [
+                for (final (icon, selected, label) in areas)
+                  NavigationDestination(icon: Icon(icon), selectedIcon: Icon(selected), label: label),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
