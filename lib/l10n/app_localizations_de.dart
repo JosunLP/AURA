@@ -782,4 +782,44 @@ class AppLocalizationsDe extends AppLocalizations {
   String seconds(int count) {
     return '$count Sekunden';
   }
+
+  @override
+  String get accent => 'Akzentfarbe';
+
+  @override
+  String get accentViolet => 'Violett';
+
+  @override
+  String get accentBlue => 'Blau';
+
+  @override
+  String get accentGreen => 'Grün';
+
+  @override
+  String get accentOrange => 'Orange';
+
+  @override
+  String get accentPink => 'Pink';
+
+  @override
+  String get coverColors => 'Farben des Covers';
+
+  @override
+  String get coverColorsHint => 'Der Player nimmt die Farbe des Covers an';
+
+  @override
+  String get highContrast => 'Hoher Kontrast';
+
+  @override
+  String get duplicates => 'Doppelte Titel';
+
+  @override
+  String get duplicatesSubtitle => 'Dateien mit gleichem Titel, Interpreten und gleicher Länge';
+
+  @override
+  String get duplicatesHint =>
+      'Diese Dateien enthalten wahrscheinlich dieselbe Aufnahme. Die beste Qualität steht oben. AURA löscht nichts; Kopien entfernst du im Dateimanager.';
+
+  @override
+  String get duplicatesNone => 'Keine doppelten Titel gefunden';
 }

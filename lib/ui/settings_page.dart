@@ -12,6 +12,7 @@ import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import 'dialogs.dart';
+import 'duplicates_page.dart';
 
 final class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -56,6 +57,24 @@ final class SettingsPage extends ConsumerWidget {
             AppTheme.dark: l10n.themeDark,
             AppTheme.amoled: l10n.themeAmoled,
           }, (theme) => update((s) => s.copyWith(theme: theme))),
+          choice(l10n.accent, settings.accent, {
+            AccentColor.violet: l10n.accentViolet,
+            AccentColor.blue: l10n.accentBlue,
+            AccentColor.green: l10n.accentGreen,
+            AccentColor.orange: l10n.accentOrange,
+            AccentColor.pink: l10n.accentPink,
+          }, (accent) => update((s) => s.copyWith(accent: accent))),
+          SwitchListTile(
+            title: Text(l10n.coverColors),
+            subtitle: Text(l10n.coverColorsHint),
+            value: settings.coverColors && !settings.highContrast,
+            onChanged: settings.highContrast ? null : (value) => update((s) => s.copyWith(coverColors: value)),
+          ),
+          SwitchListTile(
+            title: Text(l10n.highContrast),
+            value: settings.highContrast,
+            onChanged: (value) => update((s) => s.copyWith(highContrast: value)),
+          ),
           choice(l10n.uiMode, settings.uiMode, {
             UiMode.simple: l10n.modeSimple,
             UiMode.standard: l10n.modeStandard,
@@ -92,6 +111,15 @@ final class SettingsPage extends ConsumerWidget {
             onChanged: (value) => update((s) => s.copyWith(mono: value)),
           ),
           if (settings.uiMode == UiMode.expert) ...[_Header(l10n.smartShuffle), _Weights(settings.shuffleWeights)],
+          if (settings.uiMode != UiMode.simple) ...[
+            _Header(l10n.library),
+            ListTile(
+              leading: const Icon(Icons.copy_all),
+              title: Text(l10n.duplicates),
+              subtitle: Text(l10n.duplicatesSubtitle),
+              onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const DuplicatesPage())),
+            ),
+          ],
           _Header(l10n.privacy),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), child: Text(l10n.privacyText)),
           SwitchListTile(

@@ -144,7 +144,8 @@ final class FakeSource implements MediaSource {
   @override
   String playableUri(ScannedFile file) => file.uri;
   @override
-  Future<Uint8List?> artwork(ScannedFile file) => SynchronousFuture(null);
+  Future<Uint8List?> artwork(ScannedFile file) async => covers[file.title];
+  final covers = <String, Uint8List>{};
   Lyrics? words;
 
   @override

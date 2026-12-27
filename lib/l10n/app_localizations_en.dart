@@ -780,4 +780,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String seconds(int count) {
     return '$count seconds';
   }
+
+  @override
+  String get accent => 'Accent colour';
+
+  @override
+  String get accentViolet => 'Violet';
+
+  @override
+  String get accentBlue => 'Blue';
+
+  @override
+  String get accentGreen => 'Green';
+
+  @override
+  String get accentOrange => 'Orange';
+
+  @override
+  String get accentPink => 'Pink';
+
+  @override
+  String get coverColors => 'Colours from the cover';
+
+  @override
+  String get coverColorsHint => 'The player takes on the colour of the cover';
+
+  @override
+  String get highContrast => 'High contrast';
+
+  @override
+  String get duplicates => 'Duplicates';
+
+  @override
+  String get duplicatesSubtitle => 'Files with the same title, artist and length';
+
+  @override
+  String get duplicatesHint =>
+      'These files probably hold the same recording. The best quality comes first. AURA deletes nothing; to remove a copy, use your file manager.';
+
+  @override
+  String get duplicatesNone => 'No duplicates found';
 }

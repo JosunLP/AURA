@@ -1,7 +1,13 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:aura/playback/playback_controller.dart';
 import 'package:aura/providers.dart';
 import 'package:aura/ui/app.dart';
+import 'package:aura/ui/artwork.dart';
 import 'package:aura/ui/now_playing_page.dart';
+import 'package:aura/ui/theme.dart';
 import 'package:aura_core/aura_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -355,11 +361,103 @@ void main() {
     });
   }
 
-  for (final theme in [AppTheme.light, AppTheme.dark, AppTheme.amoled]) {
-    testWidgets('meets accessibility guidelines: ${theme.name}', (tester) async {
+  testWidgets('the player takes on the colour of the cover, unless that is unwanted', (tester) async {
+    await launch(tester);
+    Future<Uint8List> cover(Color color) async {
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawColor(color, BlendMode.src);
+      final image = await recorder.endRecording().toImage(20, 20);
+      return (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+    }
+
+    await tester.runAsync(() async {
+      app.source.covers['Blaue Stunde'] = await cover(const Color(0xFF1030E0));
+      app.source.covers['Zweites Lied'] = Uint8List.fromList([1, 2, 3]);
+    });
+    app.container.invalidate(artworkCacheProvider); // The home page has already looked for covers.
+    Future<void> set(AppSettings Function(AppSettings) change) async {
+      await tester.runAsync(() => app.repository.updateSettings(change));
+      await settle(tester);
+      await settle(tester); // The colours take a moment to blend, in the app and then in the player.
+    }
+
+    await set((s) => s.copyWith(theme: AppTheme.light, accent: AccentColor.orange));
+    final items = app.container.read(libraryProvider).items;
+    await app.container.read(playbackProvider.notifier).playItems(items.take(2).toList());
+    await settle(tester);
+    await tester.tap(find.byType(ListTile).last); // mini player
+    await settle(tester);
+    ColorScheme colors() => Theme.of(tester.element(find.byType(NowPlayingPage))).colorScheme;
+    double hue() => HSLColor.fromColor(colors().primary).hue;
+    final orange = auraTheme(Brightness.light, accent: AccentColor.orange).colorScheme;
+    expect(hue(), inInclusiveRange(210, 260));
+
+    await set((s) => s.copyWith(coverColors: false));
+    expect(colors().primary, orange.primary);
+    await set((s) => s.copyWith(coverColors: true));
+    expect(hue(), inInclusiveRange(210, 260));
+    await set((s) => s.copyWith(highContrast: true));
+    expect(colors().surface, Colors.white);
+    await set((s) => s.copyWith(highContrast: false));
+
+    await app.container.read(playbackProvider.notifier).next();
+    await settle(tester);
+    expect(colors().primary, orange.primary, reason: 'the cover of the second song is broken');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('duplicates are listed with their location and can be played', (tester) async {
+    final song = testFile('Blaue Stunde', artist: 'Müller');
+    await launch(
+      tester,
+      library: [
+        song,
+        ScannedFile(
+          path: 'Alt/Kopie.flac',
+          uri: 'copy',
+          title: song.title,
+          artist: song.artist,
+          durationMs: song.durationMs,
+          sizeBytes: 31000000,
+          mimeType: 'audio/flac',
+        ),
+        testFile('Zweites Lied', artist: 'Müller'),
+      ],
+    );
+    await tester.tap(find.byTooltip('Einstellungen'));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text('Doppelte Titel'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.text('Doppelte Titel'));
+    await settle(tester);
+    await tester.tap(find.text('Doppelte Titel'));
+    await settle(tester);
+    expect(find.text('Blaue Stunde · Müller'), findsOneWidget);
+    expect(find.text('Music/Blaue Stunde.mp3'), findsOneWidget);
+    expect(find.text('Music/Zweites Lied.mp3'), findsNothing);
+    expect(find.text('FLAC · 31 MB · 3:00'), findsOneWidget);
+    await tester.tap(find.text('Alt/Kopie.flac'));
+    await settle(tester);
+    expect(app.engine.log, ['load copy@0']);
+
+    app.source.files = [song];
+    unawaited(app.container.read(scanProvider.notifier).refresh());
+    await settle(tester);
+    expect(find.text('Keine doppelten Titel gefunden'), findsOneWidget);
+  });
+
+  for (final (theme, contrast) in [
+    for (final theme in [AppTheme.light, AppTheme.dark, AppTheme.amoled]) (theme, false),
+    (AppTheme.light, true),
+    (AppTheme.dark, true),
+  ]) {
+    testWidgets('meets accessibility guidelines: ${theme.name}${contrast ? ' with high contrast' : ''}', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       await launch(tester);
-      await tester.runAsync(() => app.repository.updateSettings((s) => s.copyWith(theme: theme)));
+      await tester.runAsync(
+        () => app.repository.updateSettings((s) => s.copyWith(theme: theme, highContrast: contrast)),
+      );
       await app.container.read(playbackProvider.notifier).playItems(app.container.read(libraryProvider).items);
       await settle(tester);
 

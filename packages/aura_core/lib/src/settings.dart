@@ -3,6 +3,8 @@ import 'shuffle.dart';
 
 enum AppTheme { system, light, dark, amoled }
 
+enum AccentColor { violet, blue, green, orange, pink }
+
 /// [system] follows the device, with English for languages AURA does not speak.
 enum AppLanguage { system, en, de, sv }
 
@@ -16,6 +18,9 @@ final class AppSettings {
   const AppSettings({
     this.language = AppLanguage.system,
     this.theme = AppTheme.system,
+    this.accent = AccentColor.violet,
+    this.coverColors = true,
+    this.highContrast = false,
     this.uiMode = UiMode.standard,
     this.privateMode = false,
     this.equalizer = const EqSettings(),
@@ -40,6 +45,9 @@ final class AppSettings {
     return AppSettings(
       language: read('language', defaults.language, AppLanguage.values.byName),
       theme: read('theme', defaults.theme, AppTheme.values.byName),
+      accent: read('accent', defaults.accent, AccentColor.values.byName),
+      coverColors: read('coverColors', defaults.coverColors, (bool value) => value),
+      highContrast: read('highContrast', defaults.highContrast, (bool value) => value),
       uiMode: read('uiMode', defaults.uiMode, UiMode.values.byName),
       privateMode: read('privateMode', defaults.privateMode, (bool value) => value),
       equalizer: read('equalizer', defaults.equalizer, EqSettings.fromJson),
@@ -54,6 +62,11 @@ final class AppSettings {
 
   final AppLanguage language;
   final AppTheme theme;
+  final AccentColor accent;
+
+  /// Whether the player takes on the colour of the cover.
+  final bool coverColors;
+  final bool highContrast;
   final UiMode uiMode;
 
   /// While on, nothing about listening is recorded.
@@ -91,6 +104,9 @@ final class AppSettings {
   AppSettings copyWith({
     AppLanguage? language,
     AppTheme? theme,
+    AccentColor? accent,
+    bool? coverColors,
+    bool? highContrast,
     UiMode? uiMode,
     bool? privateMode,
     EqSettings? equalizer,
@@ -103,6 +119,9 @@ final class AppSettings {
   }) => AppSettings(
     language: language ?? this.language,
     theme: theme ?? this.theme,
+    accent: accent ?? this.accent,
+    coverColors: coverColors ?? this.coverColors,
+    highContrast: highContrast ?? this.highContrast,
     uiMode: uiMode ?? this.uiMode,
     privateMode: privateMode ?? this.privateMode,
     equalizer: equalizer ?? this.equalizer,
@@ -117,6 +136,9 @@ final class AppSettings {
   Map<String, Object?> toJson() => {
     'language': language.name,
     'theme': theme.name,
+    'accent': accent.name,
+    'coverColors': coverColors,
+    'highContrast': highContrast,
     'uiMode': uiMode.name,
     'privateMode': privateMode,
     'equalizer': equalizer.toJson(),

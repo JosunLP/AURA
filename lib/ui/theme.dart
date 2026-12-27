@@ -60,18 +60,81 @@ const _light = ColorScheme(
   outlineVariant: Color(0xFFD3D7E0),
 );
 
-final auraLight = _theme(_light);
-final auraDark = _theme(_dark);
+/// The colours a theme is derived from; the brand colour has its own hand-picked schemes above.
+Color accentSeed(AccentColor accent) => switch (accent) {
+  AccentColor.violet => AuraColors.primary,
+  AccentColor.blue => const Color(0xFF2F80ED),
+  AccentColor.green => const Color(0xFF2E9E5B),
+  AccentColor.orange => const Color(0xFFE0701A),
+  AccentColor.pink => const Color(0xFFD6408A),
+};
 
-/// True black switches pixels off on OLED displays.
-final auraAmoled = _theme(
-  _dark.copyWith(
-    surface: Colors.black,
-    surfaceContainerLowest: Colors.black,
-    surfaceContainerLow: const Color(0xFF0D0F14),
-    surfaceContainer: const Color(0xFF0D0F14),
-  ),
-);
+ThemeData auraTheme(
+  Brightness brightness, {
+  AccentColor accent = AccentColor.violet,
+  bool amoled = false,
+  bool highContrast = false,
+}) {
+  final dark = brightness == Brightness.dark;
+  if (highContrast) {
+    final plain = dark ? Colors.black : Colors.white;
+    return _theme(
+      ColorScheme.fromSeed(
+        seedColor: accentSeed(accent),
+        brightness: brightness,
+        contrastLevel: 1,
+        surface: plain,
+        surfaceContainerLowest: plain,
+        surfaceContainerLow: plain,
+      ),
+    );
+  }
+  var colors = dark ? _dark : _light;
+  if (accent != AccentColor.violet) colors = _recolored(colors, accentSeed(accent));
+  if (dark && amoled) {
+    // True black switches pixels off on OLED displays.
+    colors = colors.copyWith(
+      surface: Colors.black,
+      surfaceContainerLowest: Colors.black,
+      surfaceContainerLow: const Color(0xFF0D0F14),
+      surfaceContainer: const Color(0xFF0D0F14),
+    );
+  }
+  return _theme(colors);
+}
+
+/// [base] in the colour of a cover. A black background stays black.
+ThemeData tinted(ThemeData base, Color seed) {
+  final colors = _recolored(base.colorScheme, seed);
+  if (colors.surface == Colors.black) return _theme(colors);
+  final tint = colors.primaryContainer.withValues(alpha: colors.brightness == Brightness.dark ? 0.35 : 0.5);
+  // All surfaces alike, as raised ones would otherwise vanish in the background.
+  Color blend(Color surface) => Color.alphaBlend(tint, surface);
+  return _theme(
+    colors.copyWith(
+      surface: blend(colors.surface),
+      surfaceContainerLowest: blend(colors.surfaceContainerLowest),
+      surfaceContainerLow: blend(colors.surfaceContainerLow),
+      surfaceContainer: blend(colors.surfaceContainer),
+      surfaceContainerHigh: blend(colors.surfaceContainerHigh),
+      surfaceContainerHighest: blend(colors.surfaceContainerHighest),
+    ),
+  );
+}
+
+ColorScheme _recolored(ColorScheme base, Color seed) {
+  final colors = ColorScheme.fromSeed(seedColor: seed, brightness: base.brightness);
+  return base.copyWith(
+    primary: colors.primary,
+    onPrimary: colors.onPrimary,
+    primaryContainer: colors.primaryContainer,
+    onPrimaryContainer: colors.onPrimaryContainer,
+    secondary: colors.secondary,
+    onSecondary: colors.onSecondary,
+    secondaryContainer: colors.secondaryContainer,
+    onSecondaryContainer: colors.onSecondaryContainer,
+  );
+}
 
 ThemeData _theme(ColorScheme colors) => ThemeData(
   colorScheme: colors,
@@ -81,6 +144,8 @@ ThemeData _theme(ColorScheme colors) => ThemeData(
   appBarTheme: AppBarTheme(backgroundColor: colors.surface, scrolledUnderElevation: 0),
   cardTheme: CardThemeData(color: colors.surfaceContainer, elevation: 0, margin: EdgeInsets.zero),
   navigationBarTheme: NavigationBarThemeData(backgroundColor: colors.surfaceContainer),
+  // The default is hard to tell from the background, above all from a tinted one.
+  sliderTheme: SliderThemeData(inactiveTrackColor: colors.primary.withValues(alpha: 0.3)),
   snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
 );
 

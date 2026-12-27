@@ -8,9 +8,12 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../playback/playback_controller.dart';
 import '../providers.dart';
+import 'cover_theme.dart';
 
-void openLyrics(BuildContext context) =>
-    Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => const LyricsPage()));
+void openLyrics(BuildContext context) => Navigator.of(
+  context,
+  rootNavigator: true,
+).push(MaterialPageRoute<void>(builder: (_) => const CoverTheme(child: LyricsPage())));
 
 /// Read only while someone looks at them.
 final _lyricsProvider = FutureProvider.autoDispose<Lyrics?>((ref) async {

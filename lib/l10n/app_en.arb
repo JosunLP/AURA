@@ -388,5 +388,18 @@
         "type": "int"
       }
     }
-  }
+  },
+  "accent": "Accent colour",
+  "accentViolet": "Violet",
+  "accentBlue": "Blue",
+  "accentGreen": "Green",
+  "accentOrange": "Orange",
+  "accentPink": "Pink",
+  "coverColors": "Colours from the cover",
+  "coverColorsHint": "The player takes on the colour of the cover",
+  "highContrast": "High contrast",
+  "duplicates": "Duplicates",
+  "duplicatesSubtitle": "Files with the same title, artist and length",
+  "duplicatesHint": "These files probably hold the same recording. The best quality comes first. AURA deletes nothing; to remove a copy, use your file manager.",
+  "duplicatesNone": "No duplicates found"
 }

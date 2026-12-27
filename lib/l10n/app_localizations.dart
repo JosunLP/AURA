@@ -1505,6 +1505,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} seconds'**
   String seconds(int count);
+
+  /// No description provided for @accent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent colour'**
+  String get accent;
+
+  /// No description provided for @accentViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get accentViolet;
+
+  /// No description provided for @accentBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get accentBlue;
+
+  /// No description provided for @accentGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get accentGreen;
+
+  /// No description provided for @accentOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get accentOrange;
+
+  /// No description provided for @accentPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get accentPink;
+
+  /// No description provided for @coverColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours from the cover'**
+  String get coverColors;
+
+  /// No description provided for @coverColorsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The player takes on the colour of the cover'**
+  String get coverColorsHint;
+
+  /// No description provided for @highContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get highContrast;
+
+  /// No description provided for @duplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicates'**
+  String get duplicates;
+
+  /// No description provided for @duplicatesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Files with the same title, artist and length'**
+  String get duplicatesSubtitle;
+
+  /// No description provided for @duplicatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These files probably hold the same recording. The best quality comes first. AURA deletes nothing; to remove a copy, use your file manager.'**
+  String get duplicatesHint;
+
+  /// No description provided for @duplicatesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No duplicates found'**
+  String get duplicatesNone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

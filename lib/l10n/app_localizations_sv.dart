@@ -775,4 +775,44 @@ class AppLocalizationsSv extends AppLocalizations {
   String seconds(int count) {
     return '$count sekunder';
   }
+
+  @override
+  String get accent => 'Accentfärg';
+
+  @override
+  String get accentViolet => 'Violett';
+
+  @override
+  String get accentBlue => 'Blå';
+
+  @override
+  String get accentGreen => 'Grön';
+
+  @override
+  String get accentOrange => 'Orange';
+
+  @override
+  String get accentPink => 'Rosa';
+
+  @override
+  String get coverColors => 'Färger från omslaget';
+
+  @override
+  String get coverColorsHint => 'Spelaren får omslagets färg';
+
+  @override
+  String get highContrast => 'Hög kontrast';
+
+  @override
+  String get duplicates => 'Dubbletter';
+
+  @override
+  String get duplicatesSubtitle => 'Filer med samma titel, artist och längd';
+
+  @override
+  String get duplicatesHint =>
+      'De här filerna innehåller troligen samma inspelning. Bästa kvaliteten står först. AURA raderar inget; ta bort kopior i din filhanterare.';
+
+  @override
+  String get duplicatesNone => 'Inga dubbletter hittades';
 }
