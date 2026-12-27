@@ -280,7 +280,7 @@ void main() {
       (s) => s.copyWith(equalizer: EqSettings(enabled: true, bands: EqPreset.bassBoost.bands)),
     );
     await settle();
-    expect(app.engine.filterGraph, contains('equalizer=f=31.500'));
+    expect(app.engine.filters, contains('equalizer=f=31.500'));
   });
 
   test('losing access does not empty the library', () async {

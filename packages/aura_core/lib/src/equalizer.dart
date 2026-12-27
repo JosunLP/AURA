@@ -31,57 +31,97 @@ final class EqBand {
 
   Map<String, Object?> toJson() => {'hz': frequencyHz, 'gain': gainDb, 'q': q, 'type': type.name};
 
-  /// Gain at [hz], after the RBJ Audio EQ Cookbook, whose filters FFmpeg implements.
-  double responseDb(double hz, {double sampleRate = 48000}) {
-    final w0 = 2 * pi * frequencyHz / sampleRate;
-    final cosW = cos(w0);
+  /// Whether [q] matters; the slopes of all other types are fixed.
+  bool get hasWidth => type == FilterType.peaking;
+
+  double responseDb(double hz) => _sections.fold(0, (sum, section) => sum + section.responseDb(hz));
+
+  List<_Section> get _sections => switch (type) {
+    FilterType.peaking => [_Section(frequencyHz, q, gainDb)],
+    FilterType.lowShelf => [_Section.lowShelf(_warped(frequencyHz), gainDb)],
+    FilterType.highShelf => [_Section.flat(gainDb), _Section.lowShelf(_warped(frequencyHz), -gainDb)],
+    // Two in a row, each of which contributes half of the usual 3 dB at the given frequency.
+    FilterType.lowPass => [
+      for (var i = 0; i < 2; i++) ...[
+        _Section.flat(-_stopDb),
+        _Section.lowShelf(_warped(frequencyHz) / _halfOf3Db * _amplitude(_stopDb), _stopDb),
+      ],
+    ],
+    FilterType.highPass => [
+      for (var i = 0; i < 2; i++) _Section.lowShelf(_warped(frequencyHz) * _halfOf3Db * _amplitude(-_stopDb), -_stopDb),
+    ],
+  };
+
+  static const _stopDb = 60.0;
+  static const _halfOf3Db = 0.6436;
+}
+
+/// The rate at which sound is processed; bands above half the rate of a file would be refused.
+const _sampleRate = 48000;
+
+double _warped(double hz) => tan(pi * hz / _sampleRate);
+double _amplitude(double db) => pow(10, db / 40).toDouble();
+
+/// One peaking filter after the RBJ Audio EQ Cookbook, as implemented by FFmpeg's `equalizer`.
+///
+/// The libraries for Android and iOS contain no other filter for sound, so everything is made of it: If it is extremely
+/// wide, it changes the volume of all that can be heard, and if its middle lies far below that as well, its upper edge
+/// is a shelf.
+final class _Section {
+  const _Section(this.hz, this.q, this.gainDb) : channel = null;
+
+  const _Section.flat(this.gainDb, {this.channel}) : hz = _sampleRate / 4, q = 1e-7;
+
+  /// Reaches half of [gainDb] at the frequency whose [_warped] value is given.
+  _Section.lowShelf(double warped, this.gainDb) : hz = _inaudibleHz, q = _warped(_inaudibleHz) / warped, channel = null;
+
+  static const _inaudibleHz = 0.01;
+
+  final double hz;
+  final double q;
+  final double gainDb;
+
+  /// FFmpeg's name of the only channel to change.
+  final String? channel;
+
+  double responseDb(double at) {
+    final w0 = 2 * pi * hz / _sampleRate;
     final alpha = sin(w0) / (2 * q);
-    final a = pow(10, gainDb / 40).toDouble();
-    final s = 2 * sqrt(a) * alpha;
-    final (b0, b1, b2, a0, a1, a2) = switch (type) {
-      FilterType.peaking => (1 + alpha * a, -2 * cosW, 1 - alpha * a, 1 + alpha / a, -2 * cosW, 1 - alpha / a),
-      FilterType.lowShelf => (
-        a * (a + 1 - (a - 1) * cosW + s),
-        2 * a * (a - 1 - (a + 1) * cosW),
-        a * (a + 1 - (a - 1) * cosW - s),
-        a + 1 + (a - 1) * cosW + s,
-        -2 * (a - 1 + (a + 1) * cosW),
-        a + 1 + (a - 1) * cosW - s,
-      ),
-      FilterType.highShelf => (
-        a * (a + 1 + (a - 1) * cosW + s),
-        -2 * a * (a - 1 + (a + 1) * cosW),
-        a * (a + 1 + (a - 1) * cosW - s),
-        a + 1 - (a - 1) * cosW + s,
-        2 * (a - 1 - (a + 1) * cosW),
-        a + 1 - (a - 1) * cosW - s,
-      ),
-      FilterType.lowPass => ((1 - cosW) / 2, 1 - cosW, (1 - cosW) / 2, 1 + alpha, -2 * cosW, 1 - alpha),
-      FilterType.highPass => ((1 + cosW) / 2, -(1 + cosW), (1 + cosW) / 2, 1 + alpha, -2 * cosW, 1 - alpha),
-    };
-    final w = 2 * pi * hz / sampleRate;
-    double power(double c0, double c1, double c2) {
-      final re = c0 + c1 * cos(w) + c2 * cos(2 * w);
-      final im = c1 * sin(w) + c2 * sin(2 * w);
+    final a = _amplitude(gainDb);
+    final w = 2 * pi * at / _sampleRate;
+    double power(double alpha) {
+      final re = 1 + alpha - 2 * cos(w0) * cos(w) + (1 - alpha) * cos(2 * w);
+      final im = -2 * cos(w0) * sin(w) + (1 - alpha) * sin(2 * w);
       return max(re * re + im * im, 1e-20);
     }
 
-    return 10 * log(power(b0, b1, b2) / power(a0, a1, a2)) / ln10;
+    return 10 * log(power(alpha * a) / power(alpha / a)) / ln10;
   }
 
-  String get _filter {
-    final width = 'f=${_number(frequencyHz)}:t=q:w=${_number(q)}';
-    return switch (type) {
-      FilterType.peaking => 'equalizer=$width:g=${_number(gainDb)}',
-      FilterType.lowShelf => 'bass=$width:g=${_number(gainDb)}',
-      FilterType.highShelf => 'treble=$width:g=${_number(gainDb)}',
-      FilterType.lowPass => 'lowpass=$width',
-      FilterType.highPass => 'highpass=$width',
-    };
-  }
+  @override
+  String toString() =>
+      'equalizer=f=${hz.toStringAsFixed(3)}:t=q:w=${q.toStringAsPrecision(6)}:g=${gainDb.toStringAsFixed(3)}'
+      '${channel == null ? '' : ':c=$channel'}';
 }
 
-String _number(double value) => value.toStringAsFixed(3);
+/// What mpv has to do to the sound; empty to leave it untouched. [balance] goes from -1, only left, to 1, only right.
+String soundFilters(EqSettings equalizer, {double balance = 0, bool mono = false}) {
+  final sections = [
+    if (equalizer.isActive) ...[
+      // Attenuating first keeps every later stage below full scale.
+      _Section.flat(equalizer.preampDb + equalizer.headroomDb),
+      for (final band in equalizer.bands)
+        if (!band.isNeutral) ...band._sections,
+    ],
+    if (balance != 0) _Section.flat(max(-120, 20 * log(1 - balance.abs()) / ln10), channel: balance > 0 ? 'FL' : 'FR'),
+  ];
+  return [
+    if (mono) 'format=channels=mono',
+    if (mono || balance != 0) 'format=channels=stereo',
+    // The shelves need the precision of 64 bits.
+    if (sections.isNotEmpty) 'format=format=doublep:srate=$_sampleRate,lavfi=[${sections.join(',')}]',
+  ].join(',');
+}
 
 enum EqLayout {
   octave(1.41, [31.5, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]),
@@ -172,19 +212,6 @@ final class EqSettings {
       peak = max(peak, responseDb(hz));
     }
     return -peak;
-  }
-
-  /// FFmpeg filter graph, or an empty string when no processing is needed at all.
-  String toFilterGraph() {
-    if (!isActive) return '';
-    return [
-      // FFmpeg refuses bands above half the sample rate, and spoken recordings often have only 22 kHz.
-      'aformat=sample_rates=44100|48000|88200|96000|176400|192000',
-      // Attenuating first keeps every later stage below full scale.
-      'volume=${_number(preampDb + headroomDb)}dB:precision=float',
-      for (final band in bands)
-        if (!band.isNeutral) band._filter,
-    ].join(',');
   }
 
   EqSettings copyWith({bool? enabled, List<EqBand>? bands, double? preampDb, EqLayout? layout}) => EqSettings(

@@ -325,13 +325,14 @@ final class _BandEditor extends StatelessWidget {
                 onChanged: (gain) => onChanged(band.copyWith(gainDb: gain)),
                 onChangeEnd: (gain) => onChangeEnd(band.copyWith(gainDb: gain)),
               ),
-            logarithmic(
-              l10n.eqQ,
-              band.q,
-              (EqBand.minQ, EqBand.maxQ),
-              (value) => value.toStringAsFixed(2),
-              (value) => band.copyWith(q: value.clamp(EqBand.minQ, EqBand.maxQ)),
-            ),
+            if (band.hasWidth)
+              logarithmic(
+                l10n.eqQ,
+                band.q,
+                (EqBand.minQ, EqBand.maxQ),
+                (value) => value.toStringAsFixed(2),
+                (value) => band.copyWith(q: value.clamp(EqBand.minQ, EqBand.maxQ)),
+              ),
           ],
         ),
       ),

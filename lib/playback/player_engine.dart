@@ -70,8 +70,8 @@ abstract interface class PlayerEngine {
   /// Linear loudness from 0 to 1.
   Future<void> setVolume(double volume);
 
-  /// FFmpeg filter graph; empty for untouched audio.
-  Future<void> setFilterGraph(String graph);
+  /// Filters as mpv writes them; empty for untouched audio.
+  Future<void> setFilters(String filters);
   Future<void> setReplayGain(ReplayGainMode mode);
   Future<AudioPath> describe();
   Future<void> dispose();

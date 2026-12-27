@@ -3,18 +3,64 @@ import 'package:test/test.dart';
 
 void main() {
   test('neutral or disabled settings process nothing', () {
-    expect(EqSettings(enabled: true, bands: EqPreset.flat.bands).toFilterGraph(), isEmpty);
-    expect(EqSettings(bands: EqPreset.rock.bands).toFilterGraph(), isEmpty);
+    expect(soundFilters(EqSettings(enabled: true, bands: EqPreset.flat.bands)), isEmpty);
+    expect(soundFilters(EqSettings(bands: EqPreset.rock.bands)), isEmpty);
   });
 
   test('filters have their nominal response', () {
-    double at(double hz, FilterType type, double q) => EqBand(1000, gainDb: 6, q: q, type: type).responseDb(hz);
-    expect(at(1000, FilterType.peaking, 1), closeTo(6, 0.01));
-    expect(at(30, FilterType.lowShelf, 0.7), closeTo(6, 0.1));
-    expect(at(18000, FilterType.lowShelf, 0.7), closeTo(0, 0.1));
-    expect(at(18000, FilterType.highShelf, 0.7), closeTo(6, 0.1));
-    expect(at(1000, FilterType.lowPass, 0.7071), closeTo(-3, 0.05));
-    expect(at(100, FilterType.highPass, 0.7071), closeTo(-40, 0.5));
+    double at(double hz, FilterType type) => EqBand(1000, gainDb: 6, q: 1, type: type).responseDb(hz);
+    expect(at(1000, FilterType.peaking), closeTo(6, 0.01));
+    expect(
+      [
+        for (final hz in [20.0, 1000.0, 20000.0]) at(hz, FilterType.lowShelf),
+      ],
+      [
+        closeTo(6, 0.1), closeTo(3, 0.01), closeTo(0, 0.1), //
+      ],
+    );
+    expect(
+      [
+        for (final hz in [20.0, 1000.0, 20000.0]) at(hz, FilterType.highShelf),
+      ],
+      [
+        closeTo(0, 0.1), closeTo(3, 0.01), closeTo(6, 0.1), //
+      ],
+    );
+    expect(
+      [
+        for (final hz in [20.0, 1000.0]) at(hz, FilterType.lowPass),
+      ],
+      [closeTo(0, 0.1), closeTo(-3, 0.05)],
+    );
+    expect(at(10000, FilterType.lowPass), lessThan(-30));
+    expect(
+      [
+        for (final hz in [20000.0, 1000.0]) at(hz, FilterType.highPass),
+      ],
+      [closeTo(0, 0.1), closeTo(-3, 0.05)],
+    );
+    expect(at(100, FilterType.highPass), closeTo(-32, 1));
+    // The extremes, where the way they are made up could show.
+    double extreme(double cutoff, FilterType type, double hz) => EqBand(cutoff, type: type).responseDb(hz);
+    expect(extreme(20, FilterType.highPass, 20), closeTo(-3, 0.05));
+    expect(extreme(20, FilterType.highPass, 1000), closeTo(0, 0.05));
+    expect(extreme(20000, FilterType.lowPass, 20), closeTo(0, 0.05));
+  });
+
+  test('only what the libraries for Android and iOS contain is used', () {
+    final everything = soundFilters(
+      EqSettings(
+        enabled: true,
+        preampDb: -3,
+        bands: [for (final type in FilterType.values) EqBand(500, gainDb: 6, type: type)],
+      ),
+      balance: 0.5,
+      mono: true,
+    );
+    final [_, graph, _] = everything.split(RegExp(r'lavfi=\[|\]'));
+    expect({for (final filter in graph.split(',')) filter.split('=').first}, {'equalizer'});
+    final others = everything.split('lavfi=').first.split(',').where((filter) => filter.isNotEmpty);
+    expect({for (final filter in others) filter.split('=').first}, {'format'});
   });
 
   test('headroom covers the boost of every preset', () {
@@ -58,12 +104,10 @@ void main() {
   });
 
   test('balance and mono work without the equalizer', () {
-    expect(const AppSettings().filterGraph, isEmpty);
-    expect(const AppSettings(balance: -0.5).filterGraph, endsWith('pan=stereo|c0=1.000*c0|c1=0.500*c1'));
-    expect(
-      const AppSettings(balance: 1, mono: true).filterGraph,
-      endsWith('pan=stereo|c0=0.000*c0+0.000*c1|c1=0.500*c0+0.500*c1'),
-    );
+    expect(const AppSettings().filters, isEmpty);
+    expect(const AppSettings(balance: -0.5).filters, endsWith(':g=-6.021:c=FR]'));
+    expect(const AppSettings(balance: 1).filters, endsWith(':g=-120.000:c=FL]'));
+    expect(const AppSettings(mono: true).filters, 'format=channels=mono,format=channels=stereo');
     expect(AppSettings.fromJson({'balance': 7}).balance, 1);
   });
 

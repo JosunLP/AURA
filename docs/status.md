@@ -23,7 +23,8 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 
 - **Vor einer Beta:** Test auf echten Geräten (Akku, Bluetooth, Unterbrechungen, Speicher), Signierung, App-Icon,
   Lizenzprüfung für libmpv/FFmpeg.
-- **Wiedergabe:** CUE, Stille überspringen.
+- **Wiedergabe:** CUE. Stille zu überspringen ist mit den fertigen Bibliotheken von media_kit nicht möglich: Sie enthalten
+  für Android und iOS von den Klangfiltern aus FFmpeg nur `equalizer`. Nötig wäre ein eigener Build von libmpv.
 - **Audio:** Geräteprofile.
 - **Bibliothek:** Tag-Editor für WAV und AIFF, Duplikate aus der App heraus löschen, weitere Ordner und SD-Karten unter iOS bzw. ohne MediaStore.
 - **Video** (Kapitel 5).

@@ -29,6 +29,7 @@ flutter pub get
 flutter run                        # Android- oder iOS-Gerät
 flutter analyze
 flutter test                       # Oberfläche, Steuerung und Engine
+flutter test integration_test      # Klang mit den Bibliotheken eines angeschlossenen Geräts
 (cd packages/aura_core && dart test)
 ```
 

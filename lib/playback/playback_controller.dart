@@ -149,8 +149,8 @@ final class PlaybackController extends Notifier<PlaybackState> {
       }
     });
     ref
-      ..listen(currentSettingsProvider.select((s) => s.filterGraph), fireImmediately: true, (_, graph) {
-        engine.setFilterGraph(graph);
+      ..listen(currentSettingsProvider.select((s) => s.filters), fireImmediately: true, (_, filters) {
+        engine.setFilters(filters);
       })
       ..listen(currentSettingsProvider.select((s) => s.replayGain), fireImmediately: true, (_, mode) {
         engine.setReplayGain(mode);
