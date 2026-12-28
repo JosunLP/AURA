@@ -89,6 +89,15 @@ void main() {
     });
   });
 
+  test('undo puts entries back and keeps what has changed since', () {
+    List<int> undo(List<int> now) => restoreRemoved(now, before: [1, 2, 3, 4], after: [1, 4]);
+    expect(undo([1, 4]), [1, 2, 3, 4]);
+    expect(undo([1, 4, 5]), [1, 2, 3, 4, 5]);
+    expect(undo([4, 1]), [4, 2, 3, 1]);
+    expect(undo([]), [2, 3]);
+    expect(restoreRemoved([1], before: [1, 1], after: [1]), [1, 1]);
+  });
+
   group('going on with a book', () {
     const hour = 3600000;
     List<MediaItem> parts(MediaKind kind) => [
@@ -101,7 +110,7 @@ void main() {
     ({int index, double progress})? resume(Map<int, MediaStats> stats, [MediaKind kind = MediaKind.audiobook]) =>
         resumePoint(parts(kind), LibrarySnapshot(parts(kind), stats));
     const half = MediaStats(resumePositionMs: hour ~/ 2);
-    MediaStats heard(int at) => MediaStats(lastPlayedAtMs: at, playCount: 1);
+    MediaStats heard(int at) => MediaStats(resumePositionMs: hour, lastPlayedAtMs: at, playCount: 1);
 
     test('it has to be begun and unfinished', () {
       expect(resume({}), isNull);
@@ -116,6 +125,15 @@ void main() {
 
     test('a finished book that is begun again', () {
       expect(resume({0: half, for (var i = 1; i < 4; i++) i: heard(i)}), (index: 0, progress: 0.5 / 4));
+    });
+
+    test('a file that was only set back to its start is not finished', () {
+      expect(resume({0: heard(1), 1: const MediaStats(lastPlayedAtMs: 2, playCount: 1)}), (index: 1, progress: 0.25));
+      expect(resume({0: const MediaStats(lastPlayedAtMs: 2, playCount: 1)}), isNull);
+    });
+
+    test('a file heard to its end counts even if most of it was skipped', () {
+      expect(resume({0: const MediaStats(resumePositionMs: hour)}), (index: 1, progress: 0.25));
     });
 
     test('episodes of a podcast stand for themselves', () {

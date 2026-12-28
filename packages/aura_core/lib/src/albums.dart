@@ -24,8 +24,20 @@ final class Album {
 /// The disc [item] is on, from its folder, the title of its album or its tag; 1 if nothing tells.
 int discOf(MediaItem item) => _Reader().read(item).disc;
 
-/// Whether both are on the same album as far as they themselves can tell.
-bool onSameAlbum(MediaItem a, MediaItem b) => findAlbums([a, b]).length == 1;
+/// Whether both are on the same album. That can depend on what else there is in the [library].
+bool onSameAlbum(MediaItem a, MediaItem b, {Iterable<MediaItem> library = const []}) {
+  // Only what shares a folder or a title with them has a say, which spares sorting the whole library.
+  final folders = {a.file.folder, b.file.folder};
+  final titles = {?a.file.album, ?b.file.album};
+  final related = {
+    for (final item in library)
+      if (titles.contains(item.file.album) || folders.contains(item.file.folder)) item.id: item,
+    a.id: a,
+    b.id: b,
+  };
+  bool holds(Album album, MediaItem item) => album.items.any((other) => other.id == item.id);
+  return findAlbums(related.values).any((album) => album.name != null && holds(album, a) && holds(album, b));
+}
 
 /// Everything that belongs to no album comes in one without a name.
 List<Album> findAlbums(Iterable<MediaItem> items) {
@@ -67,8 +79,9 @@ List<Album> findAlbums(Iterable<MediaItem> items) {
         }
         separate.add([...part.tracks]);
       }
-      for (final (i, tracks) in separate.indexed) {
-        albums.add(_toAlbum('$title\u0000\u0000$artist${i == 0 ? '' : '\u0000${tracks.first.folder}'}', tracks));
+      // The folder is always part of the key, so that no album takes over that of another one which has disappeared.
+      for (final tracks in separate) {
+        albums.add(_toAlbum('$title\u0000$artist\u0000${tracks.first.folder}', tracks));
       }
     }
   }
@@ -109,7 +122,9 @@ List<_Part> _partsOf(String folder, List<_Track> tracks, {required bool dedicate
   if (named.length > 1 && dedicated && !_collide(tracks, allNumbered: true)) {
     return [(folder: folder, artist: null, tracks: tracks)];
   }
-  if (named.length == 1 && dedicated) return [(folder: folder, artist: named.keys.single, tracks: tracks)];
+  if (named.length == 1 && dedicated && !_collide(tracks)) {
+    return [(folder: folder, artist: named.keys.single, tracks: tracks)];
+  }
 
   final homeless = <_Track>[];
   for (final track in loose) {

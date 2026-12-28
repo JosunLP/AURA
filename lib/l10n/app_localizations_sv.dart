@@ -1258,7 +1258,8 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String selectedCount(int count) {
-    return '$count valda';
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count valda', one: '1 vald');
+    return '$_temp0';
   }
 
   @override

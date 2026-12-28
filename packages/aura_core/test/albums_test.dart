@@ -225,6 +225,26 @@ void main() {
     );
   });
 
+  test('albums of one artist that share a title stay apart for playback, and keep their keys', () {
+    final all = items([
+      for (final year in [1977, 1978])
+        for (var i = 1; i <= 2; i++) song('PG/$year/$i.mp3', album: 'PG', artist: 'PG', track: i, title: '$year $i'),
+    ]);
+    expect(followsOnAlbum(all[0], all[1], library: all), isTrue);
+    expect(followsOnAlbum(all[0], all[3], library: all), isFalse);
+    expect(groupItems(all.skip(2), GroupKind.album).single.key, groupItems(all, GroupKind.album).last.key);
+  });
+
+  test('a song that claims a taken place is not drawn into the album of its folder', () {
+    expect(
+      albums([
+        song('X/a.mp3', album: 'Hits', artist: 'A', albumArtist: 'A', track: 1),
+        song('X/b.mp3', album: 'Hits', artist: 'B', track: 1),
+      ]),
+      unorderedEquals([('Hits', 'A', '0'), ('Hits', 'B', '1')]),
+    );
+  });
+
   test('songs that follow each other are recognised across titles of discs', () {
     final [a, b, c] = items([
       song('X/CD1/1.mp3', album: 'X', artist: 'A', track: 1),

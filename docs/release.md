@@ -31,8 +31,13 @@ bestätigt, gibt es nicht; jeder selbst erzeugte genügt.
 nur im Cache von GitHub, das ihn nach sieben Tagen ohne Nutzung löscht. Danach entsteht ein neuer, und niemand kann mehr
 aktualisieren, ohne die App vorher zu deinstallieren. Für eine Beta reicht das, auf Dauer nicht.
 
-1.0.0 trägt noch den Testschlüssel. Der Wechsel auf einen eigenen verlangt daher einmal, eine Sicherung zu exportieren und
-die App neu zu installieren. Je früher er geschieht, desto weniger Menschen betrifft das.
+1.0.0 trägt noch den Testschlüssel. Der Wechsel auf einen eigenen verlangt daher einmal eine Neuinstallation. Je
+früher er geschieht, desto weniger Menschen betrifft das. Dabei gilt diese Reihenfolge:
+
+1. Dateien aus dem Tresor einzeln exportieren. Die Sicherung enthält sie **nicht**, und Android löscht sie mit der App.
+2. In den Einstellungen eine Sicherung exportieren.
+3. App deinstallieren, neue Version installieren und die Bibliothek einlesen lassen.
+4. Erst dann die Sicherung importieren: Angaben zu Dateien, die noch nicht in der Bibliothek sind, überspringt sie.
 
 **Mit eigenem Schlüssel** bleiben Updates möglich. Einmal auf dem eigenen Rechner:
 

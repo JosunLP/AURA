@@ -506,7 +506,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
     } else if (skipped && countsAsSkipped(_listened, duration)) {
       _repository.recordSkip(item.id);
     }
-    _saveItemProgress(skipped ? _position : Duration.zero);
+    _saveItemProgress(skipped ? _position : finishedPosition(item));
   }
 
   void _prepareNext() {
@@ -525,7 +525,10 @@ final class PlaybackController extends Notifier<PlaybackState> {
     final item = index == null ? null : _library[state.queue.entries[index].mediaId];
     if (item == null || _savedStart(item) > Duration.zero) return none;
     final fades =
-        current.file.kind == MediaKind.music && item.file.kind == MediaKind.music && !followsOnAlbum(current, item);
+        _settings.crossfadeSeconds > 0 &&
+        current.file.kind == MediaKind.music &&
+        item.file.kind == MediaKind.music &&
+        !followsOnAlbum(current, item, library: _library.items);
     return (uri: _uri(item), fade: fades ? Duration(seconds: _settings.crossfadeSeconds) : Duration.zero);
   }
 

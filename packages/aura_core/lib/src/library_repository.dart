@@ -266,6 +266,17 @@ final class LibraryRepository {
     await _append(id, 0, mediaIds);
   });
 
+  /// Takes back that [before] became [after], and keeps what has been changed since.
+  Future<void> undoRemoval(int id, {required List<int> before, required List<int> after}) => _db.transaction(() async {
+    if (await (_db.select(_db.playlists)..where((t) => t.id.equals(id))).getSingleOrNull() == null) return;
+    final rows =
+        await (_db.select(_db.playlistItems)
+              ..where((t) => t.playlistId.equals(id))
+              ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+            .get();
+    await setPlaylistItems(id, restoreRemoved([for (final row in rows) row.mediaId], before: before, after: after));
+  });
+
   Future<void> _append(int playlistId, int start, List<int> mediaIds) => _db.batch(
     (batch) => batch.insertAll(_db.playlistItems, [
       for (final (i, mediaId) in mediaIds.indexed)

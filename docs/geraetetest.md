@@ -10,8 +10,9 @@ Smartphone.
 2. Ganz unten bei „Artifacts“ `aura-test-apk` herunterladen und entpacken. Die Datei bleibt 30 Tage verfügbar.
 3. `app-release.apk` auf dem Gerät öffnen und die Installation aus dieser Quelle erlauben.
 
-Meldet Android einen Konflikt mit einer vorhandenen Version, wurde der Testschlüssel erneuert. Dann in AURA eine Sicherung
-exportieren, die App deinstallieren und neu installieren. Der Testschlüssel ist nicht für eine Veröffentlichung gedacht.
+Meldet Android einen Konflikt mit einer vorhandenen Version, wurde der Testschlüssel erneuert. Dann in AURA die Dateien aus
+dem Tresor und eine Sicherung exportieren, die App neu installieren, die Bibliothek einlesen lassen und die Sicherung
+importieren. Der Testschlüssel ist nicht für eine Veröffentlichung gedacht.
 
 ## Vorbereiten
 
@@ -28,8 +29,9 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Bei einem Anruf pausiert sie ebenfalls und geht danach weiter.
 - [ ] App aus der Übersicht wischen und neu öffnen: Titel und Stelle sind noch da.
 
-- [ ] Alben mit mehreren CDs und Sampler erscheinen je einmal, mit allen Titeln in der richtigen Reihenfolge; gleichnamige
-  Alben verschiedener Künstler bleiben getrennt.
+- [ ] Alben mit mehreren CDs und Sampler, die in einem Ordner liegen oder einen Albumkünstler haben, erscheinen je einmal,
+  mit allen Titeln in der richtigen Reihenfolge. Ein Sampler ohne Albumkünstler, der auf Ordner je Interpret verteilt
+  ist, darf geteilt bleiben. Gleichnamige Alben verschiedener Künstler bleiben getrennt.
 - [ ] Update von der vorigen Version: Playlists, Favoriten und Positionen sind noch da.
 - [ ] Mehrere Titel auswählen und zu einer Playlist hinzufügen, dort einen verschieben, einen entfernen und zurückholen.
 - [ ] Ein Hörbuch anfangen, die App beenden: Auf der Startseite geht es unter „Weiterhören“ an derselben Stelle weiter.

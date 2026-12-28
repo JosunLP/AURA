@@ -127,7 +127,11 @@ final class _PlaylistPageState extends ConsumerState<PlaylistPage> {
   void _remove(List<int> before, List<int> after) {
     final repository = ref.read(repositoryProvider);
     _store(after);
-    showMessage(context, AppLocalizations.of(context).removed, undo: () => repository.setPlaylistItems(id, before));
+    showMessage(
+      context,
+      AppLocalizations.of(context).removed,
+      undo: () => repository.undoRemoval(id, before: before, after: after),
+    );
   }
 
   @override

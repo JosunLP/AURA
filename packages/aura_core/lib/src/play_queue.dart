@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'shuffle.dart';
 
 /// One queue slot. [uid] keeps slots apart when the same track is queued twice.
@@ -188,6 +190,20 @@ final class PlaybackSession {
   final QueueRepeat repeat;
 
   Map<String, Object?> toJson() => {'queue': queue.toJson(), 'positionMs': positionMs, 'repeat': repeat.name};
+}
+
+/// [ids] with everything put back that is in [before] but not in [after], as close to its old place as possible.
+List<int> restoreRemoved(List<int> ids, {required List<int> before, required List<int> after}) {
+  final result = [...ids];
+  var kept = 0;
+  for (final (position, id) in before.indexed) {
+    if (kept < after.length && after[kept] == id) {
+      kept++;
+    } else {
+      result.insert(min(position, result.length), id);
+    }
+  }
+  return result;
 }
 
 /// [ids] after the entry shown at [from] has been dragged to [to], where only the entries at [shown] are visible. The

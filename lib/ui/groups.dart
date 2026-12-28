@@ -25,15 +25,14 @@ void openGroup(BuildContext context, MediaGroup group) => openCollection(
   ),
 );
 
-/// The album or artist [item] belongs to, unless its tags do not say.
+/// The album or artist [item] belongs to, if it is known. Files without tags can belong to an album as well.
 MediaGroup? groupOf(WidgetRef ref, MediaItem item, GroupKind kind) {
   if (item.isGuest || item.file.kind == MediaKind.video) return null;
-  if (kind == GroupKind.artist && item.file.kind != MediaKind.music) return null;
-  if ((kind == GroupKind.album ? item.album : item.groupingArtist) == null) return null;
+  if (kind == GroupKind.artist && (item.file.kind != MediaKind.music || item.groupingArtist == null)) return null;
   final groups = ref.read(
     kind == GroupKind.album && item.file.kind != MediaKind.music ? spokenProvider : groupsProvider(kind),
   );
-  return groups.where((group) => group.items.any((other) => other.id == item.id)).firstOrNull;
+  return groups.where((group) => group.name != null && group.items.any((other) => other.id == item.id)).firstOrNull;
 }
 
 /// Tells albums apart that share a title, such as the first ones of some artists.

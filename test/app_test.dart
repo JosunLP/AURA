@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:aura/app_shortcuts.dart';
 import 'package:aura/playback/playback_controller.dart';
 import 'package:aura/providers.dart';
+import 'package:aura/ui/cover_card.dart';
 import 'package:aura/ui/app.dart';
 import 'package:aura/ui/artwork.dart';
 import 'package:aura/ui/media_tile.dart';
@@ -285,6 +286,34 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Weitermachen'));
     await settle(tester);
     expect(app.engine.log.last, startsWith('load Kapitel 2@'));
+  });
+
+  testWidgets('the book heard last comes first, and a chapter heard to its end is finished', (tester) async {
+    await launch(
+      tester,
+      library: [
+        for (final book in ['Buch A', 'Buch B'])
+          for (var i = 1; i <= 2; i++)
+            testFile('$book $i', kind: MediaKind.audiobook, artist: 'Autorin', album: book, minutes: 60),
+      ],
+    );
+    final items = app.container.read(libraryProvider).items;
+    MediaItem named(String title) => items.singleWhere((item) => item.title == title);
+    final playback = app.container.read(playbackProvider.notifier);
+    final other = named('Buch B 1').id;
+    await tester.runAsync(() => app.repository.saveProgress(other, const Duration(minutes: 5)));
+    await settle(tester);
+    await tester.runAsync(() => app.repository.recordPlay(other));
+    await settle(tester);
+    await playback.playItems([named('Buch A 1'), named('Buch A 2')]);
+    await settle(tester);
+    app.engine.finish();
+    await settle(tester);
+    final library = app.container.read(libraryProvider);
+    expect(library.statsOf(named('Buch A 1').id).resumePositionMs, 60 * 60 * 1000);
+    expect(savedStart(named('Buch A 1'), library), Duration.zero);
+    final shelf = tester.widgetList<CoverCard>(find.byType(CoverCard)).map((card) => card.title);
+    expect(shelf.where((title) => title.startsWith('Buch')).take(2), ['Buch A', 'Buch B']);
   });
 
   for (final (size, textScale) in [

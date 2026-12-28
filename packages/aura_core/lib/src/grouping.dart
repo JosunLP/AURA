@@ -34,15 +34,15 @@ int _byYearThenAlbum(MediaItem a, MediaItem b) {
   return album != 0 ? album : _byAlbumOrder(a, b);
 }
 
-/// Whether [next] comes right after [item] on the same album, where the transition is part of the work.
-bool followsOnAlbum(MediaItem item, MediaItem next) {
+/// Whether [next] comes right after [item] on the same album of the [library], where the transition is part of the work.
+bool followsOnAlbum(MediaItem item, MediaItem next, {Iterable<MediaItem> library = const []}) {
   final (track, nextTrack) = (item.file.trackNumber, next.file.trackNumber);
   return track != null &&
       nextTrack == track + 1 &&
       item.album != null &&
       next.album != null &&
       discOf(item) == discOf(next) &&
-      onSameAlbum(item, next);
+      onSameAlbum(item, next, library: library);
 }
 
 List<MediaItem> sortedByTitle(Iterable<MediaItem> items) {

@@ -49,11 +49,16 @@ void main() {
     await repo.addToPlaylist(id, [b, a]);
     expect((await repo.watchPlaylists().first).single.mediaIds, [a, b, a]);
     await repo.setPlaylistItems(id, [b]);
+    await repo.setPlaylistItems(id, [b, a]);
+    await repo.undoRemoval(id, before: [a, b], after: [b]);
+    expect((await repo.watchPlaylists().first).single.mediaIds, [a, b, a], reason: 'what came since stays');
+    await repo.setPlaylistItems(id, [b]);
     await repo.renamePlaylist(id, 'y');
     final list = (await repo.watchPlaylists().first).single;
     expect(list.name, 'y');
     expect(list.mediaIds, [b]);
     await repo.deletePlaylist(id);
+    await repo.undoRemoval(id, before: [a, b], after: [b]);
     expect(await repo.watchPlaylists().first, isEmpty);
   });
 

@@ -219,6 +219,9 @@ final class _Overview extends ConsumerWidget {
   }
 }
 
+/// Later than anything that has been played.
+const _now = 1 << 62;
+
 /// Books and podcasts that have been begun, the last one heard first.
 final class _Begun extends ConsumerWidget {
   const _Begun();
@@ -232,7 +235,11 @@ final class _Begun extends ConsumerWidget {
         if (group.name != null)
           if (resumePoint(group.items, library) case final point?) (group: group, point: point),
     ];
-    int lastPlayed(MediaGroup group) => group.items.map((item) => library.statsOf(item.id).lastPlayedAtMs ?? 0).max;
+    // What is loaded was heard last, but only counts as played once it is left.
+    final current = ref.watch(playbackProvider.select((state) => state.currentId));
+    int lastPlayed(MediaGroup group) => group.items.any((item) => item.id == current)
+        ? _now
+        : group.items.map((item) => library.statsOf(item.id).lastPlayedAtMs ?? 0).max;
     begun.sort((a, b) => lastPlayed(b.group).compareTo(lastPlayed(a.group)));
     return CoverShelf(
       title: l10n.keepListening,

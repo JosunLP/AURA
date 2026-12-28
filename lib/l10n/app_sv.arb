@@ -382,7 +382,7 @@
   "showAsList": "Visa som lista",
   "select": "Välj",
   "selectAll": "Välj alla",
-  "selectedCount": "{count} valda",
+  "selectedCount": "{count, plural, =1{1 vald} other{{count} valda}}",
   "undo": "Ångra",
   "removed": "Borttaget",
   "queued": "{count, plural, =1{1 låt köad} other{{count} låtar köade}}",

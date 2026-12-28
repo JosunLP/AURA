@@ -41,6 +41,9 @@ bool countsAsSkipped(Duration listened, Duration duration) =>
 double sleepFade(Duration remaining, {Duration fade = const Duration(seconds: 20)}) =>
     (remaining.inMilliseconds / fade.inMilliseconds).clamp(0, 1);
 
+/// What to store as the position of a book, podcast or video that has been heard to its end.
+Duration finishedPosition(MediaItem item) => item.file.duration;
+
 /// Where to go on in a book or podcast that has been begun: which of its [items], and how much of the book, or of the
 /// episode, has been heard (0–1). `null` if it has not been begun or is finished.
 ({int index, double progress})? resumePoint(List<MediaItem> items, LibrarySnapshot library) {
@@ -52,9 +55,11 @@ double sleepFade(Duration remaining, {Duration fade = const Duration(seconds: 20
     // Between two files nothing is left to go on with, but the one after the last one heard is next.
     int? last;
     for (final (i, item) in items.indexed) {
-      final playedAt = library.statsOf(item.id).lastPlayedAtMs;
-      if (playedAt == null || startOf(item) > Duration.zero) continue;
-      if (last == null || playedAt >= library.statsOf(items[last].id).lastPlayedAtMs!) last = i;
+      final stats = library.statsOf(item.id);
+      final isFinished = stats.resumePositionMs > 0 && startOf(item) == Duration.zero;
+      if (!isFinished) continue;
+      final lastPlayedAt = last == null ? 0 : library.statsOf(items[last].id).lastPlayedAtMs ?? 0;
+      if ((stats.lastPlayedAtMs ?? 0) >= lastPlayedAt) last = i;
     }
     if (last != null && last + 1 < items.length && last + 1 > index) index = last + 1;
   }
