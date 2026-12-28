@@ -10,6 +10,9 @@ void main() {
       highContrast: true,
       playerLayout: PlayerLayout.driving,
       crossfadeSeconds: 6,
+      songSort: SongSort.added,
+      albumSort: AlbumSort.year,
+      albumGrid: false,
     );
     expect(AppSettings.fromJson(settings.toJson()).toJson(), settings.toJson());
     final broken = AppSettings.fromJson({
@@ -18,6 +21,8 @@ void main() {
       'coverColors': 3,
       'highContrast': 'yes',
       'playerLayout': 'upside down',
+      'songSort': 'upside down',
+      'albumGrid': 1,
     });
     expect(broken.toJson(), const AppSettings().toJson());
     expect(AppSettings.fromJson({'accentHue': 5000}).accentHue, 360);

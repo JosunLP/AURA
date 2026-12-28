@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 
+import 'albums.dart';
 import 'media.dart';
 import 'text_folding.dart';
 
@@ -33,14 +34,15 @@ int _byYearThenAlbum(MediaItem a, MediaItem b) {
   return album != 0 ? album : _byAlbumOrder(a, b);
 }
 
-/// Whether [next] comes right after [item] on the same album, where the transition is part of the work.
-bool followsOnAlbum(MediaItem item, MediaItem next) {
+/// Whether [next] comes right after [item] on the same album of the [library], where the transition is part of the work.
+bool followsOnAlbum(MediaItem item, MediaItem next, {Iterable<MediaItem> library = const []}) {
   final (track, nextTrack) = (item.file.trackNumber, next.file.trackNumber);
   return track != null &&
       nextTrack == track + 1 &&
-      (item.file.discNumber ?? 1) == (next.file.discNumber ?? 1) &&
       item.album != null &&
-      _keyOf(item, GroupKind.album) == _keyOf(next, GroupKind.album);
+      next.album != null &&
+      discOf(item) == discOf(next) &&
+      onSameAlbum(item, next, library: library);
 }
 
 List<MediaItem> sortedByTitle(Iterable<MediaItem> items) {
@@ -52,11 +54,65 @@ List<MediaItem> sortedByTitle(Iterable<MediaItem> items) {
   return [for (final (_, item) in keyed) item];
 }
 
+enum SongSort { title, artist, added, duration }
+
+enum AlbumSort { name, artist, year, added }
+
+/// Songs in the order of [sort]; the newest and the longest come first.
+List<MediaItem> sortSongs(Iterable<MediaItem> items, SongSort sort) {
+  final songs = sortedByTitle(items);
+  switch (sort) {
+    case SongSort.title:
+      break;
+    case SongSort.added:
+      mergeSort(songs, compare: (a, b) => b.addedAtMs.compareTo(a.addedAtMs));
+    case SongSort.duration:
+      mergeSort(songs, compare: (a, b) => b.file.durationMs.compareTo(a.file.durationMs));
+    case SongSort.artist:
+      return [for (final artist in groupItems(songs, GroupKind.artist)) ...artist.items];
+  }
+  return songs;
+}
+
+/// Albums in the order of [sort], the newest first; what lacks the detail comes last.
+List<MediaGroup> sortAlbums(List<MediaGroup> albums, AlbumSort sort) {
+  List<MediaGroup> by<K extends Comparable<K>>(K? Function(MediaGroup) keyOf, {bool descending = false}) {
+    final keyed = [for (final album in albums) (keyOf(album), album)];
+    mergeSort(
+      keyed,
+      compare: (a, b) => switch ((a.$1, b.$1)) {
+        (null, null) => 0,
+        (null, _) => 1,
+        (_, null) => -1,
+        (final a?, final b?) => descending ? b.compareTo(a) : a.compareTo(b),
+      },
+    );
+    return [for (final (_, album) in keyed) album];
+  }
+
+  return switch (sort) {
+    AlbumSort.name => albums,
+    AlbumSort.artist => by<String>((album) => album.subtitle == null ? null : fold(album.subtitle!)),
+    AlbumSort.year => by<num>(
+      (album) => album.items.map((item) => item.file.year).nonNulls.maxOrNull,
+      descending: true,
+    ),
+    AlbumSort.added => by<num>((album) => album.items.map((item) => item.addedAtMs).max, descending: true),
+  };
+}
+
 /// Groups sorted by name; the group without a name comes last.
 List<MediaGroup> groupItems(Iterable<MediaItem> items, GroupKind kind) {
   final groups = [
-    for (final MapEntry(:key, :value) in items.groupListsBy((item) => _keyOf(item, kind)).entries)
-      (fold(_nameOf(value.first, kind) ?? ''), _toGroup(kind, key, value)),
+    if (kind == GroupKind.album)
+      for (final album in findAlbums(items))
+        (
+          fold(album.name ?? ''),
+          MediaGroup(kind: kind, key: album.key, name: album.name, subtitle: album.artist, items: album.items),
+        )
+    else
+      for (final MapEntry(:key, :value) in items.groupListsBy((item) => _keyOf(item, kind)).entries)
+        (fold(_nameOf(value.first, kind) ?? ''), _toGroup(kind, key, value)),
   ];
   groups.sort((a, b) {
     if ((a.$2.name == null) != (b.$2.name == null)) return a.$2.name == null ? 1 : -1;
@@ -67,10 +123,7 @@ List<MediaGroup> groupItems(Iterable<MediaItem> items, GroupKind kind) {
 }
 
 String _keyOf(MediaItem item, GroupKind kind) => switch (kind) {
-  // Without an album-artist tag, tracks of one folder still belong together (samplers, features).
-  GroupKind.album when item.album != null =>
-    '${fold(item.album!)}\u0000${item.file.albumArtist == null ? item.file.folder : fold(item.file.albumArtist!)}',
-  GroupKind.album => '',
+  GroupKind.album => throw UnsupportedError('Takes more than one item to tell'),
   GroupKind.artist => fold(item.groupingArtist ?? ''),
   GroupKind.genre => fold(item.file.genre ?? ''),
   GroupKind.folder => item.file.folder,
@@ -87,22 +140,13 @@ String? _nameOf(MediaItem item, GroupKind kind) => switch (kind) {
 };
 
 MediaGroup _toGroup(GroupKind kind, String key, List<MediaItem> members) {
-  String? artists() {
-    final names = {for (final item in members) ?item.groupingArtist};
-    return names.isEmpty ? null : names.take(3).join(', ');
-  }
-
   return MediaGroup(
     kind: kind,
     key: key,
     name: _nameOf(members.first, kind),
-    subtitle: switch (kind) {
-      GroupKind.album => artists(),
-      GroupKind.folder => key,
-      _ => null,
-    },
+    subtitle: kind == GroupKind.folder ? key : null,
     items: switch (kind) {
-      GroupKind.album => members.sorted(_byAlbumOrder),
+      GroupKind.album => members, // see findAlbums
       GroupKind.artist => members.sorted(_byYearThenAlbum),
       GroupKind.genre => sortedByTitle(members),
       GroupKind.folder => members.sorted((a, b) => a.file.path.compareTo(b.file.path)),

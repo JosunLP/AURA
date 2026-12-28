@@ -376,5 +376,21 @@
   "folderAddHint": "Spelar musik från andra platser, till exempel ett USB-minne, utan att kopiera den",
   "folderRemove": "Ta bort från biblioteket",
   "folderUnavailable": "Kan inte nås just nu",
-  "privacyPolicy": "Integritetspolicy"
+  "privacyPolicy": "Integritetspolicy",
+  "sortDuration": "Längd",
+  "showAsGrid": "Visa som omslag",
+  "showAsList": "Visa som lista",
+  "select": "Välj",
+  "selectAll": "Välj alla",
+  "selectedCount": "{count, plural, =1{1 vald} other{{count} valda}}",
+  "undo": "Ångra",
+  "removed": "Borttaget",
+  "queued": "{count, plural, =1{1 låt köad} other{{count} låtar köade}}",
+  "queueSave": "Spara som spellista",
+  "queueClear": "Ta bort det som kommer sedan",
+  "goToAlbum": "Gå till albumet",
+  "goToArtist": "Gå till artisten",
+  "keepListening": "Fortsätt lyssna",
+  "heard": "{percent} % lyssnat",
+  "disc": "Skiva {number}"
 }

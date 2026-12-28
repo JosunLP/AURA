@@ -125,8 +125,9 @@ jobs:
             echo '**Fingerprint of the signature (SHA-256):**' "\`$fingerprint\`"
             if ! [ -e android/key.properties ]; then
               echo
-              echo 'This version is signed with a key for testing. A later one may have to be installed anew; export a'
-              echo 'backup in the settings before that.'
+              echo 'This version is signed with a key for testing. A later one may have to be installed anew. Before that,'
+              echo 'export the files in your vault, which are deleted with the app, and a backup in the settings. Import'
+              echo 'the backup once the new version has found your music.'
             fi
           } > signature.md
           mv aura-android.cdx.json release/

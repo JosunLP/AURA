@@ -6,8 +6,10 @@ import 'dart:ui' as ui;
 import 'package:aura/app_shortcuts.dart';
 import 'package:aura/playback/playback_controller.dart';
 import 'package:aura/providers.dart';
+import 'package:aura/ui/cover_card.dart';
 import 'package:aura/ui/app.dart';
 import 'package:aura/ui/artwork.dart';
+import 'package:aura/ui/media_tile.dart';
 import 'package:aura/ui/now_playing_page.dart';
 import 'package:aura/ui/sound_pictures.dart';
 import 'package:aura/ui/theme.dart';
@@ -120,6 +122,243 @@ void main() {
     await settle(tester);
     expect(app.container.read(playlistsProvider).value!.single.mediaIds, hasLength(1));
   });
+
+  Future<void> openMenu(WidgetTester tester, String title, String entry) async {
+    await tester.tap(
+      find.descendant(of: find.widgetWithText(MediaTile, title).first, matching: find.byTooltip('Mehr')),
+    );
+    await settle(tester);
+    await tester.ensureVisible(find.text(entry).last);
+    await tester.tap(find.text(entry).last);
+    await settle(tester);
+  }
+
+  List<String> queued() => [
+    for (final entry in app.container.read(playbackProvider).queue.entries)
+      app.container.read(libraryProvider)[entry.mediaId]!.title,
+  ];
+
+  testWidgets('several songs are selected, queued and put into a playlist at once', (tester) async {
+    await launch(tester);
+    await tester.tap(find.text('Bibliothek'));
+    await settle(tester);
+    await tester.tap(find.text('Titel'));
+    await settle(tester);
+    await openMenu(tester, 'Blaue Stunde', 'Auswählen');
+    expect(find.text('1 ausgewählt'), findsOneWidget);
+    await tester.tap(find.text('Zweites Lied'));
+    await settle(tester);
+    expect(find.text('2 ausgewählt'), findsOneWidget);
+    expect(app.engine.log, isEmpty, reason: 'a tap selects instead of playing');
+    await tester.tap(find.byTooltip('Mehr'));
+    await settle(tester);
+    await tester.tap(find.text('Zur Warteschlange'));
+    await settle(tester);
+    expect(queued(), ['Blaue Stunde', 'Zweites Lied']);
+    expect(find.textContaining('ausgewählt'), findsNothing);
+
+    await openMenu(tester, 'Blaue Stunde', 'Auswählen');
+    await tester.tap(find.byTooltip('Alle auswählen'));
+    await settle(tester);
+    expect(find.text('3 ausgewählt'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.textContaining('ausgewählt'), findsNothing, reason: 'going back ends the selection first');
+    expect(find.text('Zweites Lied'), findsOneWidget);
+  });
+
+  testWidgets('the songs of a playlist are moved and removed, and come back', (tester) async {
+    await launch(tester);
+    final songs = app.container.read(songsProvider);
+    final ids = [for (final song in songs) song.id];
+    await tester.runAsync(() => app.repository.createPlaylist('Abends', [...ids, ids.first]));
+    await tester.tap(find.text('Mixe').last);
+    await settle(tester);
+    await tester.tap(find.text('Abends'));
+    await settle(tester);
+    List<int> stored() => app.container.read(playlistsProvider).value!.single.mediaIds;
+    final drag = await tester.startGesture(tester.getCenter(find.byIcon(Icons.drag_handle).first));
+    await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 4; i++) {
+      await drag.moveBy(const Offset(0, 24));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await drag.up();
+    await settle(tester);
+    expect(stored(), [ids[1], ids[0], ids[2], ids[0]]);
+
+    await openMenu(tester, 'Zweites Lied', 'Aus Playlist entfernen');
+    expect(stored(), hasLength(3));
+    await tester.tap(find.text('Rückgängig'));
+    await settle(tester);
+    expect(stored(), [ids[1], ids[0], ids[2], ids[0]]);
+  });
+
+  testWidgets('the queue can be saved, cleared and brought back', (tester) async {
+    await launch(tester);
+    await app.container.read(playbackProvider.notifier).playItems(app.container.read(songsProvider));
+    await settle(tester);
+    await tester.tap(find.byType(ListTile).last); // mini player
+    await settle(tester);
+    await tester.ensureVisible(find.byTooltip('Warteschlange'));
+    await tester.tap(find.byTooltip('Warteschlange'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Folgende Titel entfernen'));
+    await settle(tester);
+    expect(queued(), hasLength(1));
+    await tester.tap(find.text('Rückgängig'));
+    await settle(tester);
+    expect(queued(), hasLength(3));
+    await tester.tap(find.byTooltip('Als Playlist speichern'));
+    await settle(tester);
+    await tester.enterText(find.byType(EditableText), 'Heute');
+    await settle(tester);
+    await tester.tap(find.text('Speichern'));
+    await settle(tester);
+    final saved = await tester.runAsync(() => app.repository.watchPlaylists().first);
+    expect(saved!.single.mediaIds, hasLength(3));
+    expect(app.container.read(playbackProvider).playing, isTrue);
+  });
+
+  testWidgets('search finds albums, artists and playlists as well', (tester) async {
+    await launch(tester);
+    await tester.runAsync(() => app.repository.createPlaylist('Nachtfahrt'));
+    await tester.tap(find.text('Suche'));
+    await settle(tester);
+    await tester.enterText(find.byType(EditableText), 'nacht');
+    await settle(tester);
+    expect(find.text('Alben'), findsOneWidget);
+    expect(find.text('Nachtfahrt'), findsOneWidget);
+    await tester.tap(find.text('Nacht'));
+    await settle(tester);
+    expect(find.text('2 Titel · 6:00'), findsOneWidget);
+    expect(find.text('Müller · 3:00'), findsNWidgets(2));
+
+    // From a song to its artist, whose albums are on the page.
+    await openMenu(tester, 'Blaue Stunde', 'Zum Künstler');
+    expect(find.text('Alben'), findsOneWidget);
+    expect(find.text('Nacht'), findsOneWidget);
+  });
+
+  testWidgets('lists are shown in the chosen order and form', (tester) async {
+    await launch(tester);
+    await tester.tap(find.text('Bibliothek'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Als Liste anzeigen'));
+    await settle(tester);
+    expect(find.text('Müller · 2 Titel'), findsOneWidget);
+    await tester.tap(find.text('Titel'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Sortierung'));
+    await settle(tester);
+    await tester.tap(find.text('Künstler').last, warnIfMissed: false);
+    await settle(tester);
+    double top(String title) => tester.getTopLeft(find.text(title)).dy;
+    expect(top('Zweites Lied'), lessThan(top(files[2].title)));
+    expect(app.container.read(currentSettingsProvider).songSort, SongSort.artist);
+  });
+
+  testWidgets('a book goes on where it was left', (tester) async {
+    await launch(
+      tester,
+      library: [
+        for (var i = 1; i <= 3; i++)
+          testFile('Kapitel $i', kind: MediaKind.audiobook, artist: 'Autorin', album: 'Das Buch', minutes: 60),
+      ],
+    );
+    expect(find.text('Weiterhören'), findsNothing);
+    final second = app.container.read(libraryProvider).items[1];
+    await tester.runAsync(() => app.repository.saveProgress(second.id, const Duration(minutes: 30)));
+    await settle(tester);
+    expect(find.text('Weiterhören'), findsOneWidget);
+    await tester.tap(find.text('Das Buch'));
+    await settle(tester);
+    expect(app.engine.log, ['load Kapitel 2@1800']);
+
+    await tester.tap(find.text('Bibliothek'));
+    await settle(tester);
+    await tester.ensureVisible(find.text('Hörbücher & Podcasts'));
+    await settle(tester);
+    await tester.tap(find.text('Hörbücher & Podcasts'));
+    await settle(tester);
+    await tester.tap(find.text('Das Buch'));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Weitermachen'));
+    await settle(tester);
+    expect(app.engine.log.last, startsWith('load Kapitel 2@'));
+  });
+
+  testWidgets('the book heard last comes first, and a chapter heard to its end is finished', (tester) async {
+    await launch(
+      tester,
+      library: [
+        for (final book in ['Buch A', 'Buch B'])
+          for (var i = 1; i <= 2; i++)
+            testFile('$book $i', kind: MediaKind.audiobook, artist: 'Autorin', album: book, minutes: 60),
+      ],
+    );
+    final items = app.container.read(libraryProvider).items;
+    MediaItem named(String title) => items.singleWhere((item) => item.title == title);
+    final playback = app.container.read(playbackProvider.notifier);
+    final other = named('Buch B 1').id;
+    await tester.runAsync(() => app.repository.saveProgress(other, const Duration(minutes: 5)));
+    await settle(tester);
+    await tester.runAsync(() => app.repository.recordPlay(other));
+    await settle(tester);
+    await playback.playItems([named('Buch A 1'), named('Buch A 2')]);
+    await settle(tester);
+    app.engine.finish();
+    await settle(tester);
+    final library = app.container.read(libraryProvider);
+    expect(library.statsOf(named('Buch A 1').id).resumePositionMs, 60 * 60 * 1000);
+    expect(savedStart(named('Buch A 1'), library), Duration.zero);
+    final shelf = tester.widgetList<CoverCard>(find.byType(CoverCard)).map((card) => card.title);
+    expect(shelf.where((title) => title.startsWith('Buch')).take(2), ['Buch A', 'Buch B']);
+  });
+
+  for (final (size, textScale) in [
+    (const Size(320, 568), 1.0),
+    (const Size(320, 568), 2.0),
+    (const Size(740, 360), 2.0),
+    (const Size(1024, 768), 1.0),
+  ]) {
+    testWidgets('albums, playlists and selections fit $size at text scale $textScale', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await launch(tester, size: size, textScale: textScale);
+      final ids = [for (final song in app.container.read(songsProvider)) song.id];
+      await tester.runAsync(() => app.repository.createPlaylist('Abends', ids));
+      Future<void> check(String reason) async {
+        await settle(tester);
+        expect(tester.takeException(), isNull, reason: reason);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline), reason: reason);
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline), reason: reason);
+        await expectLater(tester, meetsGuideline(textContrastGuideline), reason: reason);
+      }
+
+      await tester.tap(find.text('Bibliothek').last);
+      await check('albums');
+      await tester.ensureVisible(find.text('Titel'));
+      await tester.tap(find.text('Titel'));
+      await check('songs');
+      await tester.ensureVisible(find.byTooltip('Mehr').first);
+      await settle(tester);
+      await tester.tap(find.byTooltip('Mehr').first);
+      await settle(tester);
+      await tester.ensureVisible(find.text('Auswählen'));
+      await settle(tester);
+      await tester.tap(find.text('Auswählen'));
+      await check('selection');
+      await tester.tap(find.text('Mixe').last);
+      await settle(tester);
+      await tester.tap(find.text('Abends'));
+      await check('playlist');
+      await tester.tap(find.text('Suche').last);
+      await settle(tester);
+      await tester.enterText(find.byType(EditableText), 'nacht');
+      await check('search');
+      semantics.dispose();
+    });
+  }
 
   testWidgets('smart playlists come from the visual editor', (tester) async {
     await launch(tester);
@@ -317,6 +556,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.byTooltip('Mehr').first);
     await settle(tester);
+    await tester.ensureVisible(find.text('Angaben bearbeiten'));
     await tester.tap(find.text('Angaben bearbeiten'));
     await settle(tester);
     Finder field(String label) => find.widgetWithText(TextField, label);

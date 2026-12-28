@@ -4,7 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../playback/playback_controller.dart';
 import '../providers.dart';
+import 'cover_card.dart';
+import 'groups.dart';
 import 'media_tile.dart';
+import 'mixes_page.dart';
+import 'track_selection.dart';
 
 final class SearchPage extends ConsumerStatefulWidget {
   const SearchPage({super.key, this.focus});
@@ -16,6 +20,9 @@ final class SearchPage extends ConsumerStatefulWidget {
 }
 
 final class _SearchPageState extends ConsumerState<SearchPage> {
+  /// Songs are what is looked for most; the rest must not push them out of sight.
+  static const _groupLimit = 3;
+
   final _query = TextEditingController();
 
   @override
@@ -29,6 +36,11 @@ final class _SearchPageState extends ConsumerState<SearchPage> {
     final l10n = AppLocalizations.of(context);
     final library = ref.watch(libraryProvider);
     final index = ref.watch(searchIndexProvider).value;
+    final artists = ref.watch(groupSearchProvider(SearchArea.artists)).value;
+    final albums = ref.watch(groupSearchProvider(SearchArea.albums)).value;
+    final spoken = ref.watch(groupSearchProvider(SearchArea.spoken)).value;
+    final playlists = ref.watch(playlistsProvider).value ?? const [];
+    final playlistSearch = ref.watch(playlistSearchProvider);
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 72,
@@ -49,17 +61,51 @@ final class _SearchPageState extends ConsumerState<SearchPage> {
       body: ListenableBuilder(
         listenable: _query,
         builder: (context, _) {
-          final hits = [for (final id in index?.search(_query.text) ?? const <int>[]) ?library[id]];
-          if (hits.isEmpty) {
-            return Center(child: Text(_query.text.trim().isEmpty || index == null ? l10n.searchHint : l10n.noResults));
+          final query = _query.text;
+          final hits = [for (final id in index?.search(query) ?? const <int>[]) ?library[id]];
+          List<Widget> found(GroupSearch? search) => [
+            for (final i in search?.index.search(query, limit: _groupLimit) ?? const <int>[])
+              GroupTile(search!.groups[i]),
+          ];
+          final byId = {for (final playlist in playlists) playlist.id: playlist};
+          final sections = <(String, List<Widget>)>[
+            (l10n.artists, found(artists)),
+            (l10n.albums, found(albums)),
+            (l10n.audiobooks, found(spoken)),
+            (
+              l10n.playlists,
+              [
+                for (final id in playlistSearch.search(query, limit: _groupLimit))
+                  if (byId[id] case final playlist?)
+                    ListTile(
+                      leading: const SizedBox.square(dimension: 48, child: Icon(Icons.queue_music)),
+                      title: Text(playlist.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      subtitle: Text(l10n.songCount(playlist.mediaIds.length)),
+                      onTap: () =>
+                          Navigator.push(context, MaterialPageRoute<void>(builder: (_) => PlaylistPage(playlist.id))),
+                    ),
+              ],
+            ),
+          ].where((section) => section.$2.isNotEmpty).toList();
+          if (hits.isEmpty && sections.isEmpty) {
+            return Center(child: Text(query.trim().isEmpty || index == null ? l10n.searchHint : l10n.noResults));
           }
-          return ListView.builder(
-            itemExtent: tileExtent(context),
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            itemCount: hits.length,
-            itemBuilder: (_, i) => MediaTile(
-              item: hits[i],
-              onTap: () => ref.read(playbackProvider.notifier).playItems(hits, startIndex: i),
+          return TrackSelection(
+            items: hits,
+            child: CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                for (final (title, tiles) in sections) SliverList.list(children: [SectionTitle(title), ...tiles]),
+                if (sections.isNotEmpty && hits.isNotEmpty) SliverToBoxAdapter(child: SectionTitle(l10n.songs)),
+                SliverFixedExtentList.builder(
+                  itemExtent: tileExtent(context),
+                  itemCount: hits.length,
+                  itemBuilder: (_, i) => MediaTile(
+                    item: hits[i],
+                    onTap: () => ref.read(playbackProvider.notifier).playItems(hits, startIndex: i),
+                  ),
+                ),
+              ],
             ),
           );
         },

@@ -1,1 +1,1 @@
-Den första versionen: musik, ljudböcker och video, offline, utan reklam, konto eller spårning.
+Album känns igen över flera skivor, samlingar och ofullständiga taggar. Nytt: omslagsvy och sortering, välj flera låtar, ordna om spellistor, ångra, sök efter album och artister, och ljudböcker som fortsätter där du slutade.

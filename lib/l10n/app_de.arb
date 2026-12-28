@@ -376,5 +376,21 @@
   "folderAddHint": "Spielt Musik von anderen Orten, etwa einem USB-Stick, ohne sie zu kopieren",
   "folderRemove": "Aus der Bibliothek entfernen",
   "folderUnavailable": "Gerade nicht erreichbar",
-  "privacyPolicy": "Datenschutzerklärung"
+  "privacyPolicy": "Datenschutzerklärung",
+  "sortDuration": "Länge",
+  "showAsGrid": "Als Cover anzeigen",
+  "showAsList": "Als Liste anzeigen",
+  "select": "Auswählen",
+  "selectAll": "Alle auswählen",
+  "selectedCount": "{count} ausgewählt",
+  "undo": "Rückgängig",
+  "removed": "Entfernt",
+  "queued": "{count, plural, =1{1 Titel eingereiht} other{{count} Titel eingereiht}}",
+  "queueSave": "Als Playlist speichern",
+  "queueClear": "Folgende Titel entfernen",
+  "goToAlbum": "Zum Album",
+  "goToArtist": "Zum Künstler",
+  "keepListening": "Weiterhören",
+  "heard": "{percent} % gehört",
+  "disc": "CD {number}"
 }

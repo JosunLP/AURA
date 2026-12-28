@@ -5,11 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../playback/playback_controller.dart';
 import '../providers.dart';
-import 'artwork.dart';
-import 'collection_page.dart';
+import 'groups.dart';
 import 'home_page.dart';
 import 'media_tile.dart';
 import 'now_playing_page.dart';
+import 'track_selection.dart';
 
 final class LibraryPage extends ConsumerWidget {
   const LibraryPage({super.key});
@@ -19,7 +19,7 @@ final class LibraryPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final simple = ref.watch(currentSettingsProvider.select((s) => s.uiMode == UiMode.simple));
     final tabs = <(String, Widget)>[
-      (l10n.albums, const _GroupList(GroupKind.album)),
+      (l10n.albums, const _AlbumList()),
       (l10n.artists, const _GroupList(GroupKind.artist)),
       (l10n.songs, const _SongList()),
       (l10n.audiobooks, const _SpokenList()),
@@ -60,10 +60,11 @@ final class _SongList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final songs = ref.watch(songsProvider);
+    final songs = ref.watch(sortedSongsProvider);
+    final sort = ref.watch(currentSettingsProvider.select((s) => s.songSort));
     final player = ref.read(playbackProvider.notifier);
     if (songs.isEmpty) return Center(child: Text(l10n.emptyList));
-    return Scrollbar(
+    final list = Scrollbar(
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
@@ -72,6 +73,16 @@ final class _SongList extends ConsumerWidget {
               title: Text(l10n.shuffleSmart),
               subtitle: Text(l10n.songCount(songs.length)),
               onTap: () => player.playItems(songs, shuffle: ShuffleMode.smart),
+              trailing: _SortButton(
+                value: sort,
+                labels: {
+                  SongSort.title: l10n.sortTitle,
+                  SongSort.artist: l10n.tagArtist,
+                  SongSort.added: l10n.sortRecentlyAdded,
+                  SongSort.duration: l10n.sortDuration,
+                },
+                onSelected: (sort) => ref.read(repositoryProvider).updateSettings((s) => s.copyWith(songSort: sort)),
+              ),
             ),
           ),
           SliverFixedExtentList.builder(
@@ -85,6 +96,79 @@ final class _SongList extends ConsumerWidget {
         ],
       ),
     );
+    return TrackSelection(items: songs, child: list);
+  }
+}
+
+final class _SortButton<T> extends StatelessWidget {
+  const _SortButton({required this.value, required this.labels, required this.onSelected});
+
+  final T value;
+  final Map<T, String> labels;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<T>(
+    icon: const Icon(Icons.sort),
+    tooltip: AppLocalizations.of(context).sortBy,
+    onSelected: onSelected,
+    itemBuilder: (_) => [
+      for (final MapEntry(:key, value: label) in labels.entries)
+        CheckedPopupMenuItem(value: key, checked: key == value, child: Text(label)),
+    ],
+  );
+}
+
+final class _AlbumList extends ConsumerWidget {
+  const _AlbumList();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final albums = ref.watch(sortedAlbumsProvider);
+    final (sort, grid) = ref.watch(currentSettingsProvider.select((s) => (s.albumSort, s.albumGrid)));
+    final repository = ref.read(repositoryProvider);
+    if (albums.isEmpty) return Center(child: Text(l10n.emptyList));
+    final labels = {
+      AlbumSort.name: l10n.tagAlbum,
+      AlbumSort.artist: l10n.tagArtist,
+      AlbumSort.year: l10n.tagYear,
+      AlbumSort.added: l10n.sortRecentlyAdded,
+    };
+    return Scrollbar(
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+              child: Row(
+                children: [
+                  Expanded(child: Text(labels[sort]!, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  _SortButton(
+                    value: sort,
+                    labels: labels,
+                    onSelected: (sort) => repository.updateSettings((s) => s.copyWith(albumSort: sort)),
+                  ),
+                  IconButton(
+                    icon: Icon(grid ? Icons.view_list : Icons.grid_view),
+                    tooltip: grid ? l10n.showAsList : l10n.showAsGrid,
+                    onPressed: () => repository.updateSettings((s) => s.copyWith(albumGrid: !grid)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (grid)
+            SliverGroupGrid(albums)
+          else
+            SliverFixedExtentList.builder(
+              itemExtent: tileExtent(context),
+              itemCount: albums.length,
+              itemBuilder: (_, i) => GroupTile(albums[i]),
+            ),
+        ],
+      ),
+    );
   }
 }
 
@@ -94,16 +178,14 @@ final class _GroupList extends ConsumerWidget {
   final GroupKind kind;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      _Groups(ref.watch(groupsProvider(kind)), find: (ref) => ref.watch(groupsProvider(kind)));
+  Widget build(BuildContext context, WidgetRef ref) => _Groups(ref.watch(groupsProvider(kind)));
 }
 
 final class _SpokenList extends ConsumerWidget {
   const _SpokenList();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      _Groups(ref.watch(spokenProvider), find: (ref) => ref.watch(spokenProvider));
+  Widget build(BuildContext context, WidgetRef ref) => _Groups(ref.watch(spokenProvider));
 }
 
 final class _VideoList extends ConsumerWidget {
@@ -156,44 +238,18 @@ final class _VideoList extends ConsumerWidget {
 }
 
 final class _Groups extends StatelessWidget {
-  const _Groups(this.groups, {required this.find});
+  const _Groups(this.groups);
 
   final List<MediaGroup> groups;
-  final List<MediaGroup> Function(WidgetRef ref) find;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    if (groups.isEmpty) return Center(child: Text(l10n.emptyList));
-    return Scrollbar(
-      child: ListView.builder(
-        itemExtent: tileExtent(context),
-        itemCount: groups.length,
-        itemBuilder: (_, i) {
-          final group = groups[i];
-          final name = group.name ?? l10n.unknown;
-          return ListTile(
-            leading: group.kind == GroupKind.folder
-                ? const SizedBox.square(dimension: 48, child: Icon(Icons.folder_outlined))
-                : Artwork(group.items.first, size: 48, radius: group.kind == GroupKind.artist ? 24 : 8),
-            title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(
-              [?group.subtitle, l10n.songCount(group.items.length)].join(' · '),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            onTap: () => openCollection(
-              context,
-              CollectionPage(
-                title: name,
-                subtitle: group.subtitle,
-                canEdit: group.kind == GroupKind.album && group.name != null,
-                items: (ref) => find(ref).where((other) => other.key == group.key).firstOrNull?.items ?? const [],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) => groups.isEmpty
+      ? Center(child: Text(AppLocalizations.of(context).emptyList))
+      : Scrollbar(
+          child: ListView.builder(
+            itemExtent: tileExtent(context),
+            itemCount: groups.length,
+            itemBuilder: (_, i) => GroupTile(groups[i]),
+          ),
+        );
 }

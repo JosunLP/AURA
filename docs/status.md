@@ -11,7 +11,8 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 4 | Equalizer mit 10 Bändern und Presets, mit 31 Bändern und parametrisch (Expertenmodus), automatische Pegelkorrektur, Balance, Mono, eigener Klang je Kopfhörer oder Lautsprecher, Anzeige des tatsächlichen Audiopfads |
 | 5 | Videos (MP4, MKV, MOV, WebM, AVI, MPEG, TS, FLV) in derselben Warteschlange wie Musik, mit Ton im Hintergrund, Fortsetzen, Kapiteln, mehreren Ton- und Untertitelspuren, Untertiteln aus Dateien, Verzögerung für beide, Zoom, Drehen, Bildschirmsperre, Bild im Bild (Android) und Gesten, die sich abschalten lassen |
 | 6 | Inkrementeller Scan mit Erkennung verschobener Dateien, Alben, Künstler, Genres, Ordner, Hörbücher und Podcasts, Tag-Editor für MP3, FLAC, M4A/M4B, Ogg Vorbis, Opus, WAV und AIFF (einzeln und je Album, mit Cover), Liste doppelter Titel, Löschen von Dateien nach Rückfrage |
-| 7 | Fehlertolerante Suche, eigene und intelligente Playlists mit visuellem Regel-Editor, automatische Mixe |
+| 6 | Albumerkennung über mehrere CDs, Sampler, uneinheitliche und fehlende Tags hinweg; Sortierung, Cover-Raster, Mehrfachauswahl, Alben auf der Seite des Künstlers |
+| 7 | Fehlertolerante Suche nach Titeln, Alben, Künstlern und Playlists, eigene Playlists mit freier Reihenfolge und intelligente mit visuellem Regel-Editor, automatische Mixe |
 | – | Deutsch, Englisch und Schwedisch; Englisch für alle anderen Gerätesprachen; Sprachwahl in der App |
 | 8–10 | Themes Hell, Dunkel, AMOLED, hoher Kontrast (auch über die Systemeinstellung), fünf Akzentfarben und eine frei wählbare, Player in den Farben des Covers; Navigation, Mini-Player, Now Playing in acht Ansichten (Klassisch, Großes Cover, Kompakt, Wellenform, Audiophil, Retro, Minimalistisch, Unterwegs mit großen Tasten), abschaltbarer Visualizer, Quer- und Tablet-Layout |
 | 7, 16 | Lokale Klanganalyse auf Wunsch: Tempo, ähnliche Titel; keine Arbeit im Hintergrund, nichts verlässt das Gerät |
@@ -25,13 +26,13 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 13 | App-Sperre mit Gesicht, Fingerabdruck oder Gerätecode, verdeckte Vorschau im App-Umschalter, Tresor mit verschlüsselten Kopien samt Import und Export |
 | 13 | Privater Modus, Verlauf löschen, minimale Berechtigungen; Verbindungen nur zu Servern, die jemand selbst eingerichtet hat |
 | 13 | SBOM, Prüfsummen und Herkunftsnachweis je Release, Datenschutzerklärung in der App |
-| 20 | Fortschritt je Datei, Rücksprung nach Pausen, 15 s zurück / 30 s vor, echte Restzeit |
+| 20 | Fortschritt je Datei, Rücksprung nach Pausen, angefangene Hörbücher auf der Startseite, 15 s zurück / 30 s vor, echte Restzeit |
 | 22 | Eigene Server über WebDAV (Nextcloud, NAS) und SMB 2 (Windows-Freigaben): durchsuchen, abspielen, auf das Gerät laden; Synchronisation von Favoriten, Bewertungen, Playlists, Lesezeichen, Verlauf, Positionen und Einstellungen über eine Datei auf dem eigenen Server |
 | 22 | Export und Import von Playlists, Lesezeichen, Favoriten, Verlauf und Einstellungen |
 
 ## Offen
 
-- **Vor 1.0.0:** Test auf echten Geräten (Akku, Bluetooth, Unterbrechungen, Speicher), eigener Signaturschlüssel;
+- **Vor 1.1.0:** Test auf echten Geräten (Akku, Bluetooth, Unterbrechungen, Speicher), eigener Signaturschlüssel;
   siehe [release.md](release.md).
 - **Wiedergabe:** CUE-Dateien neben der Musik ab Android 10; das System zeigt sie Apps nicht, dort wirken nur eingebettete Cuesheets (FLAC, Ogg). Stille zu überspringen ist mit den fertigen Bibliotheken von media_kit nicht möglich: Sie enthalten
   für Android und iOS von den Klangfiltern aus FFmpeg nur `equalizer`. Nötig wäre ein eigener Build von libmpv.

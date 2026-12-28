@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'shuffle.dart';
 
 /// One queue slot. [uid] keeps slots apart when the same track is queued twice.
@@ -123,6 +125,28 @@ final class PlayQueue {
     );
   }
 
+  /// Removes everything after the current entry.
+  PlayQueue clearUpcoming() {
+    if (index + 1 >= entries.length) return this;
+    final kept = entries.sublist(0, index + 1);
+    final uids = {for (final entry in kept) entry.uid};
+    return _copy(
+      entries: kept,
+      original: [
+        for (final entry in _original)
+          if (uids.contains(entry.uid)) entry,
+      ],
+    );
+  }
+
+  /// Takes back the change that made [after] of [before], wherever playback is by now. Does nothing if the queue has
+  /// been changed again since.
+  PlayQueue undo({required PlayQueue before, required PlayQueue after}) {
+    if (!identical(entries, after.entries)) return this;
+    final at = before.entries.indexWhere((entry) => entry.uid == current?.uid);
+    return at < 0 ? this : before._copy(index: at);
+  }
+
   /// Moves an entry so that it ends up at index [to].
   PlayQueue move(int from, int to) {
     if (from == to || from < 0 || to < 0 || from >= entries.length || to >= entries.length) return this;
@@ -166,4 +190,31 @@ final class PlaybackSession {
   final QueueRepeat repeat;
 
   Map<String, Object?> toJson() => {'queue': queue.toJson(), 'positionMs': positionMs, 'repeat': repeat.name};
+}
+
+/// [ids] with everything put back that is in [before] but not in [after], as close to its old place as possible.
+List<int> restoreRemoved(List<int> ids, {required List<int> before, required List<int> after}) {
+  final result = [...ids];
+  var kept = 0;
+  for (final (position, id) in before.indexed) {
+    if (kept < after.length && after[kept] == id) {
+      kept++;
+    } else {
+      result.insert(min(position, result.length), id);
+    }
+  }
+  return result;
+}
+
+/// [ids] after the entry shown at [from] has been dragged to [to], where only the entries at [shown] are visible. The
+/// others stay in the list.
+List<int> moveShown(List<int> ids, List<int> shown, int from, int to) {
+  final result = [...ids];
+  final moved = result.removeAt(shown[from]);
+  final others = [
+    for (final position in shown)
+      if (position != shown[from]) position > shown[from] ? position - 1 : position,
+  ];
+  result.insert(to < others.length ? others[to] : (others.lastOrNull ?? -1) + 1, moved);
+  return result;
 }

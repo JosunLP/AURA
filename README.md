@@ -5,7 +5,7 @@ Konto, ohne Tracker. Er arbeitet offline und verbindet sich nur mit Servern, die
 
 ## Stand
 
-Version 1.0.0 ist in Vorbereitung; [CHANGELOG.md](CHANGELOG.md) nennt ihren Umfang. [docs/status.md](docs/status.md)
+Version 1.0.0 ist erschienen, 1.1.0 in Vorbereitung; [CHANGELOG.md](CHANGELOG.md) nennt den Umfang. [docs/status.md](docs/status.md)
 zeigt, was vom Projektplan umgesetzt ist und was noch fehlt, [docs/release.md](docs/release.md), wie veröffentlicht wird.
 
 ## Aufbau

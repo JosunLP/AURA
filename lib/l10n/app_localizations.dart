@@ -2351,6 +2351,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy policy'**
   String get privacyPolicy;
+
+  /// No description provided for @sortDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get sortDuration;
+
+  /// No description provided for @showAsGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as covers'**
+  String get showAsGrid;
+
+  /// No description provided for @showAsList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as list'**
+  String get showAsList;
+
+  /// No description provided for @select.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get select;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selectedCount(int count);
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get removed;
+
+  /// No description provided for @queued.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song queued} other{{count} songs queued}}'**
+  String queued(int count);
+
+  /// No description provided for @queueSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as playlist'**
+  String get queueSave;
+
+  /// No description provided for @queueClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear what comes next'**
+  String get queueClear;
+
+  /// No description provided for @goToAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to album'**
+  String get goToAlbum;
+
+  /// No description provided for @goToArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to artist'**
+  String get goToArtist;
+
+  /// No description provided for @keepListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep listening'**
+  String get keepListening;
+
+  /// No description provided for @heard.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} % heard'**
+  String heard(int percent);
+
+  /// No description provided for @disc.
+  ///
+  /// In en, this message translates to:
+  /// **'Disc {number}'**
+  String disc(int number);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

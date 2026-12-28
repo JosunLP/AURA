@@ -1,4 +1,5 @@
 import 'equalizer.dart';
+import 'grouping.dart';
 import 'shuffle.dart';
 
 enum AppTheme { system, light, dark, amoled }
@@ -70,6 +71,9 @@ final class AppSettings {
     this.shuffleWeights = const ShuffleWeights(),
     this.rewindAfterPause = true,
     this.crossfadeSeconds = 0,
+    this.songSort = SongSort.title,
+    this.albumSort = AlbumSort.name,
+    this.albumGrid = true,
   });
 
   factory AppSettings.fromJson(Map<String, Object?> json) {
@@ -111,6 +115,9 @@ final class AppSettings {
       shuffleWeights: read('shuffleWeights', defaults.shuffleWeights, ShuffleWeights.fromJson),
       rewindAfterPause: read('rewindAfterPause', defaults.rewindAfterPause, (bool value) => value),
       crossfadeSeconds: read('crossfadeSeconds', defaults.crossfadeSeconds, (int value) => value.clamp(0, 12)),
+      songSort: read('songSort', defaults.songSort, SongSort.values.byName),
+      albumSort: read('albumSort', defaults.albumSort, AlbumSort.values.byName),
+      albumGrid: read('albumGrid', defaults.albumGrid, (bool value) => value),
     );
   }
 
@@ -149,6 +156,11 @@ final class AppSettings {
 
   /// Overlap between songs; 0 for none.
   final int crossfadeSeconds;
+  final SongSort songSort;
+  final AlbumSort albumSort;
+
+  /// Whether albums are shown as large covers rather than as a list.
+  final bool albumGrid;
 
   /// The settings that apply to [device], which are the general ones if it has none of its own.
   SoundSettings soundOf(String? device) =>
@@ -188,6 +200,9 @@ final class AppSettings {
     ShuffleWeights? shuffleWeights,
     bool? rewindAfterPause,
     int? crossfadeSeconds,
+    SongSort? songSort,
+    AlbumSort? albumSort,
+    bool? albumGrid,
   }) => AppSettings(
     language: language ?? this.language,
     theme: theme ?? this.theme,
@@ -210,6 +225,9 @@ final class AppSettings {
     shuffleWeights: shuffleWeights ?? this.shuffleWeights,
     rewindAfterPause: rewindAfterPause ?? this.rewindAfterPause,
     crossfadeSeconds: crossfadeSeconds ?? this.crossfadeSeconds,
+    songSort: songSort ?? this.songSort,
+    albumSort: albumSort ?? this.albumSort,
+    albumGrid: albumGrid ?? this.albumGrid,
   );
 
   Map<String, Object?> toJson() => {
@@ -234,5 +252,8 @@ final class AppSettings {
     'shuffleWeights': shuffleWeights.toJson(),
     'rewindAfterPause': rewindAfterPause,
     'crossfadeSeconds': crossfadeSeconds,
+    'songSort': songSort.name,
+    'albumSort': albumSort.name,
+    'albumGrid': albumGrid,
   };
 }

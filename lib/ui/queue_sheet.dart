@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../playback/playback_controller.dart';
 import '../providers.dart';
+import 'dialogs.dart';
 import 'format.dart';
 import 'media_tile.dart';
 
@@ -15,7 +16,10 @@ Future<void> showQueue(BuildContext context) => showModalBottomSheet<void>(
     expand: false,
     initialChildSize: 0.7,
     maxChildSize: 0.95,
-    builder: (_, scroll) => _Queue(scroll),
+    // Messages of the page below would be hidden behind this sheet.
+    builder: (_, scroll) => ScaffoldMessenger(
+      child: Scaffold(backgroundColor: Colors.transparent, body: _Queue(scroll)),
+    ),
   ),
 );
 
@@ -32,9 +36,48 @@ final class _Queue extends ConsumerWidget {
     final player = ref.read(playbackProvider.notifier);
     // What has been played is history; the sheet starts at the current track.
     final offset = queue.index;
+    final savable = [
+      for (final entry in queue.entries)
+        if (entry.mediaId >= 0) entry.mediaId,
+    ];
     return Column(
       children: [
-        Semantics(header: true, child: Text(l10n.queue, style: Theme.of(context).textTheme.titleLarge)),
+        Row(
+          children: [
+            const SizedBox(width: 24),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.queue,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.playlist_add),
+              tooltip: l10n.queueSave,
+              onPressed: savable.isEmpty
+                  ? null
+                  : () async {
+                      final name = await askForName(context, title: l10n.queueSave, action: l10n.save);
+                      if (name == null) return;
+                      await ref.read(repositoryProvider).createPlaylist(name, savable);
+                      if (context.mounted) showMessage(context, l10n.addedTo(name));
+                    },
+            ),
+            IconButton(
+              icon: const Icon(Icons.clear_all),
+              tooltip: l10n.queueClear,
+              onPressed: offset + 1 >= queue.entries.length
+                  ? null
+                  : () => showMessage(context, l10n.removed, undo: player.clearUpcoming()),
+            ),
+            const SizedBox(width: 12),
+          ],
+        ),
         const SizedBox(height: 8),
         Expanded(
           child: ReorderableListView.builder(
@@ -54,7 +97,7 @@ final class _Queue extends ConsumerWidget {
                     : IconButton(
                         icon: const Icon(Icons.close),
                         tooltip: l10n.removeFromQueue,
-                        onPressed: () => player.removeFromQueue(entry.uid),
+                        onPressed: () => showMessage(context, l10n.removed, undo: player.removeFromQueue(entry.uid)),
                       ),
                 title: Text(item?.title ?? l10n.unknown, maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: item == null

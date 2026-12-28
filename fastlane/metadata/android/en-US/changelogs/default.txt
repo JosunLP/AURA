@@ -1,1 +1,1 @@
-The first version: music, audiobooks and videos, offline, without ads, account or tracking.
+Albums are recognised across several discs, samplers and incomplete tags. New: covers and sorting, selecting several songs, rearranging playlists, undo, search for albums and artists, and audiobooks that go on where you left them.

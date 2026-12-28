@@ -159,6 +159,12 @@ final class LibraryRepository {
   Future<void> setFavorite(int id, bool favorite) =>
       _updateStats(id, MediaStatsTableCompanion(favorite: Value(favorite)));
 
+  Future<void> setFavorites(Iterable<int> ids, bool favorite) => _db.transaction(() async {
+    for (final id in ids) {
+      await setFavorite(id, favorite);
+    }
+  });
+
   Future<void> setRating(int id, int rating) =>
       _updateStats(id, MediaStatsTableCompanion(rating: Value(rating.clamp(0, 5))));
 
@@ -258,6 +264,17 @@ final class LibraryRepository {
   Future<void> setPlaylistItems(int id, List<int> mediaIds) => _db.transaction(() async {
     await (_db.delete(_db.playlistItems)..where((t) => t.playlistId.equals(id))).go();
     await _append(id, 0, mediaIds);
+  });
+
+  /// Takes back that [before] became [after], and keeps what has been changed since.
+  Future<void> undoRemoval(int id, {required List<int> before, required List<int> after}) => _db.transaction(() async {
+    if (await (_db.select(_db.playlists)..where((t) => t.id.equals(id))).getSingleOrNull() == null) return;
+    final rows =
+        await (_db.select(_db.playlistItems)
+              ..where((t) => t.playlistId.equals(id))
+              ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+            .get();
+    await setPlaylistItems(id, restoreRemoved([for (final row in rows) row.mediaId], before: before, after: after));
   });
 
   Future<void> _append(int playlistId, int start, List<int> mediaIds) => _db.batch(

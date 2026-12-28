@@ -1249,4 +1249,66 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'Datenschutzerklärung';
+
+  @override
+  String get sortDuration => 'Länge';
+
+  @override
+  String get showAsGrid => 'Als Cover anzeigen';
+
+  @override
+  String get showAsList => 'Als Liste anzeigen';
+
+  @override
+  String get select => 'Auswählen';
+
+  @override
+  String get selectAll => 'Alle auswählen';
+
+  @override
+  String selectedCount(int count) {
+    return '$count ausgewählt';
+  }
+
+  @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get removed => 'Entfernt';
+
+  @override
+  String queued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel eingereiht',
+      one: '1 Titel eingereiht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueSave => 'Als Playlist speichern';
+
+  @override
+  String get queueClear => 'Folgende Titel entfernen';
+
+  @override
+  String get goToAlbum => 'Zum Album';
+
+  @override
+  String get goToArtist => 'Zum Künstler';
+
+  @override
+  String get keepListening => 'Weiterhören';
+
+  @override
+  String heard(int percent) {
+    return '$percent % gehört';
+  }
+
+  @override
+  String disc(int number) {
+    return 'CD $number';
+  }
 }

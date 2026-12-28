@@ -1245,4 +1245,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get sortDuration => 'Length';
+
+  @override
+  String get showAsGrid => 'Show as covers';
+
+  @override
+  String get showAsList => 'Show as list';
+
+  @override
+  String get select => 'Select';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get removed => 'Removed';
+
+  @override
+  String queued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs queued',
+      one: '1 song queued',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueSave => 'Save as playlist';
+
+  @override
+  String get queueClear => 'Clear what comes next';
+
+  @override
+  String get goToAlbum => 'Go to album';
+
+  @override
+  String get goToArtist => 'Go to artist';
+
+  @override
+  String get keepListening => 'Keep listening';
+
+  @override
+  String heard(int percent) {
+    return '$percent % heard';
+  }
+
+  @override
+  String disc(int number) {
+    return 'Disc $number';
+  }
 }

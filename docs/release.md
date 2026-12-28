@@ -18,9 +18,9 @@ Pull Requests, die daran etwas ändern, probieren denselben Weg ohne Veröffentl
 1. Version in `pubspec.yaml` und `lib/version.dart` setzen, Abschnitt in `CHANGELOG.md` und
    `fastlane/metadata/android/*/changelogs/default.txt` schreiben. Ein Test vergleicht die Versionen. Die Build-Nummer
    vergibt die Pipeline.
-2. Mergen, dann als Beta markieren: `git tag v1.0.0-beta.1 && git push origin v1.0.0-beta.1`.
+2. Mergen, dann als Beta markieren: `git tag v1.1.0-beta.1 && git push origin v1.1.0-beta.1`.
 3. [geraetetest.md](geraetetest.md) mit den Paketen aus diesem Release durchgehen.
-4. `git tag v1.0.0 && git push origin v1.0.0`.
+4. `git tag v1.1.0 && git push origin v1.1.0`.
 
 ## Signatur unter Android
 
@@ -29,7 +29,15 @@ bestätigt, gibt es nicht; jeder selbst erzeugte genügt.
 
 **Ohne eigenen Schlüssel** signiert die Pipeline mit dem Testschlüssel. Das läuft ohne Einrichtung, aber der Schlüssel liegt
 nur im Cache von GitHub, das ihn nach sieben Tagen ohne Nutzung löscht. Danach entsteht ein neuer, und niemand kann mehr
-aktualisieren, ohne die App vorher zu deinstallieren. Für eine Beta reicht das, für 1.0.0 nicht.
+aktualisieren, ohne die App vorher zu deinstallieren. Für eine Beta reicht das, auf Dauer nicht.
+
+1.0.0 trägt noch den Testschlüssel. Der Wechsel auf einen eigenen verlangt daher einmal eine Neuinstallation. Je
+früher er geschieht, desto weniger Menschen betrifft das. Dabei gilt diese Reihenfolge:
+
+1. Dateien aus dem Tresor einzeln exportieren. Die Sicherung enthält sie **nicht**, und Android löscht sie mit der App.
+2. In den Einstellungen eine Sicherung exportieren.
+3. App deinstallieren, neue Version installieren und die Bibliothek einlesen lassen.
+4. Erst dann die Sicherung importieren: Angaben zu Dateien, die noch nicht in der Bibliothek sind, überspringt sie.
 
 **Mit eigenem Schlüssel** bleiben Updates möglich. Einmal auf dem eigenen Rechner:
 

@@ -2,6 +2,19 @@
 
 Every release has a section here, which becomes its text on GitHub. Versions follow [semver](https://semver.org).
 
+## 1.1.0
+
+Albums as you know them, and a library that is easier to handle.
+
+- **Albums** are recognised across several discs, samplers, inconsistent tags and numbered folders without any tags.
+  Albums that only share a title stay apart. Your files are not changed.
+- **Browsing:** albums as covers or as a list, songs and albums in the order you like, albums on the page of their artist,
+  and the way from a song to its album and artist
+- **Several songs at once:** select them, or take whole albums, to queue them or add them to a playlist
+- **Playlists and queue:** rearrange playlists, take back what you removed, save the queue as a playlist or clear it
+- **Search** finds albums, artists, audiobooks and playlists as well
+- **Audiobooks** you have begun are on the start page and go on where you left them, instead of at the first chapter
+
 ## 1.0.0
 
 The first version.
