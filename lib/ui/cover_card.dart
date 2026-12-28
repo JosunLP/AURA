@@ -1,4 +1,3 @@
-import 'package:aura_core/aura_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -11,29 +10,34 @@ double coverCardHeight(BuildContext context, double width) => width + 12 + Media
 final class CoverCard extends StatelessWidget {
   const CoverCard({
     super.key,
-    required this.item,
+    required this.cover,
     required this.title,
     required this.subtitle,
     this.progress,
     required this.onTap,
+    this.onLongPress,
   });
 
-  /// Whose cover is shown.
-  final MediaItem item;
+  static const radius = 12.0;
+
+  /// Usually an [Artwork] with [radius].
+  final Widget cover;
   final String title;
   final String subtitle;
 
   /// How much has been heard (0–1), if that matters.
   final double? progress;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final heard = progress;
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(radius),
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -42,7 +46,7 @@ final class CoverCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Artwork(item, radius: 12),
+                cover,
                 if (heard != null)
                   Align(
                     alignment: Alignment.bottomCenter,

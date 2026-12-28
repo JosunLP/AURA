@@ -392,5 +392,15 @@
   "goToArtist": "Zum Künstler",
   "keepListening": "Weiterhören",
   "heard": "{percent} % gehört",
-  "disc": "CD {number}"
+  "disc": "CD {number}",
+  "shuffleAll": "Alles zufällig",
+  "sleepEndOfChapter": "Ende des Kapitels",
+  "sleepExtend": "{count} Minuten länger",
+  "statistics": "Hörstatistik",
+  "statisticsPlays": "Wiedergaben",
+  "statisticsTime": "Hörzeit, ungefähr",
+  "statisticsEmpty": "Hör erst einmal etwas. Dann steht hier, was du am meisten spielst.",
+  "statisticsHint": "Nur AURA zählt mit. Die Zahlen gehen höchstens an deine eigenen Server.",
+  "playedTimes": "{count, plural, =1{1-mal gespielt} other{{count}-mal gespielt}}",
+  "hoursMinutes": "{hours} Std. {minutes} Min."
 }

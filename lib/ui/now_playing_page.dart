@@ -22,6 +22,7 @@ import 'marks_sheet.dart';
 import 'media_tile.dart';
 import 'queue_sheet.dart';
 import 'sound_pictures.dart';
+import 'swipe.dart';
 import 'theme.dart';
 import 'tracks_sheet.dart';
 
@@ -159,11 +160,12 @@ final class _WithCover extends StatelessWidget {
             ],
           )
         : Center(child: AspectRatio(aspectRatio: 1, child: Artwork(item, radius: 20)));
+    final swipeable = _SwipeableCover(item, child: cover);
     final controls = SingleChildScrollView(child: _Controls(item));
     final content = landscape
         ? Row(
             children: [
-              Expanded(child: cover),
+              Expanded(child: swipeable),
               const SizedBox(width: 24),
               Expanded(
                 child: large
@@ -180,7 +182,7 @@ final class _WithCover extends StatelessWidget {
         : LayoutBuilder(
             builder: (context, constraints) => Column(
               children: [
-                Expanded(child: cover),
+                Expanded(child: swipeable),
                 const SizedBox(height: 16),
                 ConstrainedBox(
                   constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.8),
@@ -194,6 +196,27 @@ final class _WithCover extends StatelessWidget {
         : SafeArea(
             child: Padding(padding: _margin, child: content),
           );
+  }
+}
+
+/// Sideways to other songs, down to close the player.
+final class _SwipeableCover extends ConsumerWidget {
+  const _SwipeableCover(this.item, {required this.child});
+
+  final MediaItem item;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final player = ref.read(playbackProvider.notifier);
+    // In a book, a careless swipe would lose the place.
+    final skips = item.file.kind == MediaKind.music;
+    return Swipeable(
+      onLeft: skips ? player.next : null,
+      onRight: skips ? player.previous : null,
+      onDown: () => Navigator.maybePop(context),
+      child: child,
+    );
   }
 }
 
@@ -229,7 +252,7 @@ final class _WithPicture extends StatelessWidget {
           final scrolling = SingleChildScrollView(padding: _margin, child: controls);
           final image = ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 320, maxWidth: 320),
-            child: AspectRatio(aspectRatio: 1, child: Artwork(item, radius: 20)),
+            child: _SwipeableCover(item, child: AspectRatio(aspectRatio: 1, child: Artwork(item, radius: 20))),
           );
           if (!cover) return Center(child: scrolling);
           return wide
@@ -798,17 +821,23 @@ Future<void> _chooseSleep(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
   final player = ref.read(playbackProvider.notifier);
   final state = ref.read(playbackProvider);
-  // Minutes; 0 switches off, -1 waits for the end of the track.
+  // Minutes; 0 switches off, -1 waits for the end of the track, -2 for that of the chapter, -3 adds some time.
+  const longer = Duration(minutes: 10);
+  final remaining = state.sleepAt?.difference(ref.read(clockProvider)());
   final choice = await _choose(
     context,
-    l10n.sleepTimer,
+    remaining == null ? l10n.sleepTimer : '${l10n.sleepTimer} · ${l10n.remaining(formatDuration(remaining))}',
     state.sleepAfterTrack
         ? -1
+        : state.sleepAfterChapter
+        ? -2
         : state.sleepAt == null
         ? 0
         : null,
     {
       0: l10n.sleepOff,
+      if (remaining != null) -3: l10n.sleepExtend(longer.inMinutes),
+      if (state.chapters.isNotEmpty) -2: l10n.sleepEndOfChapter,
       -1: l10n.sleepEndOfTrack,
       for (final minutes in [5, 10, 15, 30, 45, 60, 90]) minutes: l10n.minutes(minutes),
     },
@@ -820,6 +849,12 @@ Future<void> _chooseSleep(BuildContext context, WidgetRef ref) async {
       player.cancelSleep();
     case -1:
       player.sleepAfterTrack();
+    case -2:
+      player.sleepAfterChapter();
+    case -3:
+      // The dialog may have been open for a while.
+      final left = state.sleepAt!.difference(ref.read(clockProvider)());
+      player.sleepAfter((left.isNegative ? Duration.zero : left) + longer);
     default:
       player.sleepAfter(Duration(minutes: choice));
   }

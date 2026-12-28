@@ -10,6 +10,7 @@ void main() {
       highContrast: true,
       playerLayout: PlayerLayout.driving,
       crossfadeSeconds: 6,
+      spokenSpeed: 1.5,
       songSort: SongSort.added,
       albumSort: AlbumSort.year,
       albumGrid: false,
@@ -23,6 +24,7 @@ void main() {
       'playerLayout': 'upside down',
       'songSort': 'upside down',
       'albumGrid': 1,
+      'spokenSpeed': 'fast',
     });
     expect(broken.toJson(), const AppSettings().toJson());
     expect(AppSettings.fromJson({'accentHue': 5000}).accentHue, 360);

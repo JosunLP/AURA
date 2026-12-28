@@ -36,6 +36,7 @@ final class _Queue extends ConsumerWidget {
     final player = ref.read(playbackProvider.notifier);
     // What has been played is history; the sheet starts at the current track.
     final offset = queue.index;
+    final upcoming = [for (final entry in queue.entries.skip(offset + 1)) ?library[entry.mediaId]];
     final savable = [
       for (final entry in queue.entries)
         if (entry.mediaId >= 0) entry.mediaId,
@@ -46,14 +47,31 @@ final class _Queue extends ConsumerWidget {
           children: [
             const SizedBox(width: 24),
             Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l10n.queue,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.queue,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  if (upcoming.isNotEmpty)
+                    Text(
+                      [
+                        l10n.songCount(upcoming.length),
+                        l10n.remaining(
+                          formatDuration(upcoming.fold(Duration.zero, (sum, item) => sum + item.file.duration)),
+                        ),
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                ],
               ),
             ),
             IconButton(
@@ -92,20 +110,26 @@ final class _Queue extends ConsumerWidget {
               return ListTile(
                 key: ValueKey(entry.uid),
                 selected: i == 0,
-                leading: i == 0
-                    ? const Icon(Icons.play_arrow)
-                    : IconButton(
-                        icon: const Icon(Icons.close),
-                        tooltip: l10n.removeFromQueue,
-                        onPressed: () => showMessage(context, l10n.removed, undo: player.removeFromQueue(entry.uid)),
-                      ),
+                contentPadding: const EdgeInsets.only(left: 16, right: 4),
+                leading: TileCover(item, current: i == 0),
                 title: Text(item?.title ?? l10n.unknown, maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: item == null
                     ? null
                     : Text(artistOf(item, l10n), maxLines: 1, overflow: TextOverflow.ellipsis),
-                trailing: ReorderableDragStartListener(
-                  index: i,
-                  child: const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.drag_handle)),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (i > 0)
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: l10n.removeFromQueue,
+                        onPressed: () => showMessage(context, l10n.removed, undo: player.removeFromQueue(entry.uid)),
+                      ),
+                    ReorderableDragStartListener(
+                      index: i,
+                      child: const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.drag_handle)),
+                    ),
+                  ],
                 ),
                 onTap: i == 0 ? null : () => player.skipTo(i + offset),
               );

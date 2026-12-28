@@ -657,5 +657,39 @@
         "type": "int"
       }
     }
+  },
+  "shuffleAll": "Shuffle everything",
+  "sleepEndOfChapter": "End of the chapter",
+  "sleepExtend": "{count} minutes longer",
+  "@sleepExtend": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statistics": "Your listening",
+  "statisticsPlays": "Times played",
+  "statisticsTime": "Time, roughly",
+  "statisticsEmpty": "Listen to something first. Then this page shows what you play most.",
+  "statisticsHint": "Counted by AURA only, and never sent to anyone but servers of your own.",
+  "playedTimes": "{count, plural, =1{Played once} other{Played {count} times}}",
+  "@playedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{hours} h {minutes} min",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
   }
 }

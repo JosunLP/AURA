@@ -70,6 +70,7 @@ final class AppSettings {
     this.replayGain = ReplayGainMode.off,
     this.shuffleWeights = const ShuffleWeights(),
     this.rewindAfterPause = true,
+    this.spokenSpeed = 1,
     this.crossfadeSeconds = 0,
     this.songSort = SongSort.title,
     this.albumSort = AlbumSort.name,
@@ -114,6 +115,7 @@ final class AppSettings {
       replayGain: read('replayGain', defaults.replayGain, ReplayGainMode.values.byName),
       shuffleWeights: read('shuffleWeights', defaults.shuffleWeights, ShuffleWeights.fromJson),
       rewindAfterPause: read('rewindAfterPause', defaults.rewindAfterPause, (bool value) => value),
+      spokenSpeed: read('spokenSpeed', defaults.spokenSpeed, (num value) => value.toDouble().clamp(0.25, 4)),
       crossfadeSeconds: read('crossfadeSeconds', defaults.crossfadeSeconds, (int value) => value.clamp(0, 12)),
       songSort: read('songSort', defaults.songSort, SongSort.values.byName),
       albumSort: read('albumSort', defaults.albumSort, AlbumSort.values.byName),
@@ -153,6 +155,9 @@ final class AppSettings {
   final ReplayGainMode replayGain;
   final ShuffleWeights shuffleWeights;
   final bool rewindAfterPause;
+
+  /// How fast books and podcasts are played. Music and videos always begin at normal speed.
+  final double spokenSpeed;
 
   /// Overlap between songs; 0 for none.
   final int crossfadeSeconds;
@@ -199,6 +204,7 @@ final class AppSettings {
     ReplayGainMode? replayGain,
     ShuffleWeights? shuffleWeights,
     bool? rewindAfterPause,
+    double? spokenSpeed,
     int? crossfadeSeconds,
     SongSort? songSort,
     AlbumSort? albumSort,
@@ -224,6 +230,7 @@ final class AppSettings {
     replayGain: replayGain ?? this.replayGain,
     shuffleWeights: shuffleWeights ?? this.shuffleWeights,
     rewindAfterPause: rewindAfterPause ?? this.rewindAfterPause,
+    spokenSpeed: spokenSpeed ?? this.spokenSpeed,
     crossfadeSeconds: crossfadeSeconds ?? this.crossfadeSeconds,
     songSort: songSort ?? this.songSort,
     albumSort: albumSort ?? this.albumSort,
@@ -251,6 +258,7 @@ final class AppSettings {
     'replayGain': replayGain.name,
     'shuffleWeights': shuffleWeights.toJson(),
     'rewindAfterPause': rewindAfterPause,
+    'spokenSpeed': spokenSpeed,
     'crossfadeSeconds': crossfadeSeconds,
     'songSort': songSort.name,
     'albumSort': albumSort.name,

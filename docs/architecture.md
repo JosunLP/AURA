@@ -86,6 +86,13 @@ Verbindung an libmpv, die nur auf dem Gerät selbst und nur unter einer zufälli
 entsperrte Gerät in der Hand hält, während etwas aus dem Tresor läuft, sieht in der App dessen Titel; Sperrbildschirm und
 Widget nennen ihn nicht. Beim Hinzufügen und Exportieren gibt es kurz eine lesbare Kopie im privaten Ordner der App.
 
+**Tempo je Art.** Sprache hat ein eigenes, gespeichertes Tempo; Musik und Videos beginnen nach jedem Start der App normal.
+Der `PlaybackController` stellt es bei jedem Titelwechsel ein, damit ein schnelles Hörbuch nicht die Musik danach
+beschleunigt.
+
+**Zufällige Mixe hängen vom Tag ab.** Mixe werden bei jeder Änderung am Hörverlauf neu berechnet, bei Hörbüchern alle zehn
+Sekunden. Ihre Reihenfolge folgt deshalb nur aus Titel und Datum, sonst sprängen die Einträge unter dem Finger.
+
 **Eigene Server.** `RemoteFolder` ist, was AURA von einem Server braucht: auflisten, ab einer Stelle lesen, eine kleine
 Datei ersetzen. WebDAV und SMB 2 sind selbst geschrieben (`lib/network`), da es für Dart kein ausgereiftes Paket für SMB
 gibt und der nötige Ausschnitt klein ist. SMB 1 fehlt absichtlich; alle SMB-Nachrichten sind signiert, aber nicht

@@ -7,14 +7,15 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | Kapitel | Funktion |
 |---|---|
 | 2 | Bedienmodi Einfach, Standard, Experte |
-| 3 | P0-Formate, Hintergrundwiedergabe, Gapless, Crossfade, Warteschlange, Wiederholen, Tempo ohne Tonhöhenänderung, Sleep-Timer mit Ausblenden, ReplayGain, Fortsetzen nach Neustart, reiner und intelligenter Zufall, Kapitel, CUE-Dateien und eingebettete Cuesheets, deren Titel ab 10 Minuten Gesamtlänge als eigene Einträge in der Bibliothek stehen, Lesezeichen, A-B-Wiederholung, „Öffnen mit“ unter Android und iOS, Songtexte aus Tags und LRC-Dateien, mitlaufend, wenn sie Zeitangaben enthalten |
+| 3 | P0-Formate, Hintergrundwiedergabe, Gapless, Crossfade, Warteschlange, Wiederholen, Tempo ohne Tonhöhenänderung (für Hörbücher und Podcasts eigens gemerkt), Sleep-Timer mit Ausblenden, bis zum Kapitelende und verlängerbar, ReplayGain, Fortsetzen nach Neustart, reiner und intelligenter Zufall, Kapitel, CUE-Dateien und eingebettete Cuesheets, deren Titel ab 10 Minuten Gesamtlänge als eigene Einträge in der Bibliothek stehen, Lesezeichen, A-B-Wiederholung, „Öffnen mit“ unter Android und iOS, Songtexte aus Tags und LRC-Dateien, mitlaufend, wenn sie Zeitangaben enthalten |
 | 4 | Equalizer mit 10 Bändern und Presets, mit 31 Bändern und parametrisch (Expertenmodus), automatische Pegelkorrektur, Balance, Mono, eigener Klang je Kopfhörer oder Lautsprecher, Anzeige des tatsächlichen Audiopfads |
 | 5 | Videos (MP4, MKV, MOV, WebM, AVI, MPEG, TS, FLV) in derselben Warteschlange wie Musik, mit Ton im Hintergrund, Fortsetzen, Kapiteln, mehreren Ton- und Untertitelspuren, Untertiteln aus Dateien, Verzögerung für beide, Zoom, Drehen, Bildschirmsperre, Bild im Bild (Android) und Gesten, die sich abschalten lassen |
 | 6 | Inkrementeller Scan mit Erkennung verschobener Dateien, Alben, Künstler, Genres, Ordner, Hörbücher und Podcasts, Tag-Editor für MP3, FLAC, M4A/M4B, Ogg Vorbis, Opus, WAV und AIFF (einzeln und je Album, mit Cover), Liste doppelter Titel, Löschen von Dateien nach Rückfrage |
-| 6 | Albumerkennung über mehrere CDs, Sampler, uneinheitliche und fehlende Tags hinweg; Sortierung, Cover-Raster, Mehrfachauswahl, Alben auf der Seite des Künstlers |
+| 6 | Albumerkennung über mehrere CDs, Sampler, uneinheitliche und fehlende Tags hinweg; Sortierung, Cover-Raster, Schnellscrollen mit Buchstaben, Mehrfachauswahl, Alben auf der Seite des Künstlers |
 | 7 | Fehlertolerante Suche nach Titeln, Alben, Künstlern und Playlists, eigene Playlists mit freier Reihenfolge und intelligente mit visuellem Regel-Editor, automatische Mixe |
 | – | Deutsch, Englisch und Schwedisch; Englisch für alle anderen Gerätesprachen; Sprachwahl in der App |
-| 8–10 | Themes Hell, Dunkel, AMOLED, hoher Kontrast (auch über die Systemeinstellung), fünf Akzentfarben und eine frei wählbare, Player in den Farben des Covers; Navigation, Mini-Player, Now Playing in acht Ansichten (Klassisch, Großes Cover, Kompakt, Wellenform, Audiophil, Retro, Minimalistisch, Unterwegs mit großen Tasten), abschaltbarer Visualizer, Quer- und Tablet-Layout |
+| 8–10 | Themes Hell, Dunkel, AMOLED, hoher Kontrast (auch über die Systemeinstellung), fünf Akzentfarben und eine frei wählbare, Player in den Farben des Covers; Navigation, Mini-Player, Now Playing in acht Ansichten (Klassisch, Großes Cover, Kompakt, Wellenform, Audiophil, Retro, Minimalistisch, Unterwegs mit großen Tasten), abschaltbarer Visualizer, Wischgesten für Titelwechsel, Öffnen und Schließen, Quer- und Tablet-Layout |
+| 7, 13 | Hörstatistik aus den ohnehin geführten Zählern: meistgespielte Künstler, Alben und Titel |
 | 7, 16 | Lokale Klanganalyse auf Wunsch: Tempo, ähnliche Titel; keine Arbeit im Hintergrund, nichts verlässt das Gerät |
 | 9 | Schnellaktionen am App-Symbol: Weitermachen, Zufall, Suche |
 | 19 | Android Auto: Mixe, Playlists, Bibliothek, Hörbücher, Cover, Suche und Sprachbefehle; auf die Bibliothek zugreifen dürfen nur Android Auto, der Google Assistant und das System selbst |
@@ -32,7 +33,7 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 
 ## Offen
 
-- **Vor 1.1.0:** Test auf echten Geräten (Akku, Bluetooth, Unterbrechungen, Speicher), eigener Signaturschlüssel;
+- **Vor 1.2.0:** Test auf echten Geräten (Akku, Bluetooth, Unterbrechungen, Speicher), eigener Signaturschlüssel;
   siehe [release.md](release.md).
 - **Wiedergabe:** CUE-Dateien neben der Musik ab Android 10; das System zeigt sie Apps nicht, dort wirken nur eingebettete Cuesheets (FLAC, Ogg). Stille zu überspringen ist mit den fertigen Bibliotheken von media_kit nicht möglich: Sie enthalten
   für Android und iOS von den Klangfiltern aus FFmpeg nur `equalizer`. Nötig wäre ein eigener Build von libmpv.

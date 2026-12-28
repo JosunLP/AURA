@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../playback/playback_controller.dart';
 import '../providers.dart';
 import 'artwork.dart';
 import 'collection_page.dart';
 import 'cover_card.dart';
+import 'dialogs.dart';
+import 'media_tile.dart';
 
 /// Where [group] comes from, and where it is found again after the library has changed.
 Provider<List<MediaGroup>> _sourceOf(MediaGroup group) =>
@@ -35,6 +38,86 @@ MediaGroup? groupOf(WidgetRef ref, MediaItem item, GroupKind kind) {
   return groups.where((group) => group.name != null && group.items.any((other) => other.id == item.id)).firstOrNull;
 }
 
+/// What can be done with a whole album, artist, genre or folder without opening it.
+Future<void> showGroupMenu(BuildContext context, MediaGroup group) => showModalBottomSheet<void>(
+  context: context,
+  useRootNavigator: true,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (_) => _GroupMenu(group, pageContext: context),
+);
+
+final class _GroupMenu extends ConsumerWidget {
+  const _GroupMenu(this.group, {required this.pageContext});
+
+  final MediaGroup group;
+  final BuildContext pageContext;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final player = ref.read(playbackProvider.notifier);
+    final items = group.items;
+    final isBook = items.every((item) => item.file.kind == MediaKind.audiobook);
+    final resume = isBook ? resumePoint(items, ref.read(libraryProvider)) : null;
+    void queued() => showMessage(pageContext, l10n.queued(items.length));
+    final actions = <ItemAction>[
+      (
+        icon: Icons.play_arrow,
+        label: resume == null ? l10n.play : l10n.continueListening,
+        run: () => player.playItems(items, startIndex: resume?.index ?? 0),
+      ),
+      if (!isBook)
+        (icon: Icons.shuffle, label: l10n.shuffle, run: () => player.playItems(items, shuffle: ShuffleMode.smart)),
+      (
+        icon: Icons.playlist_play,
+        label: l10n.playNext,
+        run: () {
+          player.playNext(items);
+          queued();
+        },
+      ),
+      (
+        icon: Icons.add_to_queue,
+        label: l10n.addToQueue,
+        run: () {
+          player.addToQueue(items);
+          queued();
+        },
+      ),
+      (
+        icon: Icons.playlist_add,
+        label: l10n.addToPlaylist,
+        run: () => showAddToPlaylist(pageContext, [for (final item in items) item.id]),
+      ),
+    ];
+    return SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Artwork(items.first, size: 48),
+              title: Text(group.name ?? l10n.unknown),
+              subtitle: Text(l10n.songCount(items.length)),
+            ),
+            const Divider(),
+            for (final action in actions)
+              ListTile(
+                leading: Icon(action.icon),
+                title: Text(action.label),
+                onTap: () {
+                  Navigator.pop(context);
+                  action.run();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Tells albums apart that share a title, such as the first ones of some artists.
 int? _yearOf(MediaGroup group) =>
     group.kind == GroupKind.album ? group.items.map((item) => item.file.year).nonNulls.firstOrNull : null;
@@ -58,6 +141,7 @@ final class GroupTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
       ),
       onTap: () => openGroup(context, group),
+      onLongPress: () => showGroupMenu(context, group),
     );
   }
 }
@@ -65,12 +149,13 @@ final class GroupTile extends StatelessWidget {
 CoverCard groupCard(BuildContext context, MediaGroup group) {
   final l10n = AppLocalizations.of(context);
   return CoverCard(
-    item: group.items.first,
+    cover: Artwork(group.items.first, radius: CoverCard.radius),
     title: group.name ?? l10n.unknown,
     subtitle: group.subtitle == null
         ? l10n.songCount(group.items.length)
         : [group.subtitle, ?_yearOf(group)].join(' · '),
     onTap: () => openGroup(context, group),
+    onLongPress: () => showGroupMenu(context, group),
   );
 }
 

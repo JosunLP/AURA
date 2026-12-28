@@ -2447,6 +2447,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Disc {number}'**
   String disc(int number);
+
+  /// No description provided for @shuffleAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle everything'**
+  String get shuffleAll;
+
+  /// No description provided for @sleepEndOfChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'End of the chapter'**
+  String get sleepEndOfChapter;
+
+  /// No description provided for @sleepExtend.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} minutes longer'**
+  String sleepExtend(int count);
+
+  /// No description provided for @statistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listening'**
+  String get statistics;
+
+  /// No description provided for @statisticsPlays.
+  ///
+  /// In en, this message translates to:
+  /// **'Times played'**
+  String get statisticsPlays;
+
+  /// No description provided for @statisticsTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time, roughly'**
+  String get statisticsTime;
+
+  /// No description provided for @statisticsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to something first. Then this page shows what you play most.'**
+  String get statisticsEmpty;
+
+  /// No description provided for @statisticsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted by AURA only, and never sent to anyone but servers of your own.'**
+  String get statisticsHint;
+
+  /// No description provided for @playedTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Played once} other{Played {count} times}}'**
+  String playedTimes(int count);
+
+  /// No description provided for @hoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String hoursMinutes(int hours, int minutes);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

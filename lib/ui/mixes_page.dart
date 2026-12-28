@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
+import 'artwork.dart';
 import 'collection_page.dart';
 import 'dialogs.dart';
 import 'format.dart';
@@ -18,6 +19,7 @@ final class MixesPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final repository = ref.read(repositoryProvider);
     final playlists = ref.watch(playlistsProvider).value ?? const [];
+    final library = ref.watch(libraryProvider);
     final smart = ref.watch(smartPlaylistsProvider).value ?? const [];
     final simple = ref.watch(currentSettingsProvider.select((s) => s.uiMode == UiMode.simple));
 
@@ -49,7 +51,7 @@ final class MixesPage extends ConsumerWidget {
           if (playlists.isEmpty) ListTile(title: Text(l10n.emptyList)),
           for (final playlist in playlists)
             ListTile(
-              leading: const Icon(Icons.queue_music),
+              leading: _Cover([for (final id in playlist.mediaIds.take(50)) ?library[id]], icon: Icons.queue_music),
               title: Text(playlist.name),
               subtitle: Text(l10n.songCount(playlist.mediaIds.length)),
               onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => PlaylistPage(playlist.id))),
@@ -64,7 +66,7 @@ final class MixesPage extends ConsumerWidget {
             if (smart.isEmpty) ListTile(title: Text(l10n.emptyList)),
             for (final playlist in smart)
               ListTile(
-                leading: const Icon(Icons.auto_awesome),
+                leading: const SizedBox.square(dimension: 48, child: Icon(Icons.auto_awesome)),
                 title: Text(playlist.name),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline),
@@ -90,7 +92,7 @@ final class MixesPage extends ConsumerWidget {
           header(l10n.mixes),
           for (final mix in Mix.values)
             ListTile(
-              leading: const Icon(Icons.blur_on),
+              leading: _Cover(ref.watch(mixProvider(mix)), icon: Icons.blur_on),
               title: Text(mixName(mix, l10n)),
               subtitle: Text(l10n.songCount(ref.watch(mixProvider(mix)).length)),
               onTap: () => openCollection(
@@ -102,6 +104,19 @@ final class MixesPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+final class _Cover extends StatelessWidget {
+  const _Cover(this.items, {required this.icon});
+
+  final List<MediaItem> items;
+
+  /// For a list with nothing in it.
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) =>
+      items.isEmpty ? SizedBox.square(dimension: 48, child: Icon(icon)) : CoverCollage(items, size: 48);
 }
 
 final class PlaylistPage extends ConsumerStatefulWidget {

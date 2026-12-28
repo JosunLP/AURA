@@ -23,6 +23,7 @@ final class PlaybackState {
     this.speed = 1,
     this.sleepAt,
     this.sleepAfterTrack = false,
+    this.sleepAfterChapter = false,
     this.failures = 0,
     this.measuredDuration = Duration.zero,
     this.chapters = const [],
@@ -35,6 +36,9 @@ final class PlaybackState {
   final double speed;
   final DateTime? sleepAt;
   final bool sleepAfterTrack;
+
+  /// Also stops at the end of the file, as that ends its last chapter.
+  final bool sleepAfterChapter;
 
   /// Counts unplayable files, so that the UI can report each new one.
   final int failures;
@@ -49,7 +53,8 @@ final class PlaybackState {
   final ({Duration start, Duration? end})? loop;
 
   int? get currentId => queue.current?.mediaId;
-  bool get hasSleepTimer => sleepAt != null || sleepAfterTrack;
+  bool get hasSleepTimer => sleepAt != null || stopsAfterTrack;
+  bool get stopsAfterTrack => sleepAfterTrack || sleepAfterChapter;
 
   PlaybackState copyWith({
     PlayQueue? queue,
@@ -58,7 +63,7 @@ final class PlaybackState {
     double? speed,
     int? failures,
     Duration? measuredDuration,
-    ({DateTime? at, bool afterTrack})? sleep,
+    ({DateTime? at, bool afterTrack, bool afterChapter})? sleep,
     List<Chapter>? chapters,
     ({Duration start, Duration? end})? Function()? loop,
   }) => PlaybackState(
@@ -72,6 +77,7 @@ final class PlaybackState {
     loop: loop == null ? this.loop : loop(),
     sleepAt: sleep == null ? sleepAt : sleep.at,
     sleepAfterTrack: sleep == null ? sleepAfterTrack : sleep.afterTrack,
+    sleepAfterChapter: sleep == null ? sleepAfterChapter : sleep.afterChapter,
   );
 }
 
@@ -113,6 +119,10 @@ final class PlaybackController extends Notifier<PlaybackState> {
   Duration _lastProgressSave = Duration.zero;
   DateTime? _pausedAt;
   bool _resumeAfterInterruption = false;
+
+  /// Speeds of music and videos, where they are not normal.
+  final _speeds = <MediaKind, double>{};
+  double _spokenSpeed = 1;
 
   /// Files left without having made a sound since the last one that did.
   int _silentInARow = 0;
@@ -160,8 +170,14 @@ final class PlaybackController extends Notifier<PlaybackState> {
         engine.setReplayGain(mode);
       })
       ..listen(currentSettingsProvider.select((s) => s.crossfadeSeconds), (_, _) => _prepareNext())
+      // Also changed by a backup or another device.
+      ..listen(currentSettingsProvider.select((s) => s.spokenSpeed), (_, speed) {
+        _spokenSpeed = speed;
+        _applySpeed();
+      })
       // The library is needed to look up the restored queue.
       ..listen(itemsProvider, (_, _) => _prepareNext());
+    _spokenSpeed = _settings.spokenSpeed;
     _restored = Future.microtask(_restore);
     return const PlaybackState();
   }
@@ -172,6 +188,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
     if (session == null || !ref.mounted || !state.queue.isEmpty) return;
     state = state.copyWith(queue: session.queue, repeat: session.repeat);
     _resumeAt = Duration(milliseconds: session.positionMs);
+    _applySpeed();
     ref.read(positionProvider.notifier).set(_resumeAt);
   }
 
@@ -298,9 +315,29 @@ final class PlaybackController extends Notifier<PlaybackState> {
     }
   }
 
-  Future<void> setSpeed(double speed) async {
+  /// Changes the speed of everything like [kind], which is what is playing unless stated otherwise. Speech keeps its
+  /// speed for good, music and videos until the app ends.
+  Future<void> setSpeed(double speed, {MediaKind? kind}) async {
+    final target = kind ?? _current?.file.kind ?? MediaKind.music;
+    if (_isSpeech(target)) {
+      _spokenSpeed = speed;
+      _applySpeed();
+      await _repository.updateSettings((s) => s.copyWith(spokenSpeed: speed));
+    } else {
+      _speeds[target] = speed;
+      _applySpeed();
+    }
+  }
+
+  static bool _isSpeech(MediaKind kind) => kind == MediaKind.audiobook || kind == MediaKind.podcast;
+
+  void _applySpeed() {
+    final kind = _current?.file.kind;
+    if (kind == null) return;
+    final speed = _isSpeech(kind) ? _spokenSpeed : _speeds[kind] ?? 1;
+    if (speed == state.speed) return;
     state = state.copyWith(speed: speed);
-    await _engine.setSpeed(speed);
+    _engine.setSpeed(speed);
   }
 
   void setRepeat(QueueRepeat repeat) {
@@ -342,12 +379,13 @@ final class PlaybackController extends Notifier<PlaybackState> {
 
   void sleepAfter(Duration duration) => _setSleep(at: _now.add(duration));
   void sleepAfterTrack() => _setSleep(afterTrack: true);
+  void sleepAfterChapter() => _setSleep(afterChapter: true);
   void cancelSleep() => _setSleep();
 
-  void _setSleep({DateTime? at, bool afterTrack = false}) {
+  void _setSleep({DateTime? at, bool afterTrack = false, bool afterChapter = false}) {
     _sleepTimer?.cancel();
     _sleepTimer = at == null ? null : Timer.periodic(const Duration(seconds: 1), (_) => _onSleepTick(at));
-    state = state.copyWith(sleep: (at: at, afterTrack: afterTrack));
+    state = state.copyWith(sleep: (at: at, afterTrack: afterTrack, afterChapter: afterChapter));
     _engine.setVolume(1);
     _prepareNext();
   }
@@ -444,17 +482,27 @@ final class PlaybackController extends Notifier<PlaybackState> {
     unawaited(_endLoop());
     state = state.copyWith(measuredDuration: Duration.zero, chapters: const []);
     ref.read(positionProvider.notifier).set(at);
+    _applySpeed();
   }
 
   void _onPosition(Duration position) {
     if (!_loaded) return;
     // The engine's clock is what was really heard; larger steps are seeks.
-    final step = position - _position;
-    if (step > Duration.zero && step < const Duration(seconds: 2)) {
+    final before = _position;
+    final step = position - before;
+    final heard = step > Duration.zero && step < const Duration(seconds: 2);
+    if (heard) {
       _listened += step;
       _silentInARow = 0;
     }
     ref.read(positionProvider.notifier).set(position);
+    if (heard &&
+        state.sleepAfterChapter &&
+        chapterIndexAt(state.chapters, before) >= 0 &&
+        chapterIndexAt(state.chapters, position) > chapterIndexAt(state.chapters, before)) {
+      cancelSleep();
+      unawaited(pause());
+    }
     if ((position - _lastProgressSave).abs() >= _progressInterval) {
       _lastProgressSave = position;
       _saveItemProgress(position);
@@ -483,7 +531,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
 
   Future<void> _onCompleted() async {
     if (!_loaded) return;
-    final stop = _givesUp() || state.sleepAfterTrack;
+    final stop = _givesUp() || state.stopsAfterTrack;
     _leaveCurrent(skipped: false);
     _loaded = false;
     ref.read(positionProvider.notifier).set(Duration.zero);
@@ -491,7 +539,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
     if (state.repeat != QueueRepeat.one && next != null) {
       state = state.copyWith(queue: state.queue.withIndex(next));
     }
-    if (state.sleepAfterTrack) cancelSleep();
+    if (state.stopsAfterTrack) cancelSleep();
     if (!stop && (state.repeat == QueueRepeat.one || next != null)) return _startCurrent();
     await saveProgress();
   }
@@ -519,7 +567,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
   ({String? uri, Duration fade}) _successor() {
     const none = (uri: null, fade: Duration.zero);
     final current = _current;
-    if (state.sleepAfterTrack || current == null) return none;
+    if (state.stopsAfterTrack || current == null) return none;
     if (state.repeat == QueueRepeat.one) return (uri: _uri(current), fade: Duration.zero);
     final index = state.queue.nextIndex(state.repeat);
     final item = index == null ? null : _library[state.queue.entries[index].mediaId];
