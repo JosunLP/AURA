@@ -57,7 +57,7 @@ final class _VideoViewState extends ConsumerState<_VideoView> with WidgetsBindin
     if (_brightness != null) ScreenControl.setBrightness(null);
     // What comes next would otherwise be too quiet for no visible reason.
     if (_volume != 1) _engine.setVolume(1);
-    if (_fasterThan case final speed?) Future.microtask(() => _player.setSpeed(speed));
+    if (_fasterThan case final speed?) Future.microtask(() => _player.setSpeed(speed, kind: MediaKind.video));
     SystemChrome.setPreferredOrientations(const []);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
@@ -174,7 +174,7 @@ final class _VideoViewState extends ConsumerState<_VideoView> with WidgetsBindin
       _say('${_fasterThan! * 2}×');
     } else if (_fasterThan case final speed?) {
       _fasterThan = null;
-      _player.setSpeed(speed);
+      _player.setSpeed(speed, kind: MediaKind.video);
     }
   }
 

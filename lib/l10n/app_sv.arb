@@ -392,5 +392,15 @@
   "goToArtist": "Gå till artisten",
   "keepListening": "Fortsätt lyssna",
   "heard": "{percent} % lyssnat",
-  "disc": "Skiva {number}"
+  "disc": "Skiva {number}",
+  "shuffleAll": "Blanda allt",
+  "sleepEndOfChapter": "När kapitlet är slut",
+  "sleepExtend": "{count} minuter till",
+  "statistics": "Ditt lyssnande",
+  "statisticsPlays": "Uppspelningar",
+  "statisticsTime": "Tid, ungefär",
+  "statisticsEmpty": "Lyssna på något först. Sedan visas här vad du spelar mest.",
+  "statisticsHint": "Bara AURA räknar, och siffrorna skickas aldrig till någon annan än dina egna servrar.",
+  "playedTimes": "{count, plural, =1{Spelad en gång} other{Spelad {count} gånger}}",
+  "hoursMinutes": "{hours} tim {minutes} min"
 }

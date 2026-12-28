@@ -9,6 +9,7 @@ export 'src/equalizer.dart';
 export 'src/grouping.dart';
 export 'src/library_repository.dart';
 export 'src/listening.dart';
+export 'src/listening_summary.dart';
 export 'src/lyrics.dart' show LyricLine, Lyrics, decodeText, parseLyrics;
 export 'src/media.dart';
 export 'src/play_queue.dart';

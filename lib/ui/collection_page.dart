@@ -71,7 +71,8 @@ final class CollectionPage extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       child: Row(
         children: [
-          if (items.isNotEmpty) Artwork(items.first, size: 112, radius: 12),
+          if (items.isNotEmpty)
+            kind == null ? CoverCollage(items, size: 112, radius: 12) : Artwork(items.first, size: 112, radius: 12),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -123,6 +124,7 @@ final class CollectionPage extends ConsumerWidget {
               formatDuration(items[i].file.duration),
             ].join(' · ')
           : null,
+      number: kind == GroupKind.album ? items[i].file.trackNumber : null,
       dragIndex: onReorder == null ? null : i,
       onTap: () => player.playItems(items, startIndex: i),
     );

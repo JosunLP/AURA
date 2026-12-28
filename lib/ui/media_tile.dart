@@ -25,6 +25,7 @@ final class MediaTile extends ConsumerWidget {
     required this.onTap,
     this.extraActions = const [],
     this.detail,
+    this.number,
     this.dragIndex,
   });
 
@@ -34,6 +35,9 @@ final class MediaTile extends ConsumerWidget {
 
   /// Takes the place of artist and album, where these are known anyway.
   final String? detail;
+
+  /// Shown instead of the cover, where that would be the same all the way down.
+  final int? number;
 
   /// Place in a list whose order can be changed; adds a handle for that.
   final int? dragIndex;
@@ -56,7 +60,7 @@ final class MediaTile extends ConsumerWidget {
       selected: selecting ? selected : current,
       leading: selecting
           ? SizedBox.square(dimension: 48, child: Icon(selected ? Icons.check_circle : Icons.circle_outlined))
-          : Artwork(item, size: 48),
+          : TileCover(item, number: number, current: current),
       title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         detail ??
@@ -82,6 +86,47 @@ final class MediaTile extends ConsumerWidget {
             ),
       onTap: selecting ? () => selection!.toggle(item.id) : onTap,
       onLongPress: selecting ? null : openMenu,
+    );
+  }
+}
+
+/// Cover or number at the beginning of a row, marked if that is what is playing.
+final class TileCover extends StatelessWidget {
+  const TileCover(this.item, {super.key, this.number, required this.current});
+
+  final MediaItem? item;
+  final int? number;
+  final bool current;
+
+  @override
+  Widget build(BuildContext context) {
+    // Colour alone would not tell everyone what is playing.
+    Icon playing(Color? color) =>
+        Icon(Icons.graphic_eq, color: color, semanticLabel: AppLocalizations.of(context).nowPlaying);
+    if (number case final number?) {
+      return SizedBox.square(
+        dimension: 48,
+        child: Center(
+          child: current
+              ? playing(null)
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('$number', style: Theme.of(context).textTheme.titleMedium),
+                ),
+        ),
+      );
+    }
+    final cover = Artwork(item, size: 48);
+    if (!current) return cover;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        cover,
+        DecoratedBox(
+          decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8)),
+          child: SizedBox.square(dimension: 48, child: playing(Colors.white)),
+        ),
+      ],
     );
   }
 }

@@ -1,1 +1,1 @@
-Albums are recognised across several discs, samplers and incomplete tags. New: covers and sorting, selecting several songs, rearranging playlists, undo, search for albums and artists, and audiobooks that go on where you left them.
+A new start page with albums, mixes and one tap to shuffle everything. Drag through long lists by letter, swipe to change songs, long-press to play whole albums. Audiobooks keep their speed, the sleep timer knows the end of a chapter, and your listening shows what you play most.

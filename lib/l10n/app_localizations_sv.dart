@@ -1298,4 +1298,46 @@ class AppLocalizationsSv extends AppLocalizations {
   String disc(int number) {
     return 'Skiva $number';
   }
+
+  @override
+  String get shuffleAll => 'Blanda allt';
+
+  @override
+  String get sleepEndOfChapter => 'När kapitlet är slut';
+
+  @override
+  String sleepExtend(int count) {
+    return '$count minuter till';
+  }
+
+  @override
+  String get statistics => 'Ditt lyssnande';
+
+  @override
+  String get statisticsPlays => 'Uppspelningar';
+
+  @override
+  String get statisticsTime => 'Tid, ungefär';
+
+  @override
+  String get statisticsEmpty => 'Lyssna på något först. Sedan visas här vad du spelar mest.';
+
+  @override
+  String get statisticsHint => 'Bara AURA räknar, och siffrorna skickas aldrig till någon annan än dina egna servrar.';
+
+  @override
+  String playedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Spelad $count gånger',
+      one: 'Spelad en gång',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hoursMinutes(int hours, int minutes) {
+    return '$hours tim $minutes min';
+  }
 }

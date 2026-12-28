@@ -2,6 +2,24 @@
 
 Every release has a section here, which becomes its text on GitHub. Versions follow [semver](https://semver.org).
 
+## 1.2.0
+
+Quicker to what you want to hear.
+
+- **Start page:** new albums appear once instead of song by song, mixes show their covers, one tap shuffles everything, and
+  what you heard last can be continued right there
+- **Long lists:** drag the scroll bar to get anywhere, with the letter or year shown as you go
+- **Albums, artists, genres and folders:** a long press plays, shuffles or queues them without opening them; albums show
+  the numbers of their songs, and lists mark what is playing
+- **Swiping:** on the cover or the small player to other songs, up to open the player and down to close it. In books
+  swiping skips nothing, so that you never lose your place.
+- **Audiobooks and podcasts** keep their speed, also after a restart, and no longer pass it on to music
+- **Sleep timer:** can wait for the end of the chapter; one set to a time shows what is left of it and can be extended by ten
+  minutes if you are still awake
+- **Your listening:** the artists, albums and songs you play most. Counted by AURA only.
+- **Queue** with covers and the time that is left; genres to browse on the search page
+- Random mixes keep their order for a day instead of being reshuffled whenever something is played
+
 ## 1.1.0
 
 Albums as you know them, and a library that is easier to handle.

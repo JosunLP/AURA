@@ -9,7 +9,9 @@ import 'package:aura/providers.dart';
 import 'package:aura/ui/cover_card.dart';
 import 'package:aura/ui/app.dart';
 import 'package:aura/ui/artwork.dart';
+import 'package:aura/ui/fast_scroll.dart';
 import 'package:aura/ui/media_tile.dart';
+import 'package:aura/ui/mini_player.dart';
 import 'package:aura/ui/now_playing_page.dart';
 import 'package:aura/ui/sound_pictures.dart';
 import 'package:aura/ui/theme.dart';
@@ -220,6 +222,24 @@ void main() {
     expect(app.container.read(playbackProvider).playing, isTrue);
   });
 
+  testWidgets('the queue tells the time that is left only if it knows all of it', (tester) async {
+    await launch(tester, library: [...files, testFile('Ohne Länge', minutes: 0)]);
+    final player = app.container.read(playbackProvider.notifier);
+    MediaItem named(String title) =>
+        app.container.read(libraryProvider).items.singleWhere((item) => item.title == title);
+    await player.playItems([named('Blaue Stunde'), named('Zweites Lied')]);
+    await settle(tester);
+    await tester.tap(find.byType(MiniPlayer));
+    await settle(tester);
+    await tester.ensureVisible(find.byTooltip('Warteschlange'));
+    await tester.tap(find.byTooltip('Warteschlange'));
+    await settle(tester);
+    expect(find.text('1 Titel · noch 3:00'), findsOneWidget);
+    player.addToQueue([named('Ohne Länge')]);
+    await settle(tester);
+    expect(find.text('2 Titel'), findsOneWidget);
+  });
+
   testWidgets('search finds albums, artists and playlists as well', (tester) async {
     await launch(tester);
     await tester.runAsync(() => app.repository.createPlaylist('Nachtfahrt'));
@@ -258,6 +278,145 @@ void main() {
     expect(app.container.read(currentSettingsProvider).songSort, SongSort.artist);
   });
 
+  testWidgets('an album that is new appears once on the start page, and a long press offers what can be done with it', (
+    tester,
+  ) async {
+    await launch(tester);
+    expect(find.text('Zuletzt hinzugefügt'), findsOneWidget);
+    expect(find.text('Nacht'), findsOneWidget);
+    expect(find.text('Blaue Stunde'), findsNothing);
+    await tester.longPress(find.text('Nacht'));
+    await settle(tester);
+    await tester.tap(find.text('Zur Warteschlange'));
+    await settle(tester);
+    expect(queued(), ['Blaue Stunde', 'Zweites Lied']);
+
+    await tester.tap(find.text('Alles zufällig'));
+    await settle(tester);
+    expect(queued(), hasLength(3), reason: 'books are not shuffled');
+  });
+
+  testWidgets('swiping skips songs but not books, and opens and closes the player', (tester) async {
+    await launch(tester);
+    final player = app.container.read(playbackProvider.notifier);
+    final songs = app.container.read(songsProvider);
+    String? current() => app.container.read(currentItemProvider)?.title;
+    await player.playItems(songs);
+    await settle(tester);
+    final mini = find.byType(MiniPlayer);
+    await tester.fling(mini, const Offset(-200, 0), 1000);
+    await settle(tester);
+    expect(current(), songs[1].title);
+    await tester.drag(mini, const Offset(40, 0));
+    await settle(tester);
+    expect(current(), songs[1].title, reason: 'not far enough');
+    await tester.drag(mini, const Offset(200, 0));
+    await settle(tester);
+    expect(current(), songs[0].title);
+
+    await tester.fling(mini, const Offset(0, -100), 1000);
+    await settle(tester);
+    expect(find.byType(NowPlayingPage), findsOneWidget);
+    final cover = find.descendant(of: find.byType(NowPlayingPage), matching: find.byType(Artwork)).first;
+    await tester.fling(cover, const Offset(-200, 0), 1000);
+    await settle(tester);
+    expect(current(), songs[1].title);
+    await tester.fling(cover, const Offset(0, 200), 1000);
+    await settle(tester);
+    expect(find.byType(NowPlayingPage), findsNothing);
+
+    final book = app.container.read(libraryProvider).items.singleWhere((item) => item.title == 'Kapitel 1');
+    await player.playItems([book, ...songs]);
+    await settle(tester);
+    await tester.fling(mini, const Offset(-200, 0), 1000);
+    await settle(tester);
+    expect(current(), 'Kapitel 1');
+  });
+
+  testWidgets('the scroll bar of a long list can be dragged and names the letter', (tester) async {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    await launch(
+      tester,
+      library: [
+        for (final letter in alphabet.split(''))
+          for (var i = 0; i < 10; i++) testFile('$letter$i'),
+      ],
+    );
+    await tester.tap(find.text('Bibliothek'));
+    await settle(tester);
+    await tester.tap(find.text('Titel'));
+    await settle(tester);
+    expect(find.text('A0'), findsOneWidget);
+    await tester.drag(find.text('A3'), const Offset(0, -60));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 300)); // fades in
+    final list = tester.getRect(find.byType(FastScroll));
+    final finger = await tester.startGesture(list.topRight + const Offset(-4, 20));
+    for (var i = 0; i < 10; i++) {
+      await finger.moveBy(Offset(0, (list.height - 48) / 20));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final shown = find.byWidgetPredicate((w) => w is Text && alphabet.contains(w.data ?? '-'));
+    final letter = tester.widget<Text>(shown).data!;
+    expect(alphabet.indexOf(letter), inInclusiveRange(11, 15));
+    expect(find.textContaining(RegExp('^$letter[0-9]')), findsWidgets, reason: 'what it names can be seen');
+    await finger.up();
+    await settle(tester);
+    expect(shown, findsNothing);
+  });
+
+  testWidgets('the statistics show what has been played most', (tester) async {
+    await launch(tester);
+    await tester.tap(find.byTooltip('Hörstatistik'));
+    await settle(tester);
+    expect(find.textContaining('Hör erst einmal etwas'), findsOneWidget);
+    final songs = app.container.read(songsProvider);
+    for (final song in [songs[0], songs[0], songs[2]]) {
+      await tester.runAsync(() => app.repository.recordPlay(song.id));
+      await settle(tester);
+    }
+    expect(find.text('0 Std. 9 Min.'), findsOneWidget);
+    expect(find.text('Müller'), findsOneWidget);
+    expect(find.text('3-mal gespielt'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Müller · 2-mal gespielt'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Müller · 2-mal gespielt'));
+    await settle(tester);
+    expect(queued(), [songs[0].title, songs[2].title]);
+  });
+
+  testWidgets('the sleep timer knows chapters and can be extended', (tester) async {
+    await launch(tester);
+    app.engine.fileChapters = const [
+      Chapter(title: 'Eins', start: Duration.zero),
+      Chapter(title: 'Zwei', start: Duration(minutes: 5)),
+    ];
+    final player = app.container.read(playbackProvider.notifier);
+    await player.playItems([app.container.read(libraryProvider).items.last]);
+    await settle(tester);
+    await tester.tap(find.byType(MiniPlayer));
+    await settle(tester);
+    Future<void> choose(String option) async {
+      await tester.ensureVisible(find.byTooltip('Sleep-Timer'));
+      await tester.tap(find.byTooltip('Sleep-Timer'));
+      await settle(tester);
+      await tester.tap(find.text(option));
+      await settle(tester);
+    }
+
+    await choose('Ende des Kapitels');
+    expect(app.container.read(playbackProvider).sleepAfterChapter, isTrue);
+    await choose('15 Minuten');
+    app.now = app.now.add(const Duration(minutes: 5));
+    await choose('10 Minuten länger');
+    expect(app.container.read(playbackProvider).sleepAt, app.now.add(const Duration(minutes: 20)));
+    await choose('Aus');
+    expect(app.container.read(playbackProvider).hasSleepTimer, isFalse);
+  });
+
   testWidgets('a book goes on where it was left', (tester) async {
     await launch(
       tester,
@@ -271,7 +430,8 @@ void main() {
     await tester.runAsync(() => app.repository.saveProgress(second.id, const Duration(minutes: 30)));
     await settle(tester);
     expect(find.text('Weiterhören'), findsOneWidget);
-    await tester.tap(find.text('Das Buch'));
+    // Also among what is new, further down.
+    await tester.tap(find.text('Das Buch').first);
     await settle(tester);
     expect(app.engine.log, ['load Kapitel 2@1800']);
 
@@ -674,6 +834,12 @@ void main() {
         await tester.tap(find.text(area).last);
         await settle(tester);
       }
+      await tester.runAsync(() => app.repository.recordPlay(items.first.id));
+      await tester.tap(find.byTooltip('Hörstatistik'));
+      await settle(tester);
+      expect(find.text('Wiedergaben'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
       await tester.tap(find.byTooltip('Einstellungen'));
       await settle(tester);
       await tester.drag(find.byType(ListView).last, const Offset(0, -2000));
@@ -1138,6 +1304,13 @@ void main() {
         await expectLater(tester, meetsGuideline(textContrastGuideline));
       }
 
+      await check();
+      await tester.runAsync(() => app.repository.recordPlay(app.container.read(songsProvider).first.id));
+      await tester.tap(find.byTooltip('Hörstatistik'));
+      await settle(tester);
+      await check();
+      await tester.tap(find.text('Suche'));
+      await settle(tester);
       await check();
       await tester.tap(find.text('Bibliothek'));
       await settle(tester);

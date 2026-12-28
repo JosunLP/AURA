@@ -89,6 +89,14 @@ final spokenProvider = Provider<List<MediaGroup>>((ref) {
   return groupItems(items, GroupKind.album);
 });
 
+/// What is new among everything but videos, which come from the camera as often as not.
+final recentlyAddedProvider = Provider<List<Addition>>(
+  (ref) => recentlyAdded(
+    (ref.watch(itemsProvider).value ?? const []).where((item) => item.file.kind != MediaKind.video),
+    [...ref.watch(groupsProvider(GroupKind.album)), ...ref.watch(spokenProvider)],
+  ),
+);
+
 final videosProvider = Provider<List<MediaItem>>(
   (ref) =>
       sortedByTitle((ref.watch(itemsProvider).value ?? const []).where((item) => item.file.kind == MediaKind.video)),

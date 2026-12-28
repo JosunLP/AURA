@@ -12,7 +12,12 @@ import 'artwork.dart';
 import 'collection_page.dart';
 import 'cover_card.dart';
 import 'format.dart';
+import 'groups.dart';
+import 'media_tile.dart';
+import 'mini_player.dart';
+import 'now_playing_page.dart';
 import 'settings_page.dart';
+import 'statistics_page.dart';
 
 final class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -21,6 +26,7 @@ final class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final items = ref.watch(itemsProvider);
+    final simple = ref.watch(currentSettingsProvider.select((s) => s.uiMode == UiMode.simple));
     final hour = ref.watch(clockProvider)().hour;
     final greeting = switch (hour) {
       >= 5 && < 11 => l10n.greetingMorning,
@@ -32,6 +38,12 @@ final class HomePage extends ConsumerWidget {
       appBar: AppBar(
         title: isEmpty ? null : Text(greeting),
         actions: [
+          if (!isEmpty && !simple)
+            IconButton(
+              icon: const Icon(Icons.insights),
+              tooltip: l10n.statistics,
+              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const StatisticsPage())),
+            ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: l10n.settings,
@@ -140,13 +152,19 @@ final class _Overview extends ConsumerWidget {
     final scan = ref.watch(scanProvider);
     final player = ref.read(playbackProvider.notifier);
     final current = ref.watch(currentItemProvider);
+    final songs = ref.watch(songsProvider);
+    final added = ref.watch(recentlyAddedProvider);
 
-    final added = [...library.items]..sort((a, b) => b.addedAtMs.compareTo(a.addedAtMs));
     final played = [
       for (final item in library.items)
         if (library.statsOf(item.id).lastPlayedAtMs != null) item,
     ]..sort((a, b) => library.statsOf(b.id).lastPlayedAtMs!.compareTo(library.statsOf(a.id).lastPlayedAtMs!));
     final favorites = ref.watch(mixProvider(Mix.favorites));
+    final mixes = [
+      for (final mix in Mix.values)
+        if (mix != Mix.favorites)
+          if (ref.watch(mixProvider(mix)) case final items when items.isNotEmpty) (mix: mix, items: items),
+    ];
 
     return RefreshIndicator(
       onRefresh: ref.read(scanProvider.notifier).refresh,
@@ -155,65 +173,116 @@ final class _Overview extends ConsumerWidget {
         children: [
           if (scan.scanning) const LinearProgressIndicator(minHeight: 2),
           if (scan.failed) ListTile(leading: const Icon(Icons.warning_amber), title: Text(l10n.scanFailed)),
-          if (current != null)
+          if (current != null) _Current(current),
+          if (songs.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.all(16),
-              child: Card(
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: player.toggle,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Artwork(current, size: 96, radius: 12),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(l10n.continueListening, style: Theme.of(context).textTheme.labelLarge),
-                              const SizedBox(height: 4),
-                              Text(
-                                current.title,
-                                style: Theme.of(context).textTheme.titleLarge,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(artistOf(current, l10n), maxLines: 1, overflow: TextOverflow.ellipsis),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: FilledButton.tonalIcon(
+                icon: const Icon(Icons.shuffle),
+                label: Text(l10n.shuffleAll),
+                onPressed: () => player.playItems(songs, shuffle: ShuffleMode.smart),
               ),
             ),
           const _Begun(),
-          _Shelf(title: l10n.recentlyAdded, items: added),
+          CoverShelf(
+            title: l10n.recentlyAdded,
+            itemCount: added.length,
+            itemBuilder: (context, i) {
+              final (:album, :item) = added[i];
+              return album != null
+                  ? groupCard(context, album)
+                  : CoverCard(
+                      cover: Artwork(item, radius: CoverCard.radius),
+                      title: item.title,
+                      subtitle: artistOf(item, l10n),
+                      onTap: () => player.playItems([item]),
+                      onLongPress: () => showItemMenu(context, item),
+                    );
+            },
+          ),
+          CoverShelf(
+            title: l10n.mixes,
+            itemCount: mixes.length,
+            itemBuilder: (context, i) {
+              final (:mix, :items) = mixes[i];
+              return CoverCard(
+                cover: CoverCollage(items, radius: CoverCard.radius),
+                title: mixName(mix, l10n),
+                subtitle: l10n.songCount(items.length),
+                onTap: () => openCollection(
+                  context,
+                  CollectionPage(title: mixName(mix, l10n), items: (ref) => ref.watch(mixProvider(mix))),
+                ),
+              );
+            },
+          ),
           _Shelf(title: l10n.recentlyPlayed, items: played),
           _Shelf(title: l10n.mixFavorites, items: favorites),
-          SectionTitle(l10n.mixes),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final mix in Mix.values)
-                  if (mix != Mix.favorites && ref.watch(mixProvider(mix)).isNotEmpty)
-                    ActionChip(
-                      label: Text(mixName(mix, l10n)),
-                      onPressed: () => openCollection(
-                        context,
-                        CollectionPage(title: mixName(mix, l10n), items: (ref) => ref.watch(mixProvider(mix))),
+        ],
+      ),
+    );
+  }
+}
+
+/// What is loaded, how far it has got, and a button to go on with it.
+final class _Current extends ConsumerWidget {
+  const _Current(this.item);
+
+  final MediaItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final playing = ref.watch(playbackProvider.select((state) => state.playing));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => openNowPlaying(context),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Artwork(item, size: 88, radius: 12),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            playing ? l10n.nowPlaying : l10n.continueListening,
+                            style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            item.title,
+                            style: theme.textTheme.titleLarge,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(artistOf(item, l10n), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ],
                       ),
                     ),
-              ],
-            ),
+                    const SizedBox(width: 8),
+                    IconButton.filled(
+                      icon: Icon(playing ? Icons.pause : Icons.play_arrow),
+                      iconSize: 28,
+                      tooltip: playing ? l10n.pause : l10n.play,
+                      onPressed: ref.read(playbackProvider.notifier).toggle,
+                    ),
+                  ],
+                ),
+              ),
+              const ExcludeSemantics(child: PlaybackProgress(height: 4)),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -247,11 +316,12 @@ final class _Begun extends ConsumerWidget {
       itemBuilder: (_, i) {
         final (:group, :point) = begun[i];
         return CoverCard(
-          item: group.items[point.index],
+          cover: Artwork(group.items[point.index], radius: CoverCard.radius),
           title: group.name!,
           subtitle: group.items.length > 1 ? group.items[point.index].title : group.subtitle ?? l10n.unknownArtist,
           progress: point.progress,
           onTap: () => ref.read(playbackProvider.notifier).playItems(group.items, startIndex: point.index),
+          onLongPress: () => showGroupMenu(context, group),
         );
       },
     );
@@ -271,11 +341,12 @@ final class _Shelf extends ConsumerWidget {
     return CoverShelf(
       title: title,
       itemCount: shown.length,
-      itemBuilder: (_, i) => CoverCard(
-        item: shown[i],
+      itemBuilder: (context, i) => CoverCard(
+        cover: Artwork(shown[i], radius: CoverCard.radius),
         title: shown[i].title,
         subtitle: artistOf(shown[i], l10n),
         onTap: () => ref.read(playbackProvider.notifier).playItems(shown, startIndex: i),
+        onLongPress: () => showItemMenu(context, shown[i]),
       ),
     );
   }

@@ -3,7 +3,7 @@ AURA spelar musiken, ljudböckerna, poddarna och videorna som du äger. Appen fu
 SPELA
 • MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, MP4, MKV och mer
 • Uppspelning utan pauser, övertoning, utjämnad volym
-• Kö, smart blandning, upprepning, A-B-upprepning, insomningstimer
+• Kö, smart blandning, upprepning, A-B-upprepning, insomningstimer till kapitlets slut
 • Låttexter som följer med, kapitel, bokmärken
 • Ljudböcker minns var du var och spelas i din takt
 
@@ -18,6 +18,7 @@ BIBLIOTEK
 • Egna spellistor och smarta som följer dina regler
 • Redigera taggar och omslag, hitta dubbletter
 • Mixar och liknande låtar, beräknade på din enhet
+• Statistik över ditt lyssnande som bara är din
 
 DITT SÄTT
 • Enkelt läge, standardläge och expertläge

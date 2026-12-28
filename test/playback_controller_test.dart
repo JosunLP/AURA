@@ -247,6 +247,56 @@ void main() {
     expect((state().playing, state().hasSleepTimer, current()), (false, false, 'B'));
   });
 
+  test('sleep after the chapter stops where the next one begins, and only when it is heard', () async {
+    await start([testFile('Buch', kind: MediaKind.audiobook, minutes: 60), testFile('A')]);
+    app.engine.fileChapters = [const Chapter(title: '', start: Duration.zero), Chapter(title: '', start: s * 10)];
+    await player.playItems(list(['Buch', 'A']));
+    await settle();
+    player.sleepAfterChapter();
+    app.engine.listen(Duration.zero, s * 9);
+    expect(state().playing, isTrue);
+    app.engine.listen(s * 10, s * 10);
+    expect((state().playing, state().hasSleepTimer, current()), (false, false, 'Buch'));
+
+    await player.play();
+    player.sleepAfterChapter();
+    await player.seek(Duration.zero);
+    await player.seek(s * 20);
+    expect(state().playing, isTrue, reason: 'nobody heard the end of the chapter');
+    app.engine.finish();
+    await settle();
+    expect((state().playing, state().hasSleepTimer, current()), (false, false, 'A'));
+  });
+
+  test('books keep their speed, also after a restart, and songs are not affected by it', () async {
+    final files = [testFile('Buch', kind: MediaKind.audiobook, minutes: 60), testFile('A')];
+    await start(files);
+    await player.playItems(list(['Buch', 'A']));
+    await player.setSpeed(1.5);
+    expect(state().speed, 1.5);
+    app.engine.finish();
+    await settle();
+    expect((current(), state().speed), ('A', 1));
+    await player.setSpeed(1.25);
+    await player.playItems(list(['Buch']));
+    await settle();
+    expect(state().speed, 1.5);
+    expect(
+      [
+        for (final entry in app.engine.log)
+          if (entry.startsWith('speed')) entry,
+      ],
+      [
+        'speed 1.5', 'speed 1.0', 'speed 1.25', 'speed 1.5', //
+      ],
+    );
+
+    await start(files, repository: app.repository);
+    await player.restored;
+    await settle();
+    expect((current(), state().speed), ('Buch', 1.5));
+  });
+
   test('interruptions resume only what they paused', () async {
     await start([testFile('A')]);
     await player.playItems(list(['A']));

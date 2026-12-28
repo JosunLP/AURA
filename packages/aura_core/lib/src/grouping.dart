@@ -54,6 +54,38 @@ List<MediaItem> sortedByTitle(Iterable<MediaItem> items) {
   return [for (final (_, item) in keyed) item];
 }
 
+final _letter = RegExp(r'\p{L}', unicode: true);
+
+/// The letter under which [name] is found in a sorted list; `#` for everything that does not begin with one.
+String indexLetter(String? name) {
+  final folded = fold(name ?? '');
+  if (folded.isEmpty) return '#';
+  final first = String.fromCharCode(folded.runes.first);
+  return _letter.hasMatch(first) ? first.toUpperCase() : '#';
+}
+
+/// Something new in the library: an album, or a song that belongs to none.
+typedef Addition = ({MediaGroup? album, MediaItem item});
+
+/// The newest first. An album counts once, however many of its songs are new.
+List<Addition> recentlyAdded(Iterable<MediaItem> items, Iterable<MediaGroup> albums, {int limit = 20}) {
+  final albumOf = {
+    for (final album in albums)
+      if (album.name != null)
+        for (final item in album.items) item.id: album,
+  };
+  final newest = [...items];
+  mergeSort(newest, compare: (a, b) => b.addedAtMs.compareTo(a.addedAtMs));
+  final seen = <MediaGroup>{};
+  final result = <Addition>[];
+  for (final item in newest) {
+    if (result.length >= limit) break;
+    final album = albumOf[item.id];
+    if (album == null || seen.add(album)) result.add((album: album, item: album?.items.first ?? item));
+  }
+  return result;
+}
+
 enum SongSort { title, artist, added, duration }
 
 enum AlbumSort { name, artist, year, added }

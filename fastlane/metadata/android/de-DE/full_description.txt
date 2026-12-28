@@ -3,7 +3,7 @@ AURA spielt die Musik, Hörbücher, Podcasts und Videos, die dir gehören. Die A
 ABSPIELEN
 • MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, MP4, MKV und mehr
 • Pausenlose Wiedergabe, Überblenden, angeglichene Lautstärke
-• Warteschlange, intelligenter Zufall, Wiederholen, A-B-Wiederholung, Sleep-Timer
+• Warteschlange, intelligenter Zufall, Wiederholen, A-B-Wiederholung, Sleep-Timer bis zum Kapitelende
 • Mitlaufende Songtexte, Kapitel, Lesezeichen
 • Hörbücher merken sich die Stelle und laufen in deinem Tempo
 
@@ -18,6 +18,7 @@ BIBLIOTHEK
 • Eigene Playlists und intelligente nach deinen Regeln
 • Tags und Cover bearbeiten, doppelte Titel finden
 • Mixe und ähnliche Titel, auf deinem Gerät berechnet
+• Hörstatistik, die nur dir gehört
 
 DEINE ART
 • Einfacher Modus, Standard und Expertenmodus

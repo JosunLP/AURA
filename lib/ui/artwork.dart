@@ -96,6 +96,43 @@ final class Artwork extends ConsumerWidget {
   }
 }
 
+/// Up to four different covers of [items] in one picture, for lists that have no cover of their own.
+final class CoverCollage extends StatelessWidget {
+  const CoverCollage(this.items, {super.key, this.size, this.radius = 8});
+
+  final List<MediaItem> items;
+
+  /// Like those of [Artwork].
+  final double? size;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final covers = <Object, MediaItem>{};
+    // Far enough for a mix; a playlist can be much longer.
+    for (final item in items.take(200)) {
+      covers.putIfAbsent((item.album ?? item.title, item.groupingArtist), () => item);
+      if (covers.length == 4) break;
+    }
+    if (covers.length < 4) return Artwork(covers.values.firstOrNull, size: size, radius: radius);
+    final [a, b, c, d] = covers.values.toList();
+    Widget row(MediaItem left, MediaItem right) => Expanded(
+      child: Row(
+        children: [
+          for (final item in [left, right]) Expanded(child: Artwork(item, radius: 0)),
+        ],
+      ),
+    );
+    return SizedBox.square(
+      dimension: size,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: Column(children: [row(a, b), row(c, d)]),
+      ),
+    );
+  }
+}
+
 final class _Placeholder extends StatelessWidget {
   const _Placeholder({required this.seed, this.icon = Icons.music_note});
 

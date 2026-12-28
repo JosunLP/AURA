@@ -1,3 +1,5 @@
+import 'package:aura_core/aura_core.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +42,13 @@ final class _SearchPageState extends ConsumerState<SearchPage> {
     final albums = ref.watch(groupSearchProvider(SearchArea.albums)).value;
     final spoken = ref.watch(groupSearchProvider(SearchArea.spoken)).value;
     final playlists = ref.watch(playlistsProvider).value ?? const [];
+    // The largest first; a library can have hundreds of them.
+    final genres = ref
+        .watch(groupsProvider(GroupKind.genre))
+        .where((genre) => genre.name != null)
+        .sorted((a, b) => b.items.length.compareTo(a.items.length))
+        .take(24)
+        .toList();
     final playlistSearch = ref.watch(playlistSearchProvider);
     return Scaffold(
       appBar: AppBar(
@@ -87,6 +96,25 @@ final class _SearchPageState extends ConsumerState<SearchPage> {
               ],
             ),
           ].where((section) => section.$2.isNotEmpty).toList();
+          if (query.trim().isEmpty && genres.isNotEmpty) {
+            return ListView(
+              padding: const EdgeInsets.only(bottom: 24),
+              children: [
+                SectionTitle(l10n.genres),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final genre in genres)
+                        ActionChip(label: Text(genre.name!), onPressed: () => openGroup(context, genre)),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }
           if (hits.isEmpty && sections.isEmpty) {
             return Center(child: Text(query.trim().isEmpty || index == null ? l10n.searchHint : l10n.noResults));
           }

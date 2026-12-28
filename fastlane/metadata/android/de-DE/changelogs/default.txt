@@ -1,1 +1,1 @@
-Alben werden über mehrere CDs, Sampler und lückenhafte Tags hinweg erkannt. Neu: Cover-Ansicht und Sortierung, Mehrfachauswahl, Playlists umordnen, Rückgängig, Suche nach Alben und Künstlern, und Hörbücher, die weitergehen, wo du aufgehört hast.
+Neue Startseite mit Alben, Mixen und Zufall auf einen Tipp. Lange Listen lassen sich nach Buchstaben durchziehen, Wischen wechselt den Titel, langes Drücken spielt ganze Alben. Hörbücher behalten ihr Tempo, der Sleep-Timer kennt das Ende des Kapitels, und die Hörstatistik zeigt, was du am meisten spielst.

@@ -35,6 +35,9 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Update von der vorigen Version: Playlists, Favoriten und Positionen sind noch da.
 - [ ] Mehrere Titel auswählen und zu einer Playlist hinzufügen, dort einen verschieben, einen entfernen und zurückholen.
 - [ ] Ein Hörbuch anfangen, die App beenden: Auf der Startseite geht es unter „Weiterhören“ an derselben Stelle weiter.
+- [ ] Hörbuch auf 1,5× stellen, danach Musik starten: Sie läuft normal. Nach einem Neustart ist das Hörbuch wieder bei 1,5×.
+- [ ] Titelliste antippen und am Balken rechts ziehen: Der Buchstabe passt zu dem, was zu sehen ist.
+- [ ] Auf dem Mini-Player und dem Cover wischen: Der Titel wechselt, ohne dass die Zurück-Geste von Android dazwischenkommt.
 
 ### 2. Tag-Editor (nur mit den Kopien)
 - [ ] Titel ändern: Android fragt um Erlaubnis, danach steht der neue Titel in der Bibliothek.

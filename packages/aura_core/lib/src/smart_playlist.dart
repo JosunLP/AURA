@@ -200,7 +200,18 @@ final class SmartDefinition {
       case SmartSort.rating:
         matches.sort(descending((item) => library.statsOf(item.id).rating));
       case SmartSort.random:
-        matches.shuffle(random);
+        if (random == null) {
+          // Evaluated again whenever something is played. The order must not change under the listener's finger, so it
+          // depends on nothing but the item and the day.
+          final day = nowMs ~/ Duration.millisecondsPerDay;
+          final places = {for (final item in matches) item.id: Random(item.id * 100003 + day).nextInt(1 << 32)};
+          matches.sort((a, b) {
+            final place = places[a.id]!.compareTo(places[b.id]!);
+            return place != 0 ? place : a.id.compareTo(b.id);
+          });
+        } else {
+          matches.shuffle(random);
+        }
     }
     return _limit(matches);
   }

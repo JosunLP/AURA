@@ -3,7 +3,7 @@ AURA plays the music, audiobooks, podcasts and videos you own. It works offline,
 PLAY
 • MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, MP4, MKV and more
 • Gapless playback, crossfade, matched loudness
-• Queue, smart shuffle, repeat, A-B repeat, sleep timer
+• Queue, smart shuffle, repeat, A-B repeat, sleep timer until the end of a chapter
 • Lyrics that follow along, chapters, bookmarks
 • Audiobooks remember where you were, at the speed you like
 
@@ -18,6 +18,7 @@ LIBRARY
 • Playlists of your own, and smart ones that follow your rules
 • Edit tags and covers, find duplicates
 • Mixes and similar songs, worked out on your device
+• Statistics about your listening that belong to you alone
 
 YOUR WAY
 • Simple, standard and expert mode

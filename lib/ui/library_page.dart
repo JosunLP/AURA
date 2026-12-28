@@ -1,10 +1,12 @@
 import 'package:aura_core/aura_core.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../playback/playback_controller.dart';
 import '../providers.dart';
+import 'fast_scroll.dart';
 import 'groups.dart';
 import 'home_page.dart';
 import 'media_tile.dart';
@@ -64,8 +66,15 @@ final class _SongList extends ConsumerWidget {
     final sort = ref.watch(currentSettingsProvider.select((s) => s.songSort));
     final player = ref.read(playbackProvider.notifier);
     if (songs.isEmpty) return Center(child: Text(l10n.emptyList));
-    final list = Scrollbar(
+    final list = FastScroll(
+      itemCount: songs.length,
+      labelOf: switch (sort) {
+        SongSort.title => (i) => indexLetter(songs[i].title),
+        SongSort.artist => (i) => indexLetter(songs[i].groupingArtist),
+        SongSort.added || SongSort.duration => null,
+      },
       child: CustomScrollView(
+        primary: true,
         slivers: [
           SliverToBoxAdapter(
             child: ListTile(
@@ -135,8 +144,16 @@ final class _AlbumList extends ConsumerWidget {
       AlbumSort.year: l10n.tagYear,
       AlbumSort.added: l10n.sortRecentlyAdded,
     };
-    return Scrollbar(
+    return FastScroll(
+      itemCount: albums.length,
+      labelOf: switch (sort) {
+        AlbumSort.name => (i) => indexLetter(albums[i].name),
+        AlbumSort.artist => (i) => indexLetter(albums[i].subtitle),
+        AlbumSort.year => (i) => albums[i].items.map((item) => item.file.year).nonNulls.maxOrNull?.toString(),
+        AlbumSort.added => null,
+      },
       child: CustomScrollView(
+        primary: true,
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
@@ -220,8 +237,11 @@ final class _VideoList extends ConsumerWidget {
         ),
       );
     }
-    return Scrollbar(
+    return FastScroll(
+      itemCount: videos.length,
+      labelOf: (i) => indexLetter(videos[i].title),
       child: ListView.builder(
+        primary: true,
         itemExtent: tileExtent(context),
         itemCount: videos.length,
         itemBuilder: (_, i) => MediaTile(
@@ -245,8 +265,11 @@ final class _Groups extends StatelessWidget {
   @override
   Widget build(BuildContext context) => groups.isEmpty
       ? Center(child: Text(AppLocalizations.of(context).emptyList))
-      : Scrollbar(
+      : FastScroll(
+          itemCount: groups.length,
+          labelOf: (i) => indexLetter(groups[i].name),
           child: ListView.builder(
+            primary: true,
             itemExtent: tileExtent(context),
             itemCount: groups.length,
             itemBuilder: (_, i) => GroupTile(groups[i]),
