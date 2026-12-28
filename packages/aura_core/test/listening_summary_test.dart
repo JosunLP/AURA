@@ -44,9 +44,10 @@ void main() {
   test('letters for the index of a list', () {
     expect(
       [
-        for (final name in ['Über', 'zebra', '99 Luftballons', '', null, 'Ёлка', '東京', '…']) indexLetter(name),
+        for (final name in ['Über', 'zebra', '99 Luftballons', '', null, 'Ёлка', '東京', 'العربية', '…', '🎵', '１'])
+          indexLetter(name),
       ],
-      ['U', 'Z', '#', '#', '#', isNot('#'), '東', '#'],
+      ['U', 'Z', '#', '#', '#', isNot('#'), '東', 'ا', '#', '#', '#'],
     );
   });
 
@@ -60,5 +61,14 @@ void main() {
     expect(today, isNot(List.generate(40, (i) => i)));
     expect(order(day * 100 + 5000, const {7: MediaStats(playCount: 1)}), [...today]..remove(7));
     expect(order(day * 101), isNot(today));
+
+    // These two draw the same place on day 100.
+    final tied = [
+      for (final id in [...List.generate(33, (i) => i + 1), 18630, 46694]) item(id, '$id'),
+    ];
+    for (final list in [tied, tied.where((item) => item.id != 23), tied.reversed]) {
+      final ids = [for (final item in mix.evaluate(LibrarySnapshot(list.toList()), nowMs: day * 100)) item.id];
+      expect(ids.indexOf(18630), lessThan(ids.indexOf(46694)));
+    }
   });
 }

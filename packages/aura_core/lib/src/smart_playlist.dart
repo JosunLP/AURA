@@ -205,7 +205,10 @@ final class SmartDefinition {
           // depends on nothing but the item and the day.
           final day = nowMs ~/ Duration.millisecondsPerDay;
           final places = {for (final item in matches) item.id: Random(item.id * 100003 + day).nextInt(1 << 32)};
-          matches.sort((a, b) => places[a.id]!.compareTo(places[b.id]!));
+          matches.sort((a, b) {
+            final place = places[a.id]!.compareTo(places[b.id]!);
+            return place != 0 ? place : a.id.compareTo(b.id);
+          });
         } else {
           matches.shuffle(random);
         }

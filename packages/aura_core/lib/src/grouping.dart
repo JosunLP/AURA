@@ -54,13 +54,14 @@ List<MediaItem> sortedByTitle(Iterable<MediaItem> items) {
   return [for (final (_, item) in keyed) item];
 }
 
+final _letter = RegExp(r'\p{L}', unicode: true);
+
 /// The letter under which [name] is found in a sorted list; `#` for everything that does not begin with one.
 String indexLetter(String? name) {
   final folded = fold(name ?? '');
   if (folded.isEmpty) return '#';
-  final first = String.fromCharCode(folded.runes.first).toUpperCase();
-  // Only letters have two cases, or else belong to scripts without any.
-  return first != first.toLowerCase() || folded.runes.first > 0x2E7F ? first : '#';
+  final first = String.fromCharCode(folded.runes.first);
+  return _letter.hasMatch(first) ? first.toUpperCase() : '#';
 }
 
 /// Something new in the library: an album, or a song that belongs to none.

@@ -63,9 +63,11 @@ final class _Queue extends ConsumerWidget {
                     Text(
                       [
                         l10n.songCount(upcoming.length),
-                        l10n.remaining(
-                          formatDuration(upcoming.fold(Duration.zero, (sum, item) => sum + item.file.duration)),
-                        ),
+                        // Some files do not tell their length; a sum without them would be wrong.
+                        if (upcoming.every((item) => item.file.durationMs > 0))
+                          l10n.remaining(
+                            formatDuration(upcoming.fold(Duration.zero, (sum, item) => sum + item.file.duration)),
+                          ),
                       ].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

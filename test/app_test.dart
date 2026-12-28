@@ -222,6 +222,24 @@ void main() {
     expect(app.container.read(playbackProvider).playing, isTrue);
   });
 
+  testWidgets('the queue tells the time that is left only if it knows all of it', (tester) async {
+    await launch(tester, library: [...files, testFile('Ohne Länge', minutes: 0)]);
+    final player = app.container.read(playbackProvider.notifier);
+    MediaItem named(String title) =>
+        app.container.read(libraryProvider).items.singleWhere((item) => item.title == title);
+    await player.playItems([named('Blaue Stunde'), named('Zweites Lied')]);
+    await settle(tester);
+    await tester.tap(find.byType(MiniPlayer));
+    await settle(tester);
+    await tester.ensureVisible(find.byTooltip('Warteschlange'));
+    await tester.tap(find.byTooltip('Warteschlange'));
+    await settle(tester);
+    expect(find.text('1 Titel · noch 3:00'), findsOneWidget);
+    player.addToQueue([named('Ohne Länge')]);
+    await settle(tester);
+    expect(find.text('2 Titel'), findsOneWidget);
+  });
+
   testWidgets('search finds albums, artists and playlists as well', (tester) async {
     await launch(tester);
     await tester.runAsync(() => app.repository.createPlaylist('Nachtfahrt'));
