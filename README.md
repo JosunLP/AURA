@@ -1,63 +1,76 @@
 # AURA
 
-*Your media. Your way.* Ein Musik-, Hörbuch- und Videoplayer für Android und iOS: ohne Werbung, ohne
-Konto, ohne Tracker. Er arbeitet offline und verbindet sich nur mit Servern, die jemand selbst einrichtet.
+*Your media. Your way.* A player for music, audiobooks, podcasts and videos on Android and iOS: no ads, no account, no
+trackers. It works offline and connects only to servers you set up yourself.
 
-## Stand
+## Status
 
-Version 1.1.0 ist erschienen, 1.2.0 in Vorbereitung; [CHANGELOG.md](CHANGELOG.md) nennt den Umfang. [docs/status.md](docs/status.md)
-zeigt, was vom Projektplan umgesetzt ist und was noch fehlt, [docs/release.md](docs/release.md), wie veröffentlicht wird.
+The current version is **1.2.0**; [CHANGELOG.md](CHANGELOG.md) lists what is new. Downloads for Android and iOS are on the
+[releases page](https://github.com/JosunLP/AURA/releases), and [how to install them](.github/installation.md) is described
+with each release.
 
-## Aufbau
+More detailed documents are in German: [what is implemented and what is still missing](docs/status.md),
+[architecture](docs/architecture.md), [testing on a device](docs/geraetetest.md) and [how releases are made](docs/release.md).
 
-| Pfad | Inhalt |
+## Features
+
+- **Playback:** gapless, crossfade, matched loudness, smart shuffle, A-B repeat, chapters, bookmarks, lyrics that follow
+  along, sleep timer
+- **Audiobooks and podcasts:** remember where you were and keep their own speed
+- **Sound:** equalizer with 10 or 31 bands or parametric, with own settings for each pair of headphones or speaker
+- **Library:** albums in one piece even with incomplete tags, search that forgives typos, smart playlists, tag editor,
+  listening statistics
+- **Your own servers:** play from WebDAV (Nextcloud, NAS) and SMB 2, and synchronise playlists and positions through them
+- **Privacy:** app lock, encrypted vault, private mode
+- **Around the app:** Android Auto and home screen widgets; themes, eight player views, and support for screen readers and
+  large text
+- **Languages:** English, German and Swedish
+
+## Structure
+
+| Path | Contents |
 |---|---|
-| `packages/aura_core` | Reines Dart ohne Flutter: Bibliothek, Scan-Abgleich, Suche, Playlists, Zufall, Warteschlange, Equalizer, SQLite |
-| `lib/playback` | Wiedergabesteuerung, libmpv-Anbindung, Sperrbildschirm und Audiofokus |
-| `lib/library` | Medienquellen: MediaStore (Android), App-Ordner (iOS, Desktop) |
-| `lib/network` | WebDAV, SMB 2 und Synchronisation über eigene Server |
-| `lib/security` | App-Sperre und Tresor |
-| `lib/ui` | Oberfläche; Texte in `lib/l10n/*.arb` (Englisch als Vorgabe, Deutsch, Schwedisch) |
-| `android/app/src/main/kotlin` | Zugriff auf den MediaStore |
+| `packages/aura_core` | Plain Dart without Flutter: library, scanning, search, playlists, shuffle, queue, equalizer, SQLite |
+| `lib/playback` | Playback control, the connection to libmpv, lock screen and audio focus |
+| `lib/library` | Where media comes from: MediaStore (Android), app folder (iOS, desktop) |
+| `lib/network` | WebDAV, SMB 2 and synchronisation through your own servers |
+| `lib/security` | App lock and vault |
+| `lib/ui` | User interface; its texts are in `lib/l10n/*.arb` (English as the default, German, Swedish) |
+| `android/app/src/main/kotlin` | Access to the MediaStore |
 
-Die Entscheidungen dahinter stehen in [docs/architecture.md](docs/architecture.md).
+## Development
 
-## Entwickeln
-
-Benötigt wird Flutter 3.50 oder neuer.
+Flutter 3.50 or newer is required.
 
 ```sh
 flutter pub get
-flutter run                        # Android- oder iOS-Gerät
+flutter run                        # Android or iOS device
 flutter analyze
-flutter test                       # Oberfläche, Steuerung und Engine
-flutter test integration_test      # Klang mit den Bibliotheken eines angeschlossenen Geräts
+flutter test                       # user interface, playback control and engine
+flutter test integration_test      # sound, with the libraries of a connected device
 (cd packages/aura_core && dart test)
 ```
 
-Die Engine-Tests laufen gegen das echte libmpv und brauchen `libmpv` und `ffmpeg`,
-die für Windows-Freigaben Samba (`apt install libmpv-dev ffmpeg samba`). Ohne sie: `flutter test -x native`.
+The engine tests run against the real libmpv and need `libmpv` and `ffmpeg`; those for Windows shares need Samba
+(`apt install libmpv-dev ffmpeg samba`). To do without them: `flutter test -x native`.
 
-Unter Linux lässt sich die App ohne Smartphone ausprobieren (zusätzlich `apt install libgtk-3-dev`):
+On Linux, the app can be tried without a phone (this also needs `apt install libgtk-3-dev`):
 
 ```sh
-AURA_MUSIC_DIR=~/Musik flutter run -d linux
+AURA_MUSIC_DIR=~/Music flutter run -d linux
 ```
 
-Nach Änderungen an `packages/aura_core/lib/src/database.dart`:
+After changes to `packages/aura_core/lib/src/database.dart`:
 
 ```sh
 cd packages/aura_core && dart run build_runner build
 ```
 
-Wer das Schema ändert, muss `schemaVersion` erhöhen und eine Migration schreiben.
+Whoever changes the schema must increase `schemaVersion` and write a migration.
 
-## Auf einem Android-Gerät testen
+Every CI run provides an APK for testing on an Android device.
 
-Jeder CI-Lauf legt eine Test-APK ab; Download, Installation und Prüfpunkte stehen in
-[docs/geraetetest.md](docs/geraetetest.md).
+## License
 
-## Lizenz
-
-MIT, siehe [LICENSE](LICENSE). Mitgeliefert wird libmpv mit FFmpeg unter LGPL. Lizenztexte stehen in der App unter
-„Über AURA“, die Quelltexte liegen jedem Release bei; Näheres in [docs/release.md](docs/release.md).
+MIT, see [LICENSE](LICENSE). libmpv with FFmpeg is included under the LGPL. The license texts are in the app under
+“About AURA”, and the source code of these libraries comes with every release.
