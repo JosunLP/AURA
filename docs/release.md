@@ -18,9 +18,9 @@ Pull Requests, die daran etwas ändern, probieren denselben Weg ohne Veröffentl
 1. Version in `pubspec.yaml` und `lib/version.dart` setzen, Abschnitt in `CHANGELOG.md` und
    `fastlane/metadata/android/*/changelogs/default.txt` schreiben. Ein Test vergleicht die Versionen. Die Build-Nummer
    vergibt die Pipeline.
-2. Mergen, dann als Beta markieren: `git tag v1.2.0-beta.1 && git push origin v1.2.0-beta.1`.
+2. Mergen, dann als Beta markieren: `git tag v1.3.0-beta.1 && git push origin v1.3.0-beta.1`.
 3. [geraetetest.md](geraetetest.md) mit den Paketen aus diesem Release durchgehen.
-4. `git tag v1.2.0 && git push origin v1.2.0`.
+4. `git tag v1.3.0 && git push origin v1.3.0`.
 
 ## Signatur unter Android
 

@@ -1099,14 +1099,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverAdd => 'Add server';
 
   @override
+  String get serverCloud => 'Nextcloud or ownCloud';
+
+  @override
+  String get serverOther => 'NAS or other server';
+
+  @override
+  String get serverOtherHint => 'By WebDAV or as a Windows share';
+
+  @override
+  String get cloudAddressHint => 'As in the browser, such as cloud.example.org';
+
+  @override
+  String get cloudSignIn => 'Sign in with the browser';
+
+  @override
+  String get cloudSignInHint =>
+      'For Nextcloud, also with two-factor authentication. AURA gets a password of its own, which you can revoke there at any time.';
+
+  @override
+  String get cloudPasswordText =>
+      'Or sign in with an app password, as ownCloud needs it. You create one in the security settings of your cloud.';
+
+  @override
+  String get cloudWaiting => 'Confirm the sign-in in the browser and then come back here.';
+
+  @override
+  String get cloudBrowserAgain => 'Open the browser again';
+
+  @override
+  String get cloudNoBrowser =>
+      'This cloud does not offer signing in with the browser. Enter your user name and an app password instead.';
+
+  @override
+  String get cloudNotFound => 'There is no Nextcloud or ownCloud at this address.';
+
+  @override
+  String get playFolder => 'Play all, including the folders inside';
+
+  @override
+  String get streamFromServer => 'Play from your own cloud';
+
+  @override
   String get serverEdit => 'Edit server';
 
   @override
   String get serverAddress => 'Address';
 
   @override
-  String get serverAddressHint =>
-      'WebDAV: https://cloud.example.org/remote.php/dav/files/name — Windows share: \\\\nas\\Music';
+  String get serverAddressHint => 'WebDAV: https://nas.example.org/dav — Windows share: \\\\nas\\Music';
 
   @override
   String get serverAddressInvalid => 'This is not a complete address';

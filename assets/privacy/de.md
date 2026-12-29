@@ -23,7 +23,8 @@ Benachrichtigung im Hintergrund weiter.
 
 ## Verbindungen
 
-AURA verbindet sich nur mit Servern, die du selbst einrichtest, über WebDAV oder SMB, etwa mit einem NAS zu Hause. Deine
+AURA verbindet sich nur mit Servern, die du selbst einrichtest, etwa mit einer Nextcloud, einer ownCloud oder einem
+NAS zu Hause. Bei Nextcloud kannst du dich auf deren Seite im Browser anmelden; AURA erhält dann nur ein eigenes Passwort. Deine
 Zugangsdaten liegen verschlüsselt auf dem Gerät, mit einem Schlüssel aus dem sicheren Speicher des Systems. Schaltest du die
 Synchronisation ein, legt AURA auf diesem Server eine Datei mit deinen Playlists, Favoriten, Bewertungen, Lesezeichen,
 Verlauf, Positionen und Einstellungen ab. Für das, was dort liegt, ist verantwortlich, wer den Server betreibt. Ohne

@@ -6,8 +6,10 @@ import 'package:aura/library/analysis.dart';
 import 'package:aura/library/media_source.dart';
 import 'package:aura/library/opened_files.dart';
 import 'package:aura/library/tag_edit.dart';
+import 'package:aura/network/cloud.dart';
 import 'package:aura/network/remote_folder.dart';
 import 'package:aura/network/servers.dart';
+import 'package:aura/ui/servers_page.dart';
 import 'package:aura/playback/audio_output.dart';
 import 'package:aura/playback/player_engine.dart';
 import 'package:aura/providers.dart';
@@ -311,6 +313,11 @@ final class TestApp {
           connections.add((server, password));
           return folder;
         }),
+        findCloudProvider.overrideWithValue(
+          (address, {fingerprint}) async =>
+              cloud ?? (throw const RemoteException(RemoteProblem.notFound, 'no cloud here')),
+        ),
+        browserProvider.overrideWithValue((open: (page) => openPage(page), close: () async {})),
         deviceLockProvider.overrideWithValue(lock),
         secretsProvider.overrideWithValue(secrets),
         vaultFolderProvider.overrideWith((ref) async => vault),
@@ -321,6 +328,8 @@ final class TestApp {
 
   final connections = <(Server, String)>[];
   FakeFolder folder = FakeFolder();
+  Cloud? cloud;
+  Future<bool> Function(Uri page) openPage = (_) async => false;
   final lock = FakeLock();
   final secrets = FakeSecrets();
   Directory vault = Directory('/does/not/exist');

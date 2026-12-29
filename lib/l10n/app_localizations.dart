@@ -2100,6 +2100,84 @@ abstract class AppLocalizations {
   /// **'Add server'**
   String get serverAdd;
 
+  /// No description provided for @serverCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Nextcloud or ownCloud'**
+  String get serverCloud;
+
+  /// No description provided for @serverOther.
+  ///
+  /// In en, this message translates to:
+  /// **'NAS or other server'**
+  String get serverOther;
+
+  /// No description provided for @serverOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'By WebDAV or as a Windows share'**
+  String get serverOtherHint;
+
+  /// No description provided for @cloudAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As in the browser, such as cloud.example.org'**
+  String get cloudAddressHint;
+
+  /// No description provided for @cloudSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the browser'**
+  String get cloudSignIn;
+
+  /// No description provided for @cloudSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For Nextcloud, also with two-factor authentication. AURA gets a password of its own, which you can revoke there at any time.'**
+  String get cloudSignInHint;
+
+  /// No description provided for @cloudPasswordText.
+  ///
+  /// In en, this message translates to:
+  /// **'Or sign in with an app password, as ownCloud needs it. You create one in the security settings of your cloud.'**
+  String get cloudPasswordText;
+
+  /// No description provided for @cloudWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the sign-in in the browser and then come back here.'**
+  String get cloudWaiting;
+
+  /// No description provided for @cloudBrowserAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the browser again'**
+  String get cloudBrowserAgain;
+
+  /// No description provided for @cloudNoBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This cloud does not offer signing in with the browser. Enter your user name and an app password instead.'**
+  String get cloudNoBrowser;
+
+  /// No description provided for @cloudNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no Nextcloud or ownCloud at this address.'**
+  String get cloudNotFound;
+
+  /// No description provided for @playFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Play all, including the folders inside'**
+  String get playFolder;
+
+  /// No description provided for @streamFromServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from your own cloud'**
+  String get streamFromServer;
+
   /// No description provided for @serverEdit.
   ///
   /// In en, this message translates to:
@@ -2115,7 +2193,7 @@ abstract class AppLocalizations {
   /// No description provided for @serverAddressHint.
   ///
   /// In en, this message translates to:
-  /// **'WebDAV: https://cloud.example.org/remote.php/dav/files/name — Windows share: \\\\nas\\Music'**
+  /// **'WebDAV: https://nas.example.org/dav — Windows share: \\\\nas\\Music'**
   String get serverAddressHint;
 
   /// No description provided for @serverAddressInvalid.

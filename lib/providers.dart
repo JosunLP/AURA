@@ -55,6 +55,11 @@ final class GuestNotifier extends Notifier<Map<int, MediaItem>> {
     state = {...state, for (final item in items) item.id: item};
     return items;
   }
+
+  /// Something more became known about the guest [id].
+  void describe(int id, ScannedFile file) {
+    if (state.containsKey(id)) state = {...state, id: MediaItem(id: id, file: file)};
+  }
 }
 
 final playlistsProvider = StreamProvider<List<Playlist>>((ref) => ref.watch(repositoryProvider).watchPlaylists());

@@ -4,6 +4,7 @@ import 'package:aura_core/aura_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../network/remote_details.dart';
 import '../providers.dart';
 
 /// Loads covers on demand and keeps a bounded number of them in memory.
@@ -40,7 +41,13 @@ final class ArtworkCache {
   }
 }
 
-final artworkCacheProvider = Provider((ref) => ArtworkCache(ref.watch(mediaSourceProvider).artwork));
+final artworkCacheProvider = Provider((ref) {
+  final source = ref.watch(mediaSourceProvider);
+  return ArtworkCache(
+    (file) async =>
+        file.isRemote ? (await ref.read(remoteDetailsProvider).of(file))?.cover : await source.artwork(file),
+  );
+});
 
 /// Cover of [item], or a placeholder. Purely decorative: the text next to it carries the information.
 final class Artwork extends ConsumerWidget {

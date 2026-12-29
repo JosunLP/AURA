@@ -12,8 +12,10 @@ import '../library/local_streams.dart';
 import '../playback/playback_controller.dart';
 import '../providers.dart';
 import '../security/secrets.dart';
+import 'remote_details.dart';
 import 'remote_folder.dart';
 import 'smb_folder.dart';
+import 'web_connection.dart';
 import 'webdav_folder.dart';
 
 /// A server the user has set up. Only these are ever connected to.
@@ -38,6 +40,9 @@ final class Server {
 
   /// The password is in [Secrets].
   String get secretName => 'server_$id';
+
+  /// Whether this is a Nextcloud or ownCloud.
+  bool get isCloud => isCloudAddress(address);
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -109,15 +114,18 @@ final remoteListProvider = FutureProvider.autoDispose.family<List<RemoteEntry>, 
   place,
 ) async {
   final (server, path) = place;
-  final entries = await (await ref.watch(remoteFolderProvider(server).future)).list(path);
-  return [
-    for (final entry in entries)
-      if (!entry.name.startsWith('.') && (entry.isFolder || mediaTypeOf(entry.name) != null)) entry,
-  ]..sort((a, b) {
-    if (a.isFolder != b.isFolder) return a.isFolder ? -1 : 1;
-    return _naturalOrder(a.name, b.name);
-  });
+  return _sorted(await (await ref.watch(remoteFolderProvider(server).future)).list(path));
 }, retry: (_, _) => null);
+
+/// Folders, and files AURA can play.
+List<RemoteEntry> _sorted(List<RemoteEntry> entries) =>
+    [
+      for (final entry in entries)
+        if (!entry.name.startsWith('.') && (entry.isFolder || mediaTypeOf(entry.name) != null)) entry,
+    ]..sort((a, b) {
+      if (a.isFolder != b.isFolder) return a.isFolder ? -1 : 1;
+      return _naturalOrder(a.name, b.name);
+    });
 
 /// Puts "Track 2" before "Track 10".
 int _naturalOrder(String a, String b) {
@@ -176,8 +184,52 @@ final class ServerActions {
               },
       );
 
+  /// Plays everything in the folder [path] and those inside, and begins as soon as something was found. [goOn] is
+  /// asked again and again. `false` if there is nothing to play.
+  Future<bool> playFolder(String server, String path, {required bool Function() goOn}) async {
+    final folder = await _ref.read(remoteFolderProvider(server).future);
+    final player = _ref.read(playbackProvider.notifier);
+    int? first;
+    var files = 0;
+    final waiting = [path];
+    for (var folders = 0; waiting.isNotEmpty && folders < _mostFolders && files < _mostFiles; folders++) {
+      final entries = _sorted(await folder.list(waiting.removeLast()));
+      if (!goOn()) return true;
+      // Somebody has chosen something else in the meantime.
+      if (first != null && !_ref.read(playbackProvider).queue.entries.any((entry) => entry.mediaId == first)) {
+        return true;
+      }
+      // The next one is taken from the end.
+      waiting.addAll([
+        for (final entry in entries.reversed)
+          if (entry.isFolder) entry.path,
+      ]);
+      final found = [...entries.where((entry) => !entry.isFolder).take(_mostFiles - files)];
+      if (found.isEmpty) continue;
+      files += found.length;
+      final items = await _welcome(server, folder, found);
+      if (first == null) {
+        first = items.first.id;
+        await player.playItems(items);
+        _ref.read(remoteTagsProvider);
+      } else {
+        player.addToQueue(items);
+      }
+    }
+    return first != null;
+  }
+
+  static const _mostFolders = 500;
+  static const _mostFiles = 2000;
+
   Future<void> play(String server, List<RemoteEntry> files, int index) async {
     final folder = await _ref.read(remoteFolderProvider(server).future);
+    final items = await _welcome(server, folder, files);
+    await _ref.read(playbackProvider.notifier).playItems(items, startIndex: index);
+    _ref.read(remoteTagsProvider);
+  }
+
+  Future<List<MediaItem>> _welcome(String server, RemoteFolder folder, List<RemoteEntry> files) async {
     final streams = _ref.read(localStreamsProvider);
     final scanned = <ScannedFile>[];
     for (final file in files) {
@@ -195,12 +247,11 @@ final class ServerActions {
           durationMs: 0,
           sizeBytes: file.size,
           mimeType: type,
-          kind: type.startsWith('video/') ? MediaKind.video : MediaKind.music,
+          kind: mediaKindOf('/${file.path}', type),
         ),
       );
     }
-    final items = _ref.read(guestProvider.notifier).welcome(scanned);
-    await _ref.read(playbackProvider.notifier).playItems(items, startIndex: index);
+    return _ref.read(guestProvider.notifier).welcome(scanned);
   }
 
   /// Copies [file] into the library on this device.

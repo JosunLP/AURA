@@ -1,15 +1,17 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 import '../library/folder_scanner.dart';
+import '../network/cloud.dart';
 import '../network/remote_folder.dart';
 import '../network/servers.dart';
+import '../network/web_connection.dart';
 import '../security/secrets.dart';
 import 'dialogs.dart';
 import 'format.dart';
-import 'mini_player.dart';
 
 String remoteProblemText(AppLocalizations l10n, RemoteProblem problem) => switch (problem) {
   RemoteProblem.unreachable => l10n.serverUnreachable,
@@ -20,6 +22,16 @@ String remoteProblemText(AppLocalizations l10n, RemoteProblem problem) => switch
 };
 
 RemoteProblem _problemOf(Object error) => error is RemoteException ? error.problem : RemoteProblem.unexpected;
+
+/// Shows a page of the server in the browser, and closes it where the system allows that. Replaced in tests.
+final browserProvider = Provider<({Future<bool> Function(Uri page) open, Future<void> Function() close})>(
+  (ref) => (
+    open: launchUrl,
+    close: () async {
+      if (await supportsCloseForLaunchMode(LaunchMode.platformDefault)) await closeInAppWebView();
+    },
+  ),
+);
 
 /// The servers somebody has set up, and what is done with them.
 final class ServersPage extends ConsumerWidget {
@@ -33,7 +45,28 @@ final class ServersPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.servers)),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => open(const ServerForm()),
+        onPressed: () async {
+          final cloud = await showDialog<bool>(
+            context: context,
+            builder: (context) => SimpleDialog(
+              title: Text(l10n.serverAdd),
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.cloud_outlined),
+                  title: Text(l10n.serverCloud),
+                  onTap: () => Navigator.pop(context, true),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.dns_outlined),
+                  title: Text(l10n.serverOther),
+                  subtitle: Text(l10n.serverOtherHint),
+                  onTap: () => Navigator.pop(context, false),
+                ),
+              ],
+            ),
+          );
+          if (cloud != null && context.mounted) open(ServerForm(cloud: cloud));
+        },
         icon: const Icon(Icons.add),
         label: Text(l10n.serverAdd),
       ),
@@ -43,7 +76,7 @@ final class ServersPage extends ConsumerWidget {
           Padding(padding: const EdgeInsets.all(16), child: Text(l10n.serversExplanation)),
           for (final server in servers)
             ListTile(
-              leading: const Icon(Icons.dns_outlined),
+              leading: Icon(server.isCloud ? Icons.cloud_outlined : Icons.dns_outlined),
               title: Text(server.name),
               subtitle: Text('${server.address}', maxLines: 1, overflow: TextOverflow.ellipsis),
               trailing: IconButton(
@@ -122,9 +155,13 @@ final class _Sync extends ConsumerWidget {
 
 /// Sets up a server. It is only saved once it has answered.
 final class ServerForm extends ConsumerStatefulWidget {
-  const ServerForm({this.server, super.key});
+  const ServerForm({this.server, this._cloud = false, super.key});
 
   final Server? server;
+  final bool _cloud;
+
+  /// A Nextcloud or ownCloud, of which the address of the start page is enough.
+  bool get cloud => server?.isCloud ?? _cloud;
 
   @override
   ConsumerState<ServerForm> createState() => _ServerFormState();
@@ -138,6 +175,12 @@ final class _ServerFormState extends ConsumerState<ServerForm> {
   final _password = TextEditingController();
   bool _busy = false;
   String? _problem;
+
+  /// Where the sign-in is going on in the browser.
+  Uri? _page;
+
+  /// Of the certificate that was confirmed.
+  String? _fingerprint;
 
   @override
   void dispose() {
@@ -163,10 +206,25 @@ final class _ServerFormState extends ConsumerState<ServerForm> {
         false;
   }
 
-  Future<void> _save() async {
+  /// Tries again with the certificate of the server if that is unknown, but gets confirmed.
+  Future<T> _trusting<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on RemoteException catch (error) {
+      if (error.problem != RemoteProblem.untrusted || !mounted) rethrow;
+      final l10n = AppLocalizations.of(context);
+      final readable = error.detail.toUpperCase().replaceAllMapped(RegExp('.{4}(?!\$)'), (match) => '${match[0]} ');
+      if (!await _confirm(l10n.serverUntrusted, l10n.serverUntrustedText(readable))) rethrow;
+      _fingerprint = error.detail;
+      return action();
+    }
+  }
+
+  /// With [browser], the user signs in there instead of entering a password here.
+  Future<void> _save({bool browser = false}) async {
     if (!_form.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
-    final address = parseServerAddress(_address.text)!;
+    var address = parseServerAddress(_address.text)!;
     final old = widget.server;
     if (address.scheme == 'http' && old?.address != address && !await _confirm(l10n.serverOpen, l10n.serverOpenText)) {
       return;
@@ -180,32 +238,88 @@ final class _ServerFormState extends ConsumerState<ServerForm> {
     // The stored password is for the place it was entered for, and for no other.
     final keepsPassword =
         old != null && _password.text.isEmpty && old.address.host == address.host && old.user == _user.text.trim();
-    final password = keepsPassword ? await ref.read(secretsProvider).read(old.secretName) ?? '' : _password.text;
-    Server server(String? fingerprint) => Server(
-      id: old?.id ?? ServerActions.newId(),
-      name: _name.text.trim().isEmpty ? address.host : _name.text.trim(),
-      address: address,
+    CloudAccount? account = (
       user: _user.text.trim(),
-      fingerprint: fingerprint,
+      password: keepsPassword ? await ref.read(secretsProvider).read(old.secretName) ?? '' : _password.text,
     );
-    var candidate = server(old?.address.host == address.host ? old?.fingerprint : null);
+    _fingerprint = old?.address.host == address.host ? old?.fingerprint : null;
     try {
-      try {
-        await actions.check(candidate, password);
-      } on RemoteException catch (error) {
-        if (error.problem != RemoteProblem.untrusted || !mounted) rethrow;
-        final readable = error.detail.toUpperCase().replaceAllMapped(RegExp('.{4}(?!\$)'), (match) => '${match[0]} ');
-        if (!await _confirm(l10n.serverUntrusted, l10n.serverUntrustedText(readable))) rethrow;
-        candidate = server(error.detail);
-        await actions.check(candidate, password);
+      if (browser || widget.cloud && !isCloudAddress(address)) {
+        final cloud = await _findCloud(address);
+        if (cloud == null) return;
+        try {
+          if (browser) account = await _signIn(cloud);
+          if (account == null) return;
+          final files = await cloud.filesOf(account);
+          // Somebody may have chosen a folder further down.
+          if (!'$address/'.startsWith('$files/')) address = files;
+        } finally {
+          cloud.close();
+        }
       }
-      await actions.save(candidate, password);
+      final (:user, :password) = account;
+      Server server() => Server(
+        id: old?.id ?? _id,
+        name: _name.text.trim().isEmpty ? address.host : _name.text.trim(),
+        address: address,
+        user: user,
+        fingerprint: _fingerprint,
+      );
+      await _trusting(() => actions.check(server(), password));
+      await actions.save(server(), password);
       if (mounted) Navigator.pop(context);
     } on Exception catch (error) {
       if (mounted) setState(() => _problem = remoteProblemText(l10n, _problemOf(error)));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _page = null;
+        });
+      }
     }
+  }
+
+  late final _id = ServerActions.newId();
+
+  /// Says so and returns `null` if there is none.
+  Future<Cloud?> _findCloud(Uri address) async {
+    final find = ref.read(findCloudProvider);
+    try {
+      return await _trusting(() => find(address, fingerprint: _fingerprint));
+    } on RemoteException catch (error) {
+      if (error.problem == RemoteProblem.unreachable || error.problem == RemoteProblem.untrusted) rethrow;
+      if (mounted) setState(() => _problem = AppLocalizations.of(context).cloudNotFound);
+      return null;
+    }
+  }
+
+  /// `null` if it was given up, took too long, or is not possible.
+  Future<CloudAccount?> _signIn(Cloud cloud) async {
+    final browser = ref.read(browserProvider);
+    final BrowserSignIn signIn;
+    try {
+      signIn = await cloud.signIn();
+    } on RemoteException catch (error) {
+      if (error.problem != RemoteProblem.unexpected) rethrow;
+      if (mounted) setState(() => _problem = AppLocalizations.of(context).cloudNoBrowser);
+      return null;
+    }
+    if (!mounted) return null;
+    setState(() => _page = signIn.page);
+    await browser.open(signIn.page);
+    // Nextcloud waits for twenty minutes.
+    for (var i = 0; i < 600; i++) {
+      await Future<void>.delayed(const Duration(seconds: 2));
+      if (!mounted || _page == null) return null;
+      final account = await signIn.account();
+      if (!mounted || _page == null) return null;
+      if (account != null) {
+        await browser.close();
+        return account;
+      }
+    }
+    return null;
   }
 
   Future<void> _delete() async {
@@ -222,6 +336,7 @@ final class _ServerFormState extends ConsumerState<ServerForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final cloud = widget.cloud;
     Widget field(TextEditingController controller, String label, {String? hint, bool isAddress = false, Key? key}) =>
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
@@ -253,8 +368,34 @@ final class _ServerFormState extends ConsumerState<ServerForm> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            field(_address, l10n.serverAddress, hint: l10n.serverAddressHint, isAddress: true),
-            field(_user, l10n.serverUser, hint: l10n.serverUserHint),
+            field(
+              _address,
+              l10n.serverAddress,
+              hint: cloud ? l10n.cloudAddressHint : l10n.serverAddressHint,
+              isAddress: true,
+            ),
+            if (_page case final page?) ...[
+              Semantics(liveRegion: true, child: Text(l10n.cloudWaiting)),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: () => ref.read(browserProvider).open(page),
+                child: Text(l10n.cloudBrowserAgain),
+              ),
+              TextButton(onPressed: () => setState(() => _page = null), child: Text(l10n.cancel)),
+              const SizedBox(height: 16),
+            ] else if (cloud) ...[
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _save(browser: true),
+                icon: const Icon(Icons.open_in_browser),
+                label: Text(l10n.cloudSignIn),
+              ),
+              const SizedBox(height: 8),
+              Text(l10n.cloudSignInHint, style: Theme.of(context).textTheme.bodySmall),
+              const Divider(height: 40),
+              Text(l10n.cloudPasswordText),
+              const SizedBox(height: 16),
+            ],
+            field(_user, l10n.serverUser, hint: cloud ? null : l10n.serverUserHint),
             field(
               _password,
               l10n.serverPassword,
@@ -270,7 +411,10 @@ final class _ServerFormState extends ConsumerState<ServerForm> {
                 ),
               ),
             if (_busy) const Padding(padding: EdgeInsets.only(bottom: 16), child: LinearProgressIndicator()),
-            FilledButton(onPressed: _busy ? null : _save, child: Text(l10n.serverConnect)),
+            if (cloud)
+              FilledButton.tonal(onPressed: _busy ? null : _save, child: Text(l10n.serverConnect))
+            else
+              FilledButton(onPressed: _busy ? null : _save, child: Text(l10n.serverConnect)),
           ],
         ),
       ),
@@ -313,6 +457,23 @@ final class _RemotePageState extends ConsumerState<RemotePage> {
     showMessage(context, message);
   }
 
+  bool _collecting = false;
+
+  Future<void> _playAll() async {
+    final l10n = AppLocalizations.of(context);
+    String? message;
+    setState(() => _collecting = true);
+    try {
+      final found = await ref.read(serverActionsProvider).playFolder(widget.server, widget.path, goOn: () => mounted);
+      if (!found) message = l10n.serverFolderEmpty;
+    } on Exception catch (error) {
+      message = remoteProblemText(l10n, _problemOf(error));
+    }
+    if (!mounted) return;
+    setState(() => _collecting = false);
+    if (message != null) showMessage(context, message);
+  }
+
   Future<void> _play(List<RemoteEntry> files, int index) async {
     final l10n = AppLocalizations.of(context);
     try {
@@ -344,6 +505,12 @@ final class _RemotePageState extends ConsumerState<RemotePage> {
       appBar: AppBar(
         title: Text(widget.title),
         actions: [
+          if (entries.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.play_arrow),
+              tooltip: l10n.playFolder,
+              onPressed: _collecting ? null : _playAll,
+            ),
           if (files.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.download),
@@ -353,10 +520,9 @@ final class _RemotePageState extends ConsumerState<RemotePage> {
           IconButton(icon: const Icon(Icons.refresh), tooltip: l10n.refresh, onPressed: again),
         ],
       ),
-      bottomNavigationBar: const SafeArea(child: MiniPlayer()),
       body: Column(
         children: [
-          if (list.isLoading) const LinearProgressIndicator(minHeight: 2),
+          if (list.isLoading || _collecting) const LinearProgressIndicator(minHeight: 2),
           if (download != null)
             ListTile(
               leading: const Icon(Icons.downloading),

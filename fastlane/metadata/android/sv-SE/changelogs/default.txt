@@ -1,1 +1,6 @@
-Ny startsida med album, mixar och blandning med ett tryck. Dra genom långa listor efter bokstav, svep för att byta låt, håll in för att spela hela album. Ljudböcker behåller sin hastighet, insomningstimern känner till kapitlets slut och ditt lyssnande visar vad du spelar mest.
+• Musik direkt från Nextcloud och ownCloud: adressen från webbläsaren räcker
+• Logga in på Nextcloud i webbläsaren, även med tvåfaktorsautentisering
+• ownCloud Infinite Scale stöds nu
+• Titel, artist och omslag även vid strömning
+• Spela hela mappar med allt i dem
+• Efter avbrott i nätet fortsätter AURA där det var
