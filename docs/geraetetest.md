@@ -75,6 +75,8 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Einstellungen → Eigene Server: NAS oder ownCloud einrichten, Ordner öffnen, abspielen, vorspulen, einen Titel laden.
 - [ ] Nextcloud im Browser anmelden und danach zu AURA zurückkehren: Der Server ist eingerichtet. Einen Ordner mit
       Unterordnern abspielen; Titel und Cover erscheinen, auch auf dem Sperrbildschirm.
+- [ ] Einen Ordner der Cloud in die Bibliothek aufnehmen: Titel, Cover und Suche stimmen. App während des Einlesens
+      beenden und neu öffnen: Es geht weiter. Im Flugmodus bleibt alles sichtbar.
 - [ ] Beim Streamen kurz den Flugmodus einschalten: Danach geht es an derselben Stelle weiter.
       iOS fragt dabei nach dem lokalen Netzwerk.
 - [ ] Auf zwei Geräten Synchronisation einschalten: Favorit und Playlist kommen auf dem anderen an.

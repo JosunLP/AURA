@@ -2178,6 +2178,54 @@ abstract class AppLocalizations {
   /// **'Play from your own cloud'**
   String get streamFromServer;
 
+  /// No description provided for @libraryInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the library'**
+  String get libraryInclude;
+
+  /// No description provided for @libraryIncludeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs appear in library, search and playlists, and are streamed from the server'**
+  String get libraryIncludeHint;
+
+  /// No description provided for @libraryPartOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Already included through “{folder}”'**
+  String libraryPartOf(String folder);
+
+  /// No description provided for @libraryLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for songs …'**
+  String get libraryLooking;
+
+  /// No description provided for @libraryReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading song {number} of {total}'**
+  String libraryReading(int number, int total);
+
+  /// No description provided for @libraryFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders in the library'**
+  String get libraryFolders;
+
+  /// No description provided for @libraryChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked on {date}'**
+  String libraryChecked(DateTime date);
+
+  /// No description provided for @onServer.
+  ///
+  /// In en, this message translates to:
+  /// **'On a server'**
+  String get onServer;
+
   /// No description provided for @serverEdit.
   ///
   /// In en, this message translates to:
@@ -2291,6 +2339,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This folder does not exist on the server.'**
   String get serverNotFound;
+
+  /// No description provided for @serverBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is busy or has the file locked. Try again later.'**
+  String get serverBusy;
 
   /// No description provided for @serverUnexpected.
   ///

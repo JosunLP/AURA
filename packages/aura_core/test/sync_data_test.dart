@@ -21,6 +21,7 @@ final class _Device {
   final List<String> server;
   final repository = LibraryRepository(NativeDatabase.memory());
   SyncData base = const SyncData();
+  Set<String> absent = const {};
 
   Future<void> scan(List<String> titles) =>
       repository.applyScan([for (final title in titles) _file(title, folder: folder)]);
@@ -40,11 +41,11 @@ final class _Device {
   }
 
   Future<void> sync() async {
-    final ours = await repository.syncState(base);
+    final (data: ours, absent: before) = await repository.syncState(base, absent: absent);
     final theirs = server.isEmpty ? base : SyncData.decode(server.last);
     final merged = SyncData.merge(base: base, ours: ours, theirs: theirs);
     server.add(merged.encode());
-    await repository.applySync(seen: ours, merged: merged);
+    absent = await repository.applySync(seen: ours, merged: merged, absent: before);
     base = SyncData.decode(merged.encode());
   }
 }
@@ -120,6 +121,36 @@ void main() {
     expect(await tablet.playlists, isEmpty);
   });
 
+  test('files that appear later get what is known about them, instead of clearing it everywhere', () async {
+    await phone.repository.setFavorite(await phone.id('C'), true);
+    await phone.repository.addBookmark(await phone.id('C'), const Duration(seconds: 5), name: 'hier');
+    await phone.repository.createPlaylist('Liste', [await phone.id('A'), await phone.id('C')]);
+    await phone.sync();
+    await tablet.sync();
+    expect(await tablet.playlists, {
+      'Liste': ['A'],
+    });
+
+    await tablet.scan(['A', 'B', 'C', 'D']);
+    await tablet.repository.setRating(await tablet.id('C'), 4);
+    await tablet.sync();
+    await phone.sync();
+    for (final device in [tablet, phone]) {
+      expect((await device.stats('C')).favorite, isTrue);
+      expect((await device.stats('C')).rating, 4);
+      expect((await device.repository.watchBookmarks(await device.id('C')).first).single.name, 'hier');
+      expect(await device.playlists, {
+        'Liste': ['A', 'C'],
+      });
+    }
+
+    // From then on it can be cleared from there like anything else.
+    await tablet.repository.setFavorite(await tablet.id('C'), false);
+    await tablet.sync();
+    await phone.sync();
+    expect((await phone.stats('C')).favorite, isFalse);
+  });
+
   test('settings travel, except for those of the device itself', () async {
     await phone.sync();
     await tablet.sync();
@@ -145,7 +176,7 @@ void main() {
   });
 
   test('what happens while the server answers is not lost', () async {
-    final seen = await phone.repository.syncState(const SyncData());
+    final seen = (await phone.repository.syncState(const SyncData())).data;
     await phone.repository.setRating(await phone.id('A'), 4);
     await phone.repository.applySync(
       seen: seen,

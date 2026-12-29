@@ -4,6 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'lyrics.dart';
+import 'media.dart';
 
 part 'cover_editor.dart';
 part 'lyrics_reader.dart';
@@ -22,7 +23,7 @@ final class UneditableFileException implements Exception {
   String toString() => 'UneditableFileException: $reason';
 }
 
-bool canEditTags(String path) => _editorFor(path) != null;
+bool canEditTags(String path) => !path.startsWith(ScannedFile.remotePrefix) && _editorFor(path) != null;
 
 /// Writes a copy of [source] to [target] in which only [changes] and the [cover] differ; an empty value removes the
 /// field.

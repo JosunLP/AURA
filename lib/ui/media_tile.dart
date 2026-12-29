@@ -62,11 +62,28 @@ final class MediaTile extends ConsumerWidget {
           ? SizedBox.square(dimension: 48, child: Icon(selected ? Icons.check_circle : Icons.circle_outlined))
           : TileCover(item, number: number, current: current),
       title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        detail ??
-            (item.file.kind == MediaKind.video && item.artist == null
-                ? formatDuration(item.file.duration)
-                : [artistOf(item, l10n), ?item.album].join(' · ')),
+      subtitle: Text.rich(
+        TextSpan(
+          children: [
+            if (item.file.isRemote && !item.isGuest)
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 4),
+                  child: Icon(Icons.cloud_outlined, size: 14, semanticLabel: l10n.onServer),
+                ),
+              ),
+            TextSpan(
+              text:
+                  detail ??
+                  (item.file.kind == MediaKind.video && item.artist == null
+                      ? (item.file.durationMs == 0
+                            ? formatBytes(item.file.sizeBytes)
+                            : formatDuration(item.file.duration))
+                      : [artistOf(item, l10n), ?item.album].join(' · ')),
+            ),
+          ],
+        ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -188,7 +205,7 @@ final class _ItemMenu extends ConsumerWidget {
             );
           },
         ),
-      if (!item.isGuest && !item.file.isPassage) ...[
+      if (!item.isGuest && !item.file.isPassage && !item.file.isRemote) ...[
         (icon: Icons.enhanced_encryption_outlined, label: l10n.vaultCopy, run: () => copyToVault(pageContext, item)),
         (icon: Icons.delete_outline, label: l10n.deleteFile, run: () => deleteFromDevice(pageContext, item)),
       ],

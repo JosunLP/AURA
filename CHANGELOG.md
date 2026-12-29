@@ -2,6 +2,24 @@
 
 Every release has a section here, which becomes its text on GitHub. Versions follow [semver](https://semver.org).
 
+## 1.4.0
+
+Your cloud becomes part of your library.
+
+- **Folders on a server join the library:** open one under *Your servers* and turn on *Add to the library*. Its songs then
+  appear in library, search, playlists, mixes and statistics, with favourites, ratings and positions, and are streamed
+  when they play. A small cloud marks them.
+- **Sparing with data:** AURA reads a small part of each file for its tags, and later only what has changed. It looks for
+  changes twice a day at most, and whenever you refresh the library.
+- **Without a connection**, everything stays in its place, and reading goes on later where it was
+- Covers from servers are kept on the device
+- **Fixed:** synchronisation with Nextcloud stopped for good once its file had grown, with the message that the server's
+  answer was not understood. Nextcloud compresses such a file and then gives it a version it does not accept itself.
+- **Fixed:** on servers without encryption or with digest sign-in, an empty file could be stored, which stopped
+  synchronisation as well
+- **Fixed:** synchronisation cleared favourites, bookmarks and playlist entries on all devices if their files only appeared
+  on a device after it had been synchronised
+
 ## 1.3.0
 
 Your music straight from Nextcloud and ownCloud.

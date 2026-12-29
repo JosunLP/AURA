@@ -66,7 +66,7 @@ final class WithStreams implements MediaSource {
 
   final MediaSource _source;
 
-  static bool _isStream(ScannedFile file) => file.uri.startsWith('http://127.0.0.1:');
+  static bool _isStream(ScannedFile file) => file.isRemote || file.uri.startsWith('http://127.0.0.1:');
 
   @override
   String playableUri(ScannedFile file) => _isStream(file) ? file.uri : _source.playableUri(file);

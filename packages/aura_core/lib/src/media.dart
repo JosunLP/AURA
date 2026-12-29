@@ -47,6 +47,10 @@ final class ScannedFile {
   static const remotePrefix = 'server:';
   bool get isRemote => path.startsWith(remotePrefix);
 
+  /// The [modifiedAtMs] of a file on a server whose tags are still to be read.
+  static const unread = -1;
+  bool get isUnread => modifiedAtMs == unread;
+
   /// Comes from the vault, so that its name must not appear outside of the app.
   bool get isSecret => path.startsWith('vault:');
 
@@ -63,6 +67,26 @@ final class ScannedFile {
   }
 
   Duration get duration => Duration(milliseconds: durationMs);
+
+  ScannedFile copyWith({MediaKind? kind, int? durationMs, int? sizeBytes, int? modifiedAtMs}) => ScannedFile(
+    path: path,
+    uri: uri,
+    title: title,
+    artist: artist,
+    album: album,
+    albumArtist: albumArtist,
+    genre: genre,
+    composer: composer,
+    year: year,
+    trackNumber: trackNumber,
+    discNumber: discNumber,
+    startMs: startMs,
+    durationMs: durationMs ?? this.durationMs,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    modifiedAtMs: modifiedAtMs ?? this.modifiedAtMs,
+    mimeType: mimeType,
+    kind: kind ?? this.kind,
+  );
 
   (Object?, Object?) get _fields => (
     (path, uri, title, artist, album, albumArtist, genre, composer),

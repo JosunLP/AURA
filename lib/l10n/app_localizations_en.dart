@@ -1141,6 +1141,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get streamFromServer => 'Play from your own cloud';
 
   @override
+  String get libraryInclude => 'Add to the library';
+
+  @override
+  String get libraryIncludeHint => 'Songs appear in library, search and playlists, and are streamed from the server';
+
+  @override
+  String libraryPartOf(String folder) {
+    return 'Already included through “$folder”';
+  }
+
+  @override
+  String get libraryLooking => 'Looking for songs …';
+
+  @override
+  String libraryReading(int number, int total) {
+    return 'Reading song $number of $total';
+  }
+
+  @override
+  String get libraryFolders => 'Folders in the library';
+
+  @override
+  String libraryChecked(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName).add_jm();
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Last checked on $dateString';
+  }
+
+  @override
+  String get onServer => 'On a server';
+
+  @override
   String get serverEdit => 'Edit server';
 
   @override
@@ -1199,6 +1232,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serverNotFound => 'This folder does not exist on the server.';
+
+  @override
+  String get serverBusy => 'The server is busy or has the file locked. Try again later.';
 
   @override
   String get serverUnexpected => 'The server answered in a way AURA does not understand.';

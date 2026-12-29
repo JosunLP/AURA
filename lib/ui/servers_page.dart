@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../library/folder_scanner.dart';
 import '../network/cloud.dart';
 import '../network/remote_folder.dart';
+import '../network/remote_library.dart';
 import '../network/servers.dart';
 import '../network/web_connection.dart';
 import '../security/secrets.dart';
@@ -18,7 +19,8 @@ String remoteProblemText(AppLocalizations l10n, RemoteProblem problem) => switch
   RemoteProblem.refused => l10n.serverRefused,
   RemoteProblem.notFound => l10n.serverNotFound,
   RemoteProblem.untrusted => l10n.serverUntrusted,
-  RemoteProblem.conflict || RemoteProblem.unexpected => l10n.serverUnexpected,
+  RemoteProblem.conflict || RemoteProblem.busy => l10n.serverBusy,
+  RemoteProblem.unexpected => l10n.serverUnexpected,
 };
 
 RemoteProblem _problemOf(Object error) => error is RemoteException ? error.problem : RemoteProblem.unexpected;
@@ -86,9 +88,113 @@ final class ServersPage extends ConsumerWidget {
               ),
               onTap: () => open(RemotePage(server: server.id, title: server.name)),
             ),
-          if (servers.isNotEmpty) ...[const Divider(), const _Sync()],
+          if (servers.isNotEmpty) ...[const _Shelves(), const Divider(), const _Sync()],
         ],
       ),
+    );
+  }
+}
+
+/// What is known about reading [shelf], or `null` for nothing.
+String? _shelfStatus(AppLocalizations l10n, RemoteLibraryState state, RemoteShelf shelf, DateTime? checked) {
+  if (state.reading == shelf) {
+    return state.total == 0
+        ? l10n.libraryLooking
+        : l10n.libraryReading((state.done + 1).clamp(1, state.total), state.total);
+  }
+  if (state.problems[shelf] case final problem?) return remoteProblemText(l10n, problem);
+  return checked == null ? null : l10n.libraryChecked(checked);
+}
+
+/// The folders on servers that belong to the library.
+final class _Shelves extends ConsumerWidget {
+  const _Shelves();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final shelves = ref.watch(remoteShelvesProvider).value ?? const {};
+    if (shelves.isEmpty) return const SizedBox.shrink();
+    final names = {for (final server in ref.watch(serversProvider).value ?? const <Server>[]) server.id: server.name};
+    final state = ref.watch(remoteLibraryProvider);
+    return Column(
+      children: [
+        const Divider(),
+        ListTile(
+          title: Text(l10n.libraryFolders, style: Theme.of(context).textTheme.titleMedium),
+          trailing: IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: l10n.refresh,
+            onPressed: state.reading == null ? ref.read(remoteLibraryProvider.notifier).refresh : null,
+          ),
+        ),
+        for (final MapEntry(key: shelf, value: checked) in shelves.entries)
+          ListTile(
+            leading: const Icon(Icons.library_music_outlined),
+            title: Text([names[shelf.server] ?? '', if (shelf.path.isNotEmpty) shelf.path].join(' · ')),
+            subtitle: switch (_shelfStatus(l10n, state, shelf, checked)) {
+              final status? => Text(status),
+              _ => null,
+            },
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => RemotePage(
+                  server: shelf.server,
+                  title: shelf.path.isEmpty ? names[shelf.server] ?? '' : shelf.path.split('/').last,
+                  path: shelf.path,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Whether a folder belongs to the library.
+final class _InLibrary extends ConsumerWidget {
+  const _InLibrary(this.folder);
+
+  final RemoteShelf folder;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final shelves = ref.watch(remoteShelvesProvider).value;
+    if (shelves == null) return const SizedBox.shrink();
+    final shelf = shelfOf(shelves.keys, folder.server, folder.path);
+    final state = ref.watch(remoteLibraryProvider);
+    final controller = ref.read(remoteLibraryProvider.notifier);
+    final reading = shelf != null && state.reading == shelf;
+    final above = shelf == null || shelf == folder
+        ? null
+        : shelf.path.isEmpty
+        ? (ref.watch(serversProvider).value ?? const <Server>[])
+              .where((server) => server.id == shelf.server)
+              .firstOrNull
+              ?.name
+        : shelf.path.split('/').last;
+    return Column(
+      children: [
+        SwitchListTile(
+          secondary: const Icon(Icons.library_music_outlined),
+          title: Text(l10n.libraryInclude),
+          subtitle: Text(
+            above != null
+                ? l10n.libraryPartOf(above)
+                : (shelf == null ? null : _shelfStatus(l10n, state, shelf, shelves[shelf])) ?? l10n.libraryIncludeHint,
+          ),
+          value: shelf != null,
+          onChanged: above != null
+              ? null
+              : (on) => on ? controller.include(folder).ignore() : controller.exclude(folder).ignore(),
+        ),
+        if (reading)
+          LinearProgressIndicator(minHeight: 2, value: state.total == 0 ? null : state.done / state.total)
+        else
+          const Divider(height: 2),
+      ],
     );
   }
 }
@@ -532,6 +638,7 @@ final class _RemotePageState extends ConsumerState<RemotePage> {
           Expanded(
             child: ListView(
               children: [
+                _InLibrary((server: widget.server, path: widget.path)),
                 if (list.hasError && !list.isLoading) ...[
                   message(remoteProblemText(l10n, _problemOf(list.error!))),
                   Center(

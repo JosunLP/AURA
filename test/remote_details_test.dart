@@ -60,6 +60,7 @@ void main() {
 
   for (final (name, options, cover) in [
     ('mp3', ['-b:a', '320k'], true),
+    ('mp3', ['-b:a', '128k', '-write_xing', '0', '-id3v2_version', '3'], true),
     ('flac', <String>[], true),
     // FFmpeg puts the table of contents at the end, unless it is told otherwise.
     ('m4a', ['-b:a', '256k'], true),
@@ -84,6 +85,13 @@ void main() {
       expect((details.file.uri, details.file.sizeBytes), ('http://127.0.0.1:1/x', size));
       final image = File('${folder.path}/cover.png');
       if (cover) expect(details.cover, image.readAsBytesSync());
+      expect(details.file.durationMs, closeTo(60000, 100));
+      final small = _Folder(folder);
+      final tags = (await readRemoteDetails(small, file, named(file, size), withCover: false))!;
+      expect((tags.file.title, tags.file.artist, tags.file.album), ('Größe', 'Vela', 'Ozean'));
+      expect(tags.file.durationMs, closeTo(60000, 100));
+      // The cover of these is in the middle of what is needed.
+      if (name != 'm4a') expect(small.bytes, lessThan(100 * 1024));
       expect(remote.bytes - (cover ? image.lengthSync() : 0), lessThan(300 * 1024));
       expect(temporary.listSync(), isEmpty);
     });

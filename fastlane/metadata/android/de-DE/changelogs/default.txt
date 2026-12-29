@@ -1,6 +1,5 @@
-• Musik direkt aus Nextcloud und ownCloud: Die Adresse aus dem Browser genügt
-• Anmeldung bei Nextcloud im Browser, auch mit Zwei-Faktor-Anmeldung
-• ownCloud Infinite Scale wird jetzt unterstützt
-• Titel, Interpret und Cover auch beim Streamen
-• Ganze Ordner samt Unterordnern abspielen
-• Nach Aussetzern im Netz spielt AURA dort weiter, wo es war
+• Ordner aus Nextcloud, ownCloud oder vom NAS gehören jetzt zur Bibliothek: Titel erscheinen in Suche, Playlists und Mixen und werden gestreamt
+• AURA liest dafür nur einen kleinen Teil jeder Datei
+• Cover vom Server bleiben auf dem Gerät
+• Behoben: Die Synchronisation mit Nextcloud brach nach einer Weile dauerhaft ab
+• Behoben: Favoriten und Playlist-Einträge konnten beim Abgleich verloren gehen, wenn Dateien später auf ein Gerät kamen

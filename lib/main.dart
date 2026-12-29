@@ -16,6 +16,7 @@ import 'library/local_streams.dart';
 import 'library/media_source.dart';
 import 'library/music_folders.dart';
 import 'library/opened_files.dart';
+import 'network/remote_library.dart';
 import 'network/servers.dart';
 import 'playback/audio_output.dart';
 import 'playback/crossfade_engine.dart';
@@ -61,12 +62,14 @@ Future<void> main() async {
     onResume: () {
       container.read(localStreamsProvider).reviveIfNeeded();
       container.read(syncProvider.notifier).syncIfDue();
+      container.read(remoteLibraryProvider.notifier).refreshIfDue();
     },
   );
   if (isMobile) unawaited(connectToSystem(container, channelName: 'AURA', cache: await getTemporaryDirectory()));
   unawaited(clearVaultExports());
   // The keys of this device and the other only match once the files are known.
   unawaited(container.read(syncProvider.notifier).syncIfDue());
+  unawaited(container.read(remoteLibraryProvider.notifier).refreshIfDue());
   runApp(UncontrolledProviderScope(container: container, child: const AuraApp()));
 }
 

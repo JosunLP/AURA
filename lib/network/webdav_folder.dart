@@ -12,7 +12,8 @@ import 'web_connection.dart';
 final class WebDavFolder implements RemoteFolder {
   /// A certificate that nobody known vouches for is accepted if the user has confirmed its [fingerprint].
   ///
-  /// If a connection breaks while reading, it is tried again for as long as [patience].
+  /// If a connection breaks while reading, it is tried again for as long as [patience]. Where there was none to begin
+  /// with, a third of it has to do, as whoever plays music without a network should not wait long for each song.
   WebDavFolder(
     Uri address, {
     String user = '',
@@ -42,7 +43,7 @@ final class WebDavFolder implements RemoteFolder {
       headers: {'Depth': '1', 'Content-Type': 'application/xml; charset=utf-8'},
       body: utf8.encode(
         '<?xml version="1.0" encoding="utf-8"?>'
-        '<propfind xmlns="DAV:"><prop><resourcetype/><getcontentlength/></prop></propfind>',
+        '<propfind xmlns="DAV:"><prop><resourcetype/><getcontentlength/><getlastmodified/></prop></propfind>',
       ),
     );
     final XmlDocument document;
@@ -69,9 +70,18 @@ final class WebDavFolder implements RemoteFolder {
         path: path.isEmpty ? parts.last : '$path/${parts.last}',
         isFolder: item.findAllElements('collection', namespaceUri: 'DAV:').isNotEmpty,
         size: int.tryParse(size ?? '') ?? 0,
+        modified: _date(item.findAllElements('getlastmodified', namespaceUri: 'DAV:').firstOrNull?.innerText.trim()),
       ));
     }
     return entries;
+  }
+
+  static int _date(String? text) {
+    try {
+      return HttpDate.parse(text ?? '').millisecondsSinceEpoch;
+    } on Exception {
+      return 0;
+    }
   }
 
   /// Goes on where it was if the connection breaks, as it does on the way or after a long pause.
@@ -79,10 +89,12 @@ final class WebDavFolder implements RemoteFolder {
   Stream<List<int>> read(String path, int start, int end) async* {
     var position = start;
     final waiting = Stopwatch()..start();
+    var limit = patience ~/ 3;
     for (var failures = 0; position < end;) {
       try {
         await for (final part in _readOnce(path, position, end)) {
           failures = 0;
+          limit = patience;
           position += part.length;
           yield part;
           // The player may have taken its time.
@@ -90,7 +102,8 @@ final class WebDavFolder implements RemoteFolder {
         }
         if (position < end) throw const RemoteException(RemoteProblem.unreachable, 'incomplete');
       } on RemoteException catch (error) {
-        if (error.problem != RemoteProblem.unreachable || waiting.elapsed > patience) rethrow;
+        final passes = error.problem == RemoteProblem.unreachable || error.problem == RemoteProblem.busy;
+        if (!passes || waiting.elapsed > limit) rethrow;
         failures++;
         await Future<void>.delayed(Duration(milliseconds: 300 * failures.clamp(1, 10)));
       }
@@ -124,13 +137,20 @@ final class WebDavFolder implements RemoteFolder {
   @override
   Future<({Uint8List content, String version})?> load(String path) async {
     try {
-      final response = await _web.send('GET', _url(path));
+      // Servers that compress a file on the way change its version, and then do not know it any more.
+      final response = await _web.send('GET', _url(path), headers: {HttpHeaders.acceptEncodingHeader: 'identity'});
       final content = await WebConnection.collect(response);
-      return (content: content, version: response.headers.value(HttpHeaders.etagHeader) ?? '');
+      return (content: content, version: _versionOf(response.headers));
     } on RemoteException catch (error) {
       if (error.problem == RemoteProblem.notFound) return null;
       rethrow;
     }
+  }
+
+  /// Some compress all the same. Nextcloud and ownCloud then tell the real version as well.
+  static String _versionOf(HttpHeaders headers) {
+    final version = headers.value('oc-etag') ?? headers.value(HttpHeaders.etagHeader) ?? '';
+    return version.replaceFirst(RegExp('^W/'), '').replaceFirst(RegExp(r'[-;](gzip|br|deflate|zstd)"$'), '"');
   }
 
   @override
@@ -144,6 +164,7 @@ final class WebDavFolder implements RemoteFolder {
         if (error.detail != '405') rethrow;
       }
     }
+    await _web.introduce();
     final response = await _web.send(
       'PUT',
       _url(path),

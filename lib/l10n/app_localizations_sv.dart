@@ -1136,6 +1136,39 @@ class AppLocalizationsSv extends AppLocalizations {
   String get streamFromServer => 'Spela från ditt eget moln';
 
   @override
+  String get libraryInclude => 'Lägg till i biblioteket';
+
+  @override
+  String get libraryIncludeHint => 'Låtar visas i bibliotek, sök och spellistor och strömmas från servern';
+
+  @override
+  String libraryPartOf(String folder) {
+    return 'Ingår redan genom ”$folder”';
+  }
+
+  @override
+  String get libraryLooking => 'Letar efter låtar …';
+
+  @override
+  String libraryReading(int number, int total) {
+    return 'Läser låt $number av $total';
+  }
+
+  @override
+  String get libraryFolders => 'Mappar i biblioteket';
+
+  @override
+  String libraryChecked(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName).add_jm();
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Senast kontrollerad $dateString';
+  }
+
+  @override
+  String get onServer => 'På en server';
+
+  @override
   String get serverEdit => 'Redigera server';
 
   @override
@@ -1194,6 +1227,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get serverNotFound => 'Mappen finns inte på servern.';
+
+  @override
+  String get serverBusy => 'Servern är upptagen eller har låst filen. Försök igen senare.';
 
   @override
   String get serverUnexpected => 'Servern svarade på ett sätt som AURA inte förstår.';

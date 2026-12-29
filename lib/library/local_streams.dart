@@ -18,6 +18,7 @@ final localStreamsProvider = Provider<LocalStreams>((ref) {
 /// It listens on this device only and answers nobody who does not know the random address of a stream.
 final class LocalStreams {
   final _streams = <String, Streamable>{};
+  final _addresses = <String, String>{};
   final _random = Random.secure();
   HttpServer? _server;
   int _port = 0;
@@ -25,6 +26,20 @@ final class LocalStreams {
   /// Where [stream] can be played until the app ends. The [name] ends in what tells the format.
   Future<String> publish(Streamable stream, {String name = ''}) async {
     await revive();
+    return _publish(stream, name);
+  }
+
+  bool get isRunning => _server != null;
+
+  Future<void>? _starting;
+  Future<void> start() async {
+    if (!isRunning) await (_starting ??= revive().whenComplete(() => _starting = null));
+  }
+
+  /// Like [publish], once this [isRunning]. What has the same [key] stays at the same address.
+  String addressOf(String key, Streamable stream, {String name = ''}) => _addresses[key] ??= _publish(stream, name);
+
+  String _publish(Streamable stream, String name) {
     final token = [for (var i = 0; i < 16; i++) _random.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
     _streams[token] = stream;
     final dot = name.lastIndexOf('.');

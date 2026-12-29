@@ -15,6 +15,13 @@ final class _Server {
 
   /// After how many bytes the connection breaks, once for each.
   final breaks = <int>[];
+
+  /// Compresses like Apache in front of Nextcloud, or like nginx.
+  String Function(String tag)? compressed;
+  bool always = false;
+
+  /// What it answers instead of anything else.
+  int? status;
   late final HttpServer _server;
   late final Uri address;
 
@@ -35,7 +42,9 @@ final class _Server {
     final body = [await for (final part in request) ...part];
     String? header(String name) => request.headers.value(name);
     String tag(List<int> content) => '"${Object.hashAll(content)}"';
-    if (header('authorization') != 'Basic ${base64Encode(utf8.encode('ich:geheim'))}') {
+    if (status case final status?) {
+      response.statusCode = status;
+    } else if (header('authorization') != 'Basic ${base64Encode(utf8.encode('ich:geheim'))}') {
       response
         ..statusCode = 401
         ..headers.set('WWW-Authenticate', 'Basic realm="Musik"');
@@ -61,7 +70,9 @@ final class _Server {
         case 'GET' when files.containsKey(path):
           final content = files[path]!;
           final range = RegExp(r'bytes=(\d+)-(\d+)').firstMatch(header('range') ?? '');
-          response.headers.set('ETag', tag(content));
+          final asked = header('accept-encoding') ?? '';
+          final change = always || asked.contains('gzip') ? compressed : null;
+          response.headers.set('ETag', change == null ? tag(content) : change(tag(content)));
           if (range != null && breaks.isNotEmpty) {
             final socket = await response.detachSocket(writeHeaders: false);
             final start = int.parse(range[1]!);
@@ -117,7 +128,7 @@ void main() {
       throwsA(isA<RemoteException>().having((e) => e.problem, 'problem', problem));
 
   test('lists and reads, even from a server that cannot begin in the middle', () async {
-    expect(await folder.list(''), [(name: 'Größe & Co', path: 'Größe & Co', isFolder: true, size: 0)]);
+    expect(await folder.list(''), [(name: 'Größe & Co', path: 'Größe & Co', isFolder: true, size: 0, modified: 0)]);
     final song = (await folder.list('Größe & Co')).single;
     expect((song.name, song.size, song.isFolder), ('Lied 1.flac', 5000, false));
     for (final ranges in [true, false]) {
@@ -137,6 +148,53 @@ void main() {
     addTearDown(hasty.close);
     server.breaks.add(700);
     await expectLater(hasty.read(song, 100, 5000).drain<void>(), problem(RemoteProblem.unreachable));
+  });
+
+  test('knows the version of a file that was compressed on the way', () async {
+    await folder.store('sync.json', Uint8List.fromList([1]), version: null);
+    for (final change in <String Function(String)>[
+      (tag) => tag.replaceFirst(RegExp(r'"$'), '-gzip"'),
+      (tag) => 'W/$tag',
+    ]) {
+      for (final always in [false, true]) {
+        server
+          ..compressed = change
+          ..always = always;
+        final there = (await folder.load('sync.json'))!;
+        await folder.store('sync.json', Uint8List.fromList([...there.content, 2]), version: there.version);
+      }
+    }
+    expect((await folder.load('sync.json'))!.content, [1, 2, 2, 2, 2]);
+  });
+
+  test('stores the content even if the server only then asks who is there', () async {
+    for (final scheme in ['Basic realm="x"', 'Digest realm="x", nonce="1", qop="auth"']) {
+      final stored = <List<int>>[];
+      final server = await HttpServer.bind('127.0.0.1', 0);
+      server.listen((request) async {
+        final body = [await for (final part in request) ...part];
+        final known = request.headers.value('authorization') != null;
+        if (!known) request.response.headers.set('WWW-Authenticate', scheme);
+        if (known && request.method == 'PUT') stored.add(body);
+        request.response.statusCode = known ? 201 : 401;
+        await request.response.close();
+      });
+      final folder = WebDavFolder(Uri.parse('http://127.0.0.1:${server.port}/'), user: 'ich', password: 'geheim');
+      await folder.store('sync.json', Uint8List.fromList([1, 2]), version: null);
+      expect(stored, [
+        [1, 2],
+      ]);
+      await folder.close();
+      await server.close(force: true);
+    }
+  });
+
+  test('a server that is busy is no riddle', () async {
+    for (final status in [423, 429, 503]) {
+      server.status = status;
+      await expectLater(folder.list(''), problem(RemoteProblem.busy));
+      await expectLater(folder.store('x', Uint8List(1), version: '"1"'), problem(RemoteProblem.busy));
+    }
   });
 
   test('says what is wrong', () async {

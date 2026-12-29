@@ -5,6 +5,7 @@ import 'package:aura_core/aura_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../network/remote_streams.dart';
 import '../providers.dart';
 import 'player_engine.dart';
 
@@ -455,6 +456,15 @@ final class PlaybackController extends Notifier<PlaybackState> {
     await _repository.saveProgress(item.id, position);
   }
 
+  /// The tags of files on a server may not tell how long they are, or be wrong about it.
+  void _saveDuration() {
+    final item = _current;
+    final measured = state.measuredDuration;
+    if (item == null || item.isGuest || !item.file.isRemote || measured == Duration.zero) return;
+    if ((measured - item.file.duration).abs() < const Duration(seconds: 1)) return;
+    unawaited(_repository.saveDuration(item.id, measured));
+  }
+
   // ---- Playback
 
   Future<void> _startCurrent({Duration? at}) async {
@@ -463,12 +473,17 @@ final class PlaybackController extends Notifier<PlaybackState> {
       if (state.queue.index + 1 >= state.queue.entries.length) return _engine.stop();
       state = state.copyWith(queue: state.queue.withIndex(state.queue.index + 1));
     }
+    if (_current!.file.isRemote) await ref.read(remoteStreamsProvider).prepare();
     if (!await ref.read(audioFocusProvider)()) return;
-    final item = _current!;
+    final item = _current;
+    final uri = item == null ? null : _uri(item);
+    // Something else was chosen in the meantime, and starts on its own.
+    if (item == null || uri == null) return;
     final start = at ?? _savedStart(item);
     _begin(at: start);
     final next = _successor();
-    await _engine.load(_uri(item), start: start, next: next.uri, fade: next.fade);
+    await _engine.load(uri, start: start, next: next.uri, fade: next.fade);
+    _prepareStreams();
     unawaited(_loadChapters());
     unawaited(saveProgress());
   }
@@ -506,6 +521,7 @@ final class PlaybackController extends Notifier<PlaybackState> {
     if ((position - _lastProgressSave).abs() >= _progressInterval) {
       _lastProgressSave = position;
       _saveItemProgress(position);
+      _saveDuration();
     }
   }
 
@@ -561,6 +577,20 @@ final class PlaybackController extends Notifier<PlaybackState> {
     if (!_loaded) return;
     final next = _successor();
     _engine.setNext(next.uri, fade: next.fade);
+    _prepareStreams();
+  }
+
+  /// If the next song is the first from a server, it can only be named once streams are possible.
+  void _prepareStreams() {
+    final streams = ref.read(remoteStreamsProvider);
+    final index = state.queue.nextIndex(state.repeat);
+    if (streams.isReady || index == null) return;
+    if (!(_library[state.queue.entries[index].mediaId]?.file.isRemote ?? false)) return;
+    unawaited(
+      streams.prepare().then((_) {
+        if (ref.mounted) _prepareNext();
+      }),
+    );
   }
 
   /// What follows without anyone doing anything, or no file if that needs a decision at the end of this one.
@@ -580,7 +610,12 @@ final class PlaybackController extends Notifier<PlaybackState> {
     return (uri: _uri(item), fade: fades ? Duration(seconds: _settings.crossfadeSeconds) : Duration.zero);
   }
 
-  String _uri(MediaItem item) => ref.read(mediaSourceProvider).playableUri(item.file);
+  /// `null` for a file on a server as long as nothing from there can be played.
+  String? _uri(MediaItem item) {
+    if (!item.file.isRemote) return ref.read(mediaSourceProvider).playableUri(item.file);
+    final streams = ref.read(remoteStreamsProvider);
+    return streams.isReady ? streams.addressOf(item.file) : null;
+  }
 
   Duration _savedStart(MediaItem item) => savedStart(item, _library);
 

@@ -7,10 +7,11 @@ import 'text_folding.dart';
 const _tolerance = Duration(seconds: 2);
 
 /// Files that probably hold the same recording: same title, same artist, same length. Sorted by title; within a group
-/// the best quality comes first. Files without an artist are left out, as "Track 1" says nothing.
+/// the best quality comes first. Files without an artist are left out, as "Track 1" says nothing, and so are those on
+/// a server, which take no space here.
 List<List<MediaItem>> findDuplicates(Iterable<MediaItem> items) {
   final candidates = items
-      .where((item) => item.artist != null && item.file.durationMs > 0)
+      .where((item) => item.artist != null && item.file.durationMs > 0 && !item.file.isRemote)
       .groupListsBy((item) => (item.file.kind, fold(item.title), fold(item.artist!)));
   final groups = [
     for (final candidate in candidates.values)
