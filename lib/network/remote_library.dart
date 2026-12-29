@@ -41,8 +41,8 @@ RemoteShelf? shelfOf(Iterable<RemoteShelf> shelves, String server, String path) 
     )
     .firstOrNull;
 
-/// What is being read, and how many of its new files have been. While these are still being looked for, [total] is
-/// zero.
+/// What is being read, and how many of its new files have been. While files are still being looked for, [total] is zero,
+/// and [done] is how many there are so far.
 typedef RemoteLibraryState = ({RemoteShelf? reading, int done, int total, Map<RemoteShelf, RemoteProblem> problems});
 
 final remoteLibraryProvider = NotifierProvider<RemoteLibrary, RemoteLibraryState>(RemoteLibrary.new);
@@ -58,6 +58,8 @@ final class RemoteLibrary extends Notifier<RemoteLibraryState> {
   static const _pause = Duration(minutes: 5);
   static const _atOnce = 4;
   static const _deepest = 30;
+  static const _attempts = 3;
+  static const _wait = Duration(seconds: 1);
   static const _mostFiles = 100000;
 
   /// Every change makes the lists be built anew, so they come together.
@@ -165,91 +167,146 @@ final class RemoteLibrary extends Notifier<RemoteLibraryState> {
     _tried = ref.read(clockProvider)();
     RemoteProblem? problem;
     try {
-      final folder = await ref.read(remoteFolderProvider(shelf.server).future);
-      final dates = await _list(folder, shelf);
-      if (dates != null) {
-        await _change((shelves) => shelves..[shelf] = null);
-        final now = ref.read(clockProvider)();
-        await _readTags(folder, shelf, dates);
-        if (_goesOn(shelf)) await _change((shelves) => shelves..[shelf] = now);
-      }
+      final now = ref.read(clockProvider)();
+      problem = await _list(shelf);
+      // What could not be looked at is tried again before long.
+      if (_goesOn(shelf)) await _change((shelves) => shelves..[shelf] = problem == null ? now : null);
     } on RemoteException catch (error) {
       problem = error.problem;
       // The connection itself may be what has failed.
       if (ref.mounted) ref.invalidate(remoteFolderProvider(shelf.server));
-    } on Exception {
+    } on Object catch (error, stack) {
+      // Nobody waits for this, and without an answer it would seem to go on forever.
       problem = RemoteProblem.unexpected;
+      Zone.current.handleUncaughtError(error, stack);
+    } finally {
+      if (ref.mounted) state = _with(problems: {...state.problems, shelf: ?problem});
     }
-    if (ref.mounted) state = _with(problems: {...state.problems, shelf: ?problem});
   }
 
   bool _goesOn(RemoteShelf shelf) => ref.mounted && !_unwanted.contains(shelf);
 
-  /// Brings the library in step with the files that are there. Returns when each of those was changed whose tags are
-  /// to be read, or `null` if nobody wants to know any more.
-  Future<Map<String, int>?> _list(RemoteFolder folder, RemoteShelf shelf) async {
+  /// Calls [ask] again if the connection breaks, which may be another one by then.
+  Future<T> _patiently<T>(RemoteShelf shelf, Future<T> Function(RemoteFolder folder) ask) async {
+    for (var attempt = 1; ; attempt++) {
+      try {
+        return await ask(await ref.read(remoteFolderProvider(shelf.server).future));
+      } on RemoteException catch (error) {
+        final passes = error.problem == RemoteProblem.unreachable || error.problem == RemoteProblem.busy;
+        if (!passes || attempt == _attempts || !_goesOn(shelf)) rethrow;
+        await Future<void>.delayed(_wait * attempt);
+      }
+    }
+  }
+
+  /// Brings the library in step with the files that are there, and reads their tags. Returns why some folder could not
+  /// be looked at, if there was one.
+  Future<RemoteProblem?> _list(RemoteShelf shelf) async {
     final start = _startOf(shelf);
     final known = {
       for (final item in await _repository.watchItems().first)
         if (item.file.path.startsWith(start)) item.file.path: item.file,
     };
-    final found = <ScannedFile>[];
-    final dates = <String, int>{};
+    // Files can only be told to have moved, and not to be new, once all are known. The first time none can have.
+    final atOnce = (await _shelves())[shelf] == null;
+    final found = <String, ScannedFile>{};
+    var dates = <String, int>{};
     final closed = <String>[];
+    RemoteProblem? problem;
+    var failures = 0;
+
+    void add(RemoteEntry entry) {
+      if (entry.size == 0) return;
+      final date = entry.modified > 0 ? entry.modified : 1;
+      final before = known['${ScannedFile.remotePrefix}${shelf.server}/${entry.path}'];
+      if (before != null && before.sizeBytes == entry.size && before.modifiedAtMs == date) {
+        found[before.path] = before;
+        return;
+      }
+      final file = before ?? _named(shelf.server, entry);
+      if (file.kind == MediaKind.video) {
+        found[file.path] = file.copyWith(sizeBytes: entry.size, modifiedAtMs: date);
+      } else {
+        found[file.path] = file.copyWith(sizeBytes: entry.size, modifiedAtMs: ScannedFile.unread);
+        dates[file.path] = date;
+      }
+    }
 
     Future<List<String>> look(String path) async {
       final List<RemoteEntry> entries;
       try {
-        entries = playable(await folder.list(path));
+        entries = playable(await _patiently(shelf, (folder) => folder.list(path)));
+        failures = 0;
       } on RemoteException catch (error) {
-        if (path == shelf.path || (_affectsAll(error.problem) && error.problem != RemoteProblem.refused)) rethrow;
+        final isServer = _affectsAll(error.problem) && error.problem != RemoteProblem.refused;
+        if (path == shelf.path || (isServer && ++failures >= _atOnce)) rethrow;
         // One folder that cannot be opened does not keep the others out.
+        if (isServer) problem = error.problem;
         closed.add(path);
         return const [];
       }
       final inside = <String>[];
       for (final entry in entries) {
-        if (entry.isFolder) {
-          entry.path.split('/').length > _deepest ? closed.add(entry.path) : inside.add(entry.path);
-          continue;
-        }
-        if (entry.size == 0) continue;
-        final date = entry.modified > 0 ? entry.modified : 1;
-        final before = known['${ScannedFile.remotePrefix}${shelf.server}/${entry.path}'];
-        if (before != null && before.sizeBytes == entry.size && before.modifiedAtMs == date) {
-          found.add(before);
-          continue;
-        }
-        final file = before ?? _named(shelf.server, entry);
-        if (file.kind == MediaKind.video) {
-          found.add(file.copyWith(sizeBytes: entry.size, modifiedAtMs: date));
+        if (!entry.isFolder) {
+          add(entry);
         } else {
-          found.add(file.copyWith(sizeBytes: entry.size, modifiedAtMs: ScannedFile.unread));
-          dates[file.path] = date;
+          entry.path.split('/').length > _deepest ? closed.add(entry.path) : inside.add(entry.path);
         }
       }
       return inside;
     }
 
-    final waiting = [shelf.path];
+    /// Shows what was found so far.
+    Future<void> write() async {
+      await _repository.applyScan([
+        ...known.values.where((file) => !found.containsKey(file.path)),
+        ...found.values,
+      ], within: start);
+      final now = dates;
+      dates = {};
+      final read = await _readTags(shelf, now);
+      for (final file in read) {
+        known[file.path] = found[file.path] = file;
+      }
+      if (ref.mounted) state = _with(reading: shelf, done: found.length);
+    }
+
+    final all = await _patiently(shelf, (folder) => folder.find(shelf.path));
+    if (all != null) {
+      for (final entry in all.files) {
+        // Hidden folders stay hidden.
+        final below = shelf.path.isEmpty ? entry.path : entry.path.substring(shelf.path.length + 1);
+        if (mediaTypeOf(entry.name) != null && !below.split('/').any((part) => part.startsWith('.'))) add(entry);
+      }
+    }
+    final waiting = all == null ? [shelf.path] : [...all.unsure.where((path) => !path.split('/').last.startsWith('.'))];
+    final sinceWritten = Stopwatch()..start();
     while (waiting.isNotEmpty && found.length < _mostFiles) {
+      if (!_goesOn(shelf)) return null;
       final next = waiting.sublist(waiting.length > _atOnce ? waiting.length - _atOnce : 0);
       waiting.length -= next.length;
       for (final inside in await Future.wait(next.map(look))) {
         waiting.addAll(inside);
       }
-      if (!_goesOn(shelf)) return null;
+      if (ref.mounted) state = _with(reading: shelf, done: found.length);
+      if (atOnce && dates.isNotEmpty && sinceWritten.elapsed > _writeEvery && _goesOn(shelf)) {
+        await write();
+        sinceWritten.reset();
+      }
     }
+    if (!_goesOn(shelf)) return null;
     // Nothing is known about what was not looked at, so it stays.
     for (final path in closed.followedBy(waiting)) {
-      found.addAll(
-        known.entries.where((entry) => entry.key.startsWith(_startOf((server: shelf.server, path: path)))).map((entry) {
-          return entry.value;
-        }),
-      );
+      final inside = _startOf((server: shelf.server, path: path));
+      for (final MapEntry(:key, :value) in known.entries) {
+        if (key.startsWith(inside)) found[key] ??= value;
+      }
     }
-    await _repository.applyScan(found, within: start);
-    return dates;
+    // Tags that are still missing if this ends early are a reason to come back soon.
+    if (dates.isNotEmpty) await _change((shelves) => shelves.containsKey(shelf) ? (shelves..[shelf] = null) : shelves);
+    await _repository.applyScan([...found.values], within: start);
+    await _readTags(shelf, dates);
+    return problem;
   }
 
   /// Whether it is the server and not the file that is the reason.
@@ -268,12 +325,14 @@ final class RemoteLibrary extends Notifier<RemoteLibraryState> {
     );
   }
 
-  Future<void> _readTags(RemoteFolder folder, RemoteShelf shelf, Map<String, int> dates) async {
+  /// Reads the tags of the files whose [dates] are given, and returns these files.
+  Future<List<ScannedFile>> _readTags(RemoteShelf shelf, Map<String, int> dates) async {
     final waiting = [
       for (final item in await _repository.watchItems().first)
         if (item.file.isUnread && dates.containsKey(item.file.path)) item.file,
     ];
-    if (waiting.isEmpty) return;
+    final all = <ScannedFile>[];
+    if (waiting.isEmpty) return all;
     var done = 0;
     final read = <ScannedFile>[];
     final sinceWritten = Stopwatch()..start();
@@ -281,6 +340,7 @@ final class RemoteLibrary extends Notifier<RemoteLibraryState> {
       sinceWritten.reset();
       final files = [...read];
       read.clear();
+      all.addAll(files);
       await _repository.updateFiles(files);
     }
 
@@ -297,12 +357,17 @@ final class RemoteLibrary extends Notifier<RemoteLibraryState> {
         RemoteDetails? details;
         try {
           await ref.read(remoteCoversProvider).forget(file);
-          details = await readRemoteDetails(folder, remotePlaceOf(file).$2, file, withCover: false);
+          details = await _patiently(
+            shelf,
+            (folder) => readRemoteDetails(folder, remotePlaceOf(file).$2, file, withCover: false),
+          );
         } on RemoteException catch (error) {
           if (_affectsAll(error.problem)) {
             failure = error;
             return;
           }
+        } on Object {
+          // A damaged file goes by its name, and does not keep out the others.
         }
         final described = details?.file ?? file;
         read.add(
@@ -323,5 +388,6 @@ final class RemoteLibrary extends Notifier<RemoteLibraryState> {
       if (read.isNotEmpty) await write();
     }
     if (failure case final failure?) throw failure;
+    return all;
   }
 }

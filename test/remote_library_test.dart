@@ -42,10 +42,29 @@ final class _Folder extends FakeFolder {
   final fetched = <String>[];
   final closed = <String>{};
   FutureOr<void> Function(String path)? beforeRead;
+  FutureOr<void> Function(String path)? beforeList;
+
+  /// Folders the server knows by heart, and those it is not sure about.
+  List<String>? unsure;
 
   @override
-  Future<List<RemoteEntry>> list(String path) {
+  Future<({List<RemoteEntry> files, List<String> unsure})?> find(String path) async {
+    final unsure = this.unsure;
+    if (unsure == null) return null;
+    return (
+      files: [
+        for (final MapEntry(:key, :value) in files.entries)
+          if ((path.isEmpty || key.startsWith('$path/')) && !unsure.any((folder) => key.startsWith('$folder/')))
+            (name: key.split('/').last, path: key, isFolder: false, size: value.length, modified: dates[key] ?? 0),
+      ],
+      unsure: unsure,
+    );
+  }
+
+  @override
+  Future<List<RemoteEntry>> list(String path) async {
     listed.add(path);
+    await beforeList?.call(path);
     if (closed.contains(path)) throw const RemoteException(RemoteProblem.refused);
     return super.list(path);
   }
@@ -190,6 +209,74 @@ void main() {
     folder.files['Pop/5.mp3'] = song('Kies');
     await library().refresh();
     expect(await titles(), containsAll(['Brandung', 'Kies']));
+  });
+
+  test('a server that knows its files is not asked for each folder', () async {
+    folder.unsure = ['Pop'];
+    folder.files.addAll({
+      'Rock/.trash/5.mp3': song('Müll'),
+      'Rock/Text.txt': [1],
+    });
+    await library().include(all);
+    expect(await titles(), {'Hier', 'Welle', 'Tiefe', 'Brandung', 'Sand', 'Film'});
+    expect(folder.listed, ['Pop']);
+
+    // What has gone there goes here.
+    folder.files.remove('Rock/1.mp3');
+    await library().refresh();
+    expect(await titles(), {'Hier', 'Tiefe', 'Brandung', 'Sand', 'Film'});
+  });
+
+  test('a connection that breaks for a moment is no reason to give up', () async {
+    var breaks = 2;
+    folder.beforeList = (path) {
+      if (path == 'Rock' && breaks-- > 0) throw const RemoteException(RemoteProblem.unreachable);
+    };
+    await library().include(all);
+    expect(await titles(), containsAll(['Welle', 'Sand']));
+    expect(state().problems, isEmpty);
+  });
+
+  test('a folder the server does not answer for is told, and does not keep out the others', () async {
+    folder.beforeList = (path) {
+      if (path == 'Rock/Live') throw const RemoteException(RemoteProblem.busy);
+    };
+    await library().include(all);
+    expect(await titles(), containsAll(['Welle', 'Tiefe', 'Sand']));
+    expect(state().problems, {all: RemoteProblem.busy});
+    expect(app.container.read(remoteShelvesProvider).value, {all: null});
+  });
+
+  test('songs appear while others are still being looked for', () async {
+    final reached = Completer<void>();
+    final goOn = Completer<void>();
+    folder.files['Rock/Live/Tief/Tiefer/6.mp3'] = song('Grund');
+    folder.beforeList = (path) async {
+      if (path == 'Rock/Live') await Future<void>.delayed(const Duration(milliseconds: 4100));
+      if (path != 'Rock/Live/Tief/Tiefer') return;
+      reached.complete();
+      await goOn.future;
+    };
+    final including = library().include(all);
+    await reached.future;
+    expect(await titles(), containsAll(['Welle', 'Brandung', 'Sand']));
+    expect((state().reading, state().total, state().done), (all, 0, 5));
+    goOn.complete();
+    await including;
+    expect(await titles(), contains('Grund'));
+  });
+
+  test('a mistake does not look like work', () async {
+    folder.files['Rock/2.mp3'] = 'ID3'.codeUnits;
+    await library().include(rock);
+    expect(await titles(), {'Hier', 'Welle', '2', 'Brandung'});
+
+    folder.beforeList = (_) => throw StateError('unexpected');
+    final errors = <Object>[];
+    await runZonedGuarded(library().refresh, (error, _) => errors.add(error));
+    expect(errors, hasLength(1));
+    expect(state().reading, isNull);
+    expect(state().problems, {rock: RemoteProblem.unexpected});
   });
 
   test('reading ends when somebody changes their mind', () async {

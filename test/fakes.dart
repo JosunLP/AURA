@@ -273,6 +273,9 @@ base class FakeFolder implements RemoteFolder {
   }
 
   @override
+  Future<({List<RemoteEntry> files, List<String> unsure})?> find(String path) async => null;
+
+  @override
   Stream<List<int>> read(String path, int start, int end) => Stream.value(files[path]!.sublist(start, end));
 
   @override

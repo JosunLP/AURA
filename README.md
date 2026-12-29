@@ -5,7 +5,7 @@ trackers. It works offline and connects only to servers you set up yourself.
 
 ## Status
 
-The current version is **1.4.0**; [CHANGELOG.md](CHANGELOG.md) lists what is new. Downloads for Android and iOS are on the
+The current version is **1.4.1**; [CHANGELOG.md](CHANGELOG.md) lists what is new. Downloads for Android and iOS are on the
 [releases page](https://github.com/JosunLP/AURA/releases), and [how to install them](.github/installation.md) is described
 with each release.
 

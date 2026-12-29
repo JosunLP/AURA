@@ -167,6 +167,64 @@ void main() {
     expect((await folder.load('sync.json'))!.content, [1, 2, 2, 2, 2]);
   });
 
+  test('asks a Nextcloud for all files at once', () async {
+    final asked = <String>[];
+    var external = '';
+    var status = 207;
+    final server = await HttpServer.bind('127.0.0.1', 0);
+    addTearDown(() => server.close(force: true));
+    const top = '/cloud/remote.php/dav/files/ich';
+    server.listen((request) async {
+      final body = utf8.decode([await for (final part in request) ...part]);
+      asked.add('${request.method} ${Uri.decodeComponent(request.uri.path)}');
+      String entry(String path, [String prop = '']) =>
+          '<d:response><d:href>${Uri.encodeFull('$top/$path').replaceAll('&', '&amp;')}</d:href>'
+          '<d:propstat><d:prop>$prop</d:prop></d:propstat></d:response>';
+      String folder(String path) => entry(
+        path,
+        '<d:resourcetype><d:collection/></d:resourcetype><nc:mount-type>'
+        '${path == external ? 'external' : ''}</nc:mount-type>',
+      );
+      request.response.statusCode = request.method == 'SEARCH' ? status : 207;
+      request.response.write(
+        '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:nc="http://nextcloud.org/ns">'
+        '${request.method == 'SEARCH' ? [entry('Größe & Co/Live/1.mp3', '<d:getcontentlength>7</d:getcontentlength>'
+                  '<d:getlastmodified>Tue, 29 Dec 2026 12:41:29 GMT</d:getlastmodified>'), entry('Anderes/2.mp3')].join() : [folder('Größe & Co/'), folder('Größe & Co/Platte/')].join()}'
+        '</d:multistatus>',
+      );
+      // As it is, and not as in an address.
+      if (request.method == 'SEARCH') expect(body, contains('<d:href>/files/ich/Größe &amp; Co</d:href>'));
+      await request.response.close();
+    });
+    final cloud = WebDavFolder(Uri.parse('http://127.0.0.1:${server.port}$top'), user: 'ich', password: 'geheim');
+    addTearDown(cloud.close);
+    var found = await cloud.find('Größe & Co');
+    expect(found!.files, [
+      (
+        name: '1.mp3',
+        path: 'Größe & Co/Live/1.mp3',
+        isFolder: false,
+        size: 7,
+        modified: DateTime.utc(2026, 12, 29, 12, 41, 29).millisecondsSinceEpoch,
+      ),
+    ]);
+    expect(found.unsure, isEmpty);
+    expect(asked.last, 'SEARCH /cloud/remote.php/dav/');
+
+    // It may not know what is on other storages.
+    external = 'Größe & Co/Platte/';
+    found = await cloud.find('Größe & Co');
+    expect(found!.unsure, ['Größe & Co/Platte']);
+    external = 'Größe & Co/';
+    expect(await cloud.find('Größe & Co'), isNull);
+
+    // ownCloud cannot do it, and other servers are not even asked.
+    external = '';
+    status = 501;
+    expect(await cloud.find('Größe & Co'), isNull);
+    expect(await folder.find(''), isNull);
+  });
+
   test('stores the content even if the server only then asks who is there', () async {
     for (final scheme in ['Basic realm="x"', 'Digest realm="x", nonce="1", qop="auth"']) {
       final stored = <List<int>>[];

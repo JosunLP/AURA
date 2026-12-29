@@ -556,7 +556,14 @@
       }
     }
   },
-  "libraryLooking": "Looking for songs …",
+  "libraryLooking": "{count, plural, =0{Looking for songs …} one{Looking for songs … 1 found} other{Looking for songs … {count} found}}",
+  "@libraryLooking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "libraryReading": "Reading song {number} of {total}",
   "@libraryReading": {
     "placeholders": {

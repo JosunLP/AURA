@@ -1147,7 +1147,15 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get libraryLooking => 'Letar efter låtar …';
+  String libraryLooking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Letar efter låtar … $count hittade',
+      zero: 'Letar efter låtar …',
+    );
+    return '$_temp0';
+  }
 
   @override
   String libraryReading(int number, int total) {

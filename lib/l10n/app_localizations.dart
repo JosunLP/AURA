@@ -2199,8 +2199,8 @@ abstract class AppLocalizations {
   /// No description provided for @libraryLooking.
   ///
   /// In en, this message translates to:
-  /// **'Looking for songs …'**
-  String get libraryLooking;
+  /// **'{count, plural, =0{Looking for songs …} one{Looking for songs … 1 found} other{Looking for songs … {count} found}}'**
+  String libraryLooking(int count);
 
   /// No description provided for @libraryReading.
   ///

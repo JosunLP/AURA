@@ -1,5 +1,4 @@
-• Mappar på Nextcloud, ownCloud eller din NAS ingår nu i biblioteket: låtar visas i sök, spellistor och mixar och strömmas
-• AURA läser bara en liten del av varje fil för detta
-• Omslag från servrar sparas på enheten
-• Rättat: synkroniseringen med Nextcloud slutade fungera efter ett tag
-• Rättat: synkroniseringen kunde ta bort favoriter och poster i spellistor om filer kom till en enhet senare
+• Nextcloud: låtar till biblioteket hittas på några sekunder, även i moln med tusentals mappar
+• Andra servrar: låtar visas medan AURA fortfarande letar efter fler
+• Korta avbrott i anslutningen gör inte längre att sökningen börjar om
+• Rättat: sökningen efter låtar kunde verka pågå för evigt

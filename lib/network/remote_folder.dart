@@ -9,6 +9,10 @@ abstract interface class RemoteFolder {
   /// What is in the folder [path]; an empty one means the top.
   Future<List<RemoteEntry>> list(String path);
 
+  /// All audio and video files anywhere in the folder [path], as far as the server has a list of them, and the folders
+  /// it may not know well enough, which are to be looked at one by one. `null` if it cannot tell.
+  Future<({List<RemoteEntry> files, List<String> unsure})?> find(String path);
+
   /// The bytes from [start] to [end].
   Stream<List<int>> read(String path, int start, int end);
 

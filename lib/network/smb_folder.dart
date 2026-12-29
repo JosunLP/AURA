@@ -57,6 +57,9 @@ final class SmbFolder implements RemoteFolder {
   }
 
   @override
+  Future<({List<RemoteEntry> files, List<String> unsure})?> find(String path) async => null;
+
+  @override
   Future<List<RemoteEntry>> list(String path) => _run((connection) async {
     final folder = await connection.create(_path(path), folder: true);
     try {

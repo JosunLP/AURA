@@ -1,5 +1,4 @@
-• Ordner aus Nextcloud, ownCloud oder vom NAS gehören jetzt zur Bibliothek: Titel erscheinen in Suche, Playlists und Mixen und werden gestreamt
-• AURA liest dafür nur einen kleinen Teil jeder Datei
-• Cover vom Server bleiben auf dem Gerät
-• Behoben: Die Synchronisation mit Nextcloud brach nach einer Weile dauerhaft ab
-• Behoben: Favoriten und Playlist-Einträge konnten beim Abgleich verloren gehen, wenn Dateien später auf ein Gerät kamen
+• Nextcloud: Titel für die Bibliothek sind in Sekunden gefunden, auch in Clouds mit Tausenden Ordnern
+• Andere Server: Titel erscheinen schon, während AURA weitere sucht
+• Kurze Verbindungsabbrüche lassen die Suche nicht mehr von vorn beginnen
+• Behoben: Die Suche nach Titeln konnte scheinbar endlos laufen
