@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'remote_details.dart';
+import 'remote_folder.dart';
 
 final remoteCoversProvider = Provider<RemoteCovers>(RemoteCovers.new);
 
@@ -24,7 +25,7 @@ final class RemoteCovers {
 
   /// Throws if the server cannot be asked right now.
   Future<Uint8List?> of(ScannedFile file) async {
-    final folder = await (_folder ??= _open());
+    final folder = await _opened();
     final (own, shared) = _names(folder, file);
     for (final kept in [?shared, own]) {
       try {
@@ -49,9 +50,15 @@ final class RemoteCovers {
 
   /// The [file] has changed, and its cover may have, too.
   Future<void> forget(ScannedFile file) async {
-    final (own, shared) = _names(await (_folder ??= _open()), file);
-    for (final kept in [own, ?shared]) {
-      if (await kept.exists()) await kept.delete();
+    final (own, shared) = _names(await _opened(), file);
+    try {
+      for (final kept in [own, ?shared]) {
+        if (await kept.exists()) await kept.delete();
+      }
+    } on PathNotFoundException {
+      // Another song of the album was faster.
+    } on FileSystemException catch (error) {
+      throw RemoteException(RemoteProblem.storage, '$error');
     }
   }
 
@@ -59,6 +66,16 @@ final class RemoteCovers {
     File named(String key) => File(p.join(folder.path, '${sha1.convert(utf8.encode(key))}'));
     final album = file.album;
     return (named(file.path), album == null ? null : named('${file.folder}\u0000$album'));
+  }
+
+  Future<Directory> _opened() async {
+    try {
+      return await (_folder ??= _open());
+    } on FileSystemException catch (error) {
+      // There may be room again later.
+      _folder = null;
+      throw RemoteException(RemoteProblem.storage, '$error');
+    }
   }
 
   static Future<Directory> _open() async {

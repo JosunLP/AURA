@@ -1,4 +1,4 @@
-• Nextcloud: Titel für die Bibliothek sind in Sekunden gefunden, auch in Clouds mit Tausenden Ordnern
-• Andere Server: Titel erscheinen schon, während AURA weitere sucht
+• Nextcloud: Titel für die Bibliothek sind in Sekunden gefunden, auch in Clouds mit Tausenden Ordnern (außer auf externen Speichern)
+• Andere Server: Titel neuer Ordner erscheinen schon, während AURA weitere sucht
 • Kurze Verbindungsabbrüche lassen die Suche nicht mehr von vorn beginnen
 • Behoben: Die Suche nach Titeln konnte scheinbar endlos laufen

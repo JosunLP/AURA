@@ -1251,6 +1251,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Server ist beschäftigt oder hält die Datei gerade gesperrt. Versuch es später noch einmal.';
 
   @override
+  String get serverStorage => 'AURA kann auf diesem Gerät nichts speichern. Vielleicht ist kein Platz mehr frei.';
+
+  @override
   String get serverUnexpected => 'Der Server hat etwas geantwortet, das AURA nicht versteht.';
 
   @override

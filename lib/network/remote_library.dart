@@ -174,7 +174,7 @@ final class RemoteLibrary extends Notifier<RemoteLibraryState> {
     } on RemoteException catch (error) {
       problem = error.problem;
       // The connection itself may be what has failed.
-      if (ref.mounted) ref.invalidate(remoteFolderProvider(shelf.server));
+      if (ref.mounted && problem != RemoteProblem.storage) ref.invalidate(remoteFolderProvider(shelf.server));
     } on Object catch (error, stack) {
       // Nobody waits for this, and without an answer it would seem to go on forever.
       problem = RemoteProblem.unexpected;
@@ -309,9 +309,13 @@ final class RemoteLibrary extends Notifier<RemoteLibraryState> {
     return problem;
   }
 
-  /// Whether it is the server and not the file that is the reason.
-  static bool _affectsAll(RemoteProblem problem) =>
-      const {RemoteProblem.unreachable, RemoteProblem.busy, RemoteProblem.refused}.contains(problem);
+  /// Whether it is the server or this device, and not the file, that is the reason.
+  static bool _affectsAll(RemoteProblem problem) => const {
+    RemoteProblem.unreachable,
+    RemoteProblem.busy,
+    RemoteProblem.refused,
+    RemoteProblem.storage,
+  }.contains(problem);
 
   static ScannedFile _named(String server, RemoteEntry entry) {
     final path = '${ScannedFile.remotePrefix}$server/${entry.path}';

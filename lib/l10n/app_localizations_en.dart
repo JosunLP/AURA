@@ -1246,6 +1246,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverBusy => 'The server is busy or has the file locked. Try again later.';
 
   @override
+  String get serverStorage => 'AURA cannot store anything on this device. There may be no space left.';
+
+  @override
   String get serverUnexpected => 'The server answered in a way AURA does not understand.';
 
   @override
