@@ -61,6 +61,7 @@ final class WebConnection {
     Uri url, {
     Map<String, String> headers = const {},
     List<int>? body,
+    Duration patience = const Duration(seconds: 30),
   }) async {
     try {
       final request = await _client.openUrl(method, url);
@@ -74,7 +75,7 @@ final class WebConnection {
         request.contentLength = body.length;
         request.add(body);
       }
-      final response = await request.close().timeout(const Duration(seconds: 30));
+      final response = await request.close().timeout(patience);
       final problem = switch (response.statusCode) {
         >= 200 && < 300 => null,
         401 || 403 => RemoteProblem.refused,
@@ -92,6 +93,9 @@ final class WebConnection {
       throw RemoteException(RemoteProblem.unreachable, '$error');
     } on TimeoutException {
       throw const RemoteException(RemoteProblem.unreachable);
+    } on StateError catch (error) {
+      // Somebody else has closed the connection in the meantime.
+      throw RemoteException(RemoteProblem.unreachable, '$error');
     }
   }
 

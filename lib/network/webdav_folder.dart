@@ -1,12 +1,17 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:collection/collection.dart';
 import 'package:xml/xml.dart';
 
 import 'remote_folder.dart';
 import 'web_connection.dart';
+
+/// The parts of the path on the server, and what is known about it.
+typedef _Listed = (List<String> parts, ({bool isFolder, bool isExternal, int size, int modified}) entry);
 
 /// A folder on a WebDAV server such as Nextcloud.
 final class WebDavFolder implements RemoteFolder {
@@ -46,32 +51,135 @@ final class WebDavFolder implements RemoteFolder {
         '<propfind xmlns="DAV:"><prop><resourcetype/><getcontentlength/><getlastmodified/></prop></propfind>',
       ),
     );
+    final content = await WebConnection.collect(response);
+    return [
+      for (final (parts, entry) in _parse(content))
+        // The folder itself is listed, too.
+        if (parts.length == _depthOf(url) + 1 && isPlainName(parts.last))
+          (
+            name: parts.last,
+            path: path.isEmpty ? parts.last : '$path/${parts.last}',
+            isFolder: entry.isFolder,
+            size: entry.size,
+            modified: entry.modified,
+          ),
+    ];
+  }
+
+  /// More would be too much for one answer.
+  static const _mostFound = 50000;
+
+  /// Nextcloud knows all files. Asking it for them takes one request instead of one for each folder, of which there may
+  /// be thousands. ownCloud cannot do this.
+  @override
+  Future<({List<RemoteEntry> files, List<String> unsure})?> find(String path) async {
+    final top = _url(path, folder: true);
+    final segments = [...top.pathSegments.where((part) => part.isNotEmpty)];
+    final dav = segments.indexOf('remote.php') + 1;
+    if (dav == 0 || segments.length < dav + 3 || segments[dav] != 'dav' || segments[dav + 1] != 'files') return null;
+    // Not as in an address: Nextcloud takes every character for itself.
+    final scope = segments.skip(dav + 1).join('/');
+    try {
+      final (:external, :inside) = await _external(top, path);
+      if (external) return null;
+      final response = await _web.send(
+        'SEARCH',
+        top.replace(pathSegments: [...segments.take(dav + 1), '']),
+        headers: {'Content-Type': 'text/xml; charset=utf-8'},
+        body: utf8.encode(
+          '<?xml version="1.0" encoding="utf-8"?><d:searchrequest xmlns:d="DAV:"><d:basicsearch>'
+          '<d:select><d:prop><d:getcontentlength/><d:getlastmodified/></d:prop></d:select>'
+          '<d:from><d:scope><d:href>/${const HtmlEscape(HtmlEscapeMode.element).convert(scope)}</d:href><d:depth>infinity</d:depth></d:scope></d:from>'
+          '<d:where><d:or>'
+          '${[
+            for (final type in ['audio', 'video']) '<d:like><d:prop><d:getcontenttype/></d:prop><d:literal>$type/%</d:literal></d:like>',
+          ].join()}'
+          '</d:or></d:where>'
+          '<d:limit><d:nresults>$_mostFound</d:nresults></d:limit></d:basicsearch></d:searchrequest>',
+        ),
+        patience: const Duration(minutes: 2),
+      );
+      final content = await WebConnection.collect(response);
+      final depth = segments.length;
+      final found = await _parseAside(content);
+      if (found.length >= _mostFound) return null;
+      final files = <RemoteEntry>[];
+      for (final (parts, entry) in found) {
+        final below = parts.skip(depth);
+        if (below.isEmpty ||
+            !below.every(isPlainName) ||
+            !const ListEquality<String>().equals(parts.sublist(0, depth), segments)) {
+          continue;
+        }
+        files.add((
+          name: parts.last,
+          path: [if (path.isNotEmpty) path, ...below].join('/'),
+          isFolder: false,
+          size: entry.size,
+          modified: entry.modified,
+        ));
+      }
+      return (files: files, unsure: inside);
+    } on RemoteException {
+      // Whatever it is, looking into the folders tells, too.
+      return null;
+    }
+  }
+
+  /// Whether the folder [path] at [url] lies on another storage that was added to the cloud, and which folders inside
+  /// do. The cloud only knows files there once somebody has looked.
+  Future<({bool external, List<String> inside})> _external(Uri url, String path) async {
+    final response = await _web.send(
+      'PROPFIND',
+      url,
+      headers: {'Depth': '1', 'Content-Type': 'application/xml; charset=utf-8'},
+      body: utf8.encode(
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<propfind xmlns="DAV:" xmlns:nc="http://nextcloud.org/ns"><prop><nc:mount-type/><resourcetype/></prop></propfind>',
+      ),
+    );
+    var external = false;
+    final inside = <String>[];
+    for (final (parts, entry) in _parse(await WebConnection.collect(response))) {
+      if (!entry.isExternal || !entry.isFolder) continue;
+      if (parts.length == _depthOf(url)) external = true;
+      if (parts.length == _depthOf(url) + 1 && isPlainName(parts.last)) {
+        inside.add(path.isEmpty ? parts.last : '$path/${parts.last}');
+      }
+    }
+    return (external: external, inside: inside);
+  }
+
+  /// Long answers would hold up everything else.
+  static Future<List<_Listed>> _parseAside(Uint8List content) => Isolate.run(() => _parse(content));
+
+  static int _depthOf(Uri url) => url.pathSegments.where((part) => part.isNotEmpty).length;
+
+  /// What an answer lists, with the parts of each path on the server.
+  static List<_Listed> _parse(Uint8List content) {
     final XmlDocument document;
     try {
-      document = XmlDocument.parse(utf8.decode(await WebConnection.collect(response), allowMalformed: true));
+      document = XmlDocument.parse(utf8.decode(content, allowMalformed: true));
     } on XmlException {
       throw const RemoteException(RemoteProblem.unexpected, 'no WebDAV');
     }
-    final depth = url.pathSegments.where((part) => part.isNotEmpty).length;
-    final entries = <RemoteEntry>[];
+    final entries = <_Listed>[];
     for (final item in document.findAllElements('response', namespaceUri: 'DAV:')) {
-      final href = item.findElements('href', namespaceUri: 'DAV:').firstOrNull?.innerText.trim();
-      final List<String> parts;
+      String? text(String name, [String namespace = 'DAV:']) =>
+          item.findAllElements(name, namespaceUri: namespace).firstOrNull?.innerText.trim();
       try {
-        parts = [...Uri.parse(href ?? '').pathSegments.where((part) => part.isNotEmpty)];
+        entries.add((
+          [...Uri.parse(text('href') ?? '').pathSegments.where((part) => part.isNotEmpty)],
+          (
+            isFolder: item.findAllElements('collection', namespaceUri: 'DAV:').isNotEmpty,
+            isExternal: text('mount-type', 'http://nextcloud.org/ns') == 'external',
+            size: int.tryParse(text('getcontentlength') ?? '') ?? 0,
+            modified: _date(text('getlastmodified')),
+          ),
+        ));
       } on FormatException {
         continue;
       }
-      // The folder itself is listed, too.
-      if (parts.length != depth + 1 || !isPlainName(parts.last)) continue;
-      final size = item.findAllElements('getcontentlength', namespaceUri: 'DAV:').firstOrNull?.innerText.trim();
-      entries.add((
-        name: parts.last,
-        path: path.isEmpty ? parts.last : '$path/${parts.last}',
-        isFolder: item.findAllElements('collection', namespaceUri: 'DAV:').isNotEmpty,
-        size: int.tryParse(size ?? '') ?? 0,
-        modified: _date(item.findAllElements('getlastmodified', namespaceUri: 'DAV:').firstOrNull?.innerText.trim()),
-      ));
     }
     return entries;
   }

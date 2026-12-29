@@ -351,7 +351,7 @@
   "libraryInclude": "In die Bibliothek aufnehmen",
   "libraryIncludeHint": "Titel erscheinen in Bibliothek, Suche und Playlists und werden vom Server gestreamt",
   "libraryPartOf": "Gehört schon durch „{folder}“ dazu",
-  "libraryLooking": "Suche nach Titeln …",
+  "libraryLooking": "{count, plural, =0{Suche nach Titeln …} other{Suche nach Titeln … {count} gefunden}}",
   "libraryReading": "Liest Titel {number} von {total}",
   "libraryFolders": "Ordner in der Bibliothek",
   "libraryChecked": "Zuletzt geprüft am {date}",

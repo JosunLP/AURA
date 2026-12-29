@@ -2,6 +2,14 @@
 
 Every release has a section here, which becomes its text on GitHub. Versions follow [semver](https://semver.org).
 
+## 1.4.1
+
+- **Nextcloud:** AURA asks for all songs at once instead of looking into every folder, of which there may be thousands.
+  That takes seconds where it took many minutes.
+- On other servers, songs appear while AURA is still looking for more, and it tells how many there are so far
+- A connection that breaks for a moment, or a single folder that does not answer, no longer makes all of it start over
+- **Fixed:** looking for songs could seem to go on forever after it had failed
+
 ## 1.4.0
 
 Your cloud becomes part of your library.

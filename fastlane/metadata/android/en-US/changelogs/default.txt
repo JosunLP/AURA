@@ -1,5 +1,4 @@
-• Folders on Nextcloud, ownCloud or your NAS join the library: songs appear in search, playlists and mixes, and are streamed
-• AURA only reads a small part of each file for this
-• Covers from servers are kept on the device
-• Fixed: synchronisation with Nextcloud stopped for good after a while
-• Fixed: synchronisation could clear favourites and playlist entries if files came to a device later
+• Nextcloud: songs for the library are found within seconds, even in clouds with thousands of folders
+• Other servers: songs appear while AURA is still looking for more
+• A connection that breaks for a moment no longer makes the search start over
+• Fixed: looking for songs could seem to go on forever

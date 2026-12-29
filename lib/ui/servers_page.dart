@@ -99,7 +99,7 @@ final class ServersPage extends ConsumerWidget {
 String? _shelfStatus(AppLocalizations l10n, RemoteLibraryState state, RemoteShelf shelf, DateTime? checked) {
   if (state.reading == shelf) {
     return state.total == 0
-        ? l10n.libraryLooking
+        ? l10n.libraryLooking(state.done)
         : l10n.libraryReading((state.done + 1).clamp(1, state.total), state.total);
   }
   if (state.problems[shelf] case final problem?) return remoteProblemText(l10n, problem);

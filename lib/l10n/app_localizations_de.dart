@@ -1156,7 +1156,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get libraryLooking => 'Suche nach Titeln …';
+  String libraryLooking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Suche nach Titeln … $count gefunden',
+      zero: 'Suche nach Titeln …',
+    );
+    return '$_temp0';
+  }
 
   @override
   String libraryReading(int number, int total) {

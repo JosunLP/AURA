@@ -351,7 +351,7 @@
   "libraryInclude": "Lägg till i biblioteket",
   "libraryIncludeHint": "Låtar visas i bibliotek, sök och spellistor och strömmas från servern",
   "libraryPartOf": "Ingår redan genom ”{folder}”",
-  "libraryLooking": "Letar efter låtar …",
+  "libraryLooking": "{count, plural, =0{Letar efter låtar …} other{Letar efter låtar … {count} hittade}}",
   "libraryReading": "Läser låt {number} av {total}",
   "libraryFolders": "Mappar i biblioteket",
   "libraryChecked": "Senast kontrollerad {date}",
