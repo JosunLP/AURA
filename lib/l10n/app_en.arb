@@ -546,6 +546,39 @@
   "cloudNotFound": "There is no Nextcloud or ownCloud at this address.",
   "playFolder": "Play all, including the folders inside",
   "streamFromServer": "Play from your own cloud",
+  "libraryInclude": "Add to the library",
+  "libraryIncludeHint": "Songs appear in library, search and playlists, and are streamed from the server",
+  "libraryPartOf": "Already included through “{folder}”",
+  "@libraryPartOf": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryLooking": "Looking for songs …",
+  "libraryReading": "Reading song {number} of {total}",
+  "@libraryReading": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFolders": "Folders in the library",
+  "libraryChecked": "Last checked on {date}",
+  "@libraryChecked": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd+jm"
+      }
+    }
+  },
+  "onServer": "On a server",
   "serverEdit": "Edit server",
   "serverAddress": "Address",
   "serverAddressHint": "WebDAV: https://nas.example.org/dav — Windows share: \\\\nas\\Music",
@@ -572,6 +605,7 @@
   "serverUnreachable": "The server cannot be reached.",
   "serverRefused": "The server does not accept user name and password, or does not allow this.",
   "serverNotFound": "This folder does not exist on the server.",
+  "serverBusy": "The server is busy or has the file locked. Try again later.",
   "serverUnexpected": "The server answered in a way AURA does not understand.",
   "serverDeleteText": "AURA forgets the address and the password. Nothing changes on the server.",
   "serverFolderEmpty": "No music or videos here",

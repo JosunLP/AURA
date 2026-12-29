@@ -287,6 +287,54 @@ void main() {
       });
     });
 
+    testWidgets('a folder joins the library with a switch', (tester) async {
+      app.folder.files.addAll({'Vela/Meer/Welle.mp3': List.filled(64, 0), 'Vela/Meer/Tiefe.mp3': List.filled(65, 0)});
+      await start(tester);
+      unawaited(app.container.read(serverActionsProvider).save(_server, 'geheim'));
+      await settle(tester);
+      await openServers(tester);
+      await tester.tap(find.text('NAS'));
+      await settle(tester);
+      await tester.tap(find.text('Vela'));
+      await settle(tester);
+      await tester.tap(find.text('In die Bibliothek aufnehmen'));
+      for (var i = 0; i < 4; i++) {
+        await settle(tester);
+      }
+      expect(find.textContaining('Zuletzt geprüft am'), findsOneWidget);
+      await tester.tap(find.text('Meer'));
+      await settle(tester);
+      expect(find.text('Gehört schon durch „Vela“ dazu'), findsOneWidget);
+
+      await tester.tap(find.text('Suche').last);
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), 'welle');
+      await settle(tester);
+      expect(find.text('Welle'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Auf einem Server')), findsOneWidget);
+      await tester.longPress(find.text('Welle'));
+      await settle(tester);
+      expect(find.text('Zu Playlist hinzufügen'), findsOneWidget);
+      expect(find.text('Vom Gerät löschen'), findsNothing);
+      await tester.tapAt(const Offset(200, 10));
+      await settle(tester);
+
+      await tester.tap(find.text('Home').last);
+      await settle(tester);
+      await tester.tap(find.byType(BackButton).last);
+      await settle(tester);
+      await tester.tap(find.byType(BackButton).last);
+      await settle(tester);
+      await tester.tap(find.byType(BackButton).last);
+      await settle(tester);
+      expect(find.text('Ordner in der Bibliothek'), findsOneWidget);
+      await tester.tap(find.text('NAS · Vela'));
+      await settle(tester);
+      await tester.tap(find.text('In die Bibliothek aufnehmen'));
+      await settle(tester);
+      expect(app.container.read(songsProvider).map((item) => item.title), ['Ozean', 'Wald']);
+    });
+
     testWidgets('somebody without music here finds the way to a server', (tester) async {
       app.container.dispose();
       app = TestApp([]);
@@ -445,6 +493,13 @@ void main() {
       await sync(app).sync();
       expect(app.container.read(syncProvider).problem, RemoteProblem.unexpected);
       expect(utf8.decode(app.folder.files['AURA/sync.json']!), contains('9'));
+
+      // An empty one is what older versions could leave behind.
+      app.folder.files['AURA/sync.json'] = [];
+      await sync(app).sync();
+      expect(app.container.read(syncProvider).problem, isNull);
+      expect((await stats(app)).rating, 5);
+      expect(app.folder.files['AURA/sync.json'], isNotEmpty);
 
       // Without the file, everything here is still wanted.
       app.folder.files.clear();

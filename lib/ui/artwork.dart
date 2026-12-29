@@ -4,7 +4,9 @@ import 'package:aura_core/aura_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../network/remote_covers.dart';
 import '../network/remote_details.dart';
+import '../network/remote_folder.dart';
 import '../providers.dart';
 
 /// Loads covers on demand and keeps a bounded number of them in memory.
@@ -26,7 +28,11 @@ final class ArtworkCache {
       _entries[key] = cached; // most recently used
       return cached.image;
     }
-    final image = _load(file).catchError((Object _) => null);
+    final image = _load(file).catchError((Object error) {
+      // The server may be there again when it is asked the next time.
+      if (error is RemoteException) _entries.remove(key);
+      return null;
+    });
     _entries[key] = (image: image, bytes: 0);
     image.then((data) {
       final bytes = data?.length ?? 0;
@@ -43,10 +49,15 @@ final class ArtworkCache {
 
 final artworkCacheProvider = Provider((ref) {
   final source = ref.watch(mediaSourceProvider);
-  return ArtworkCache(
-    (file) async =>
-        file.isRemote ? (await ref.read(remoteDetailsProvider).of(file))?.cover : await source.artwork(file),
-  );
+  return ArtworkCache((file) async {
+    if (!file.isRemote) return source.artwork(file);
+    if (file.isUnread) return null;
+    // Nothing is kept of what was only played by the way.
+    final isGuest = file.modifiedAtMs == 0;
+    return isGuest
+        ? (await ref.read(remoteDetailsProvider).load(file))?.cover
+        : ref.read(remoteCoversProvider).of(file);
+  });
 });
 
 /// Cover of [item], or a placeholder. Purely decorative: the text next to it carries the information.

@@ -83,7 +83,8 @@ Iterable<File> _listFiles(Directory directory) sync* {
 /// Describes a file that is not part of the library. Blocking; run it in an isolate.
 ScannedFile describeFile(File file) => _describe(file, file.path, mediaTypeOf(file.path) ?? '', 0, 0);
 
-ScannedFile _describe(File file, String path, String type, int size, int modified) {
+/// [left] is how many bytes of music were left out of the [file].
+ScannedFile _describe(File file, String path, String type, int size, int modified, {int left = 0}) {
   final isVideo = type.startsWith('video/');
   // Only this container is one the library for tags knows as well.
   final tags = !isVideo || type == 'video/mp4' ? _readTags(file) : null;
@@ -104,13 +105,22 @@ ScannedFile _describe(File file, String path, String type, int size, int modifie
       },
       trackNumber: _positive(tags?.trackNumber),
       discNumber: _positive(tags?.discNumber),
-      durationMs: tags?.duration?.inMilliseconds ?? 0,
+      durationMs: _durationOf(file, tags, left).inMilliseconds,
       sizeBytes: size,
       modifiedAtMs: modified,
       mimeType: type,
       kind: mediaKindOf(path, type, genre: genre),
     ),
   );
+}
+
+Duration _durationOf(File file, AudioMetadata? tags, int left) {
+  final duration = tags?.duration ?? Duration.zero;
+  final bitrate = tags?.bitrate ?? 0;
+  if (left == 0 || bitrate <= 0) return duration;
+  Duration lasting(int bytes) => Duration(milliseconds: bytes * 8000 ~/ bitrate);
+  // Some files say how long they are. Longer than what is there means that this is one of them.
+  return duration > lasting(file.lengthSync()) + const Duration(seconds: 1) ? duration : duration + lasting(left);
 }
 
 /// What to expect in a file of this [type] at [path].
@@ -125,9 +135,10 @@ MediaKind mediaKindOf(String path, String type, {String? genre}) => switch (path
   _ => MediaKind.music,
 };
 
-/// What the tags in [copy] say about [file], which lies elsewhere. Blocking; run it in an isolate.
-ScannedFile describeRemoteFile(File copy, ScannedFile file) {
-  final described = _describe(copy, file.path, file.mimeType, file.sizeBytes, file.modifiedAtMs);
+/// What the tags in [copy] say about [file], which lies elsewhere and has [left] more bytes of music. Blocking; run it
+/// in an isolate.
+ScannedFile describeRemoteFile(File copy, ScannedFile file, {int left = 0}) {
+  final described = _describe(copy, file.path, file.mimeType, file.sizeBytes, file.modifiedAtMs, left: left);
   return ScannedFile(
     path: file.path,
     uri: file.uri,
@@ -139,8 +150,7 @@ ScannedFile describeRemoteFile(File copy, ScannedFile file) {
     year: described.year,
     trackNumber: described.trackNumber,
     discNumber: described.discNumber,
-    // The copy has holes, so the player knows better how long it is.
-    durationMs: file.durationMs,
+    durationMs: described.durationMs > 0 ? described.durationMs : file.durationMs,
     sizeBytes: file.sizeBytes,
     modifiedAtMs: file.modifiedAtMs,
     mimeType: file.mimeType,

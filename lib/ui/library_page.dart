@@ -38,11 +38,7 @@ final class LibraryPage extends ConsumerWidget {
           actions: [
             if (ref.watch(mediaSourceProvider).canImport)
               IconButton(icon: const Icon(Icons.add), tooltip: l10n.importFiles, onPressed: () => importFiles(ref)),
-            IconButton(
-              icon: const Icon(Icons.refresh),
-              tooltip: l10n.scanAgain,
-              onPressed: ref.read(scanProvider.notifier).refresh,
-            ),
+            IconButton(icon: const Icon(Icons.refresh), tooltip: l10n.scanAgain, onPressed: () => refreshLibrary(ref)),
           ],
           bottom: TabBar(
             isScrollable: true,

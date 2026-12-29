@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../library/folder_scanner.dart';
+import '../network/remote_library.dart';
 import '../playback/playback_controller.dart';
 import '../providers.dart';
 import 'artwork.dart';
@@ -59,6 +60,12 @@ final class HomePage extends ConsumerWidget {
       },
     );
   }
+}
+
+/// Looks for what is new on this device, and goes on in the background with folders on servers.
+Future<void> refreshLibrary(WidgetRef ref) {
+  ref.read(remoteLibraryProvider.notifier).refresh().ignore();
+  return ref.read(scanProvider.notifier).refresh();
 }
 
 Future<void> importFiles(WidgetRef ref) async {
@@ -175,7 +182,7 @@ final class _Overview extends ConsumerWidget {
     ];
 
     return RefreshIndicator(
-      onRefresh: ref.read(scanProvider.notifier).refresh,
+      onRefresh: () => refreshLibrary(ref),
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [

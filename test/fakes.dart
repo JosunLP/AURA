@@ -237,8 +237,9 @@ final class FakeSecrets implements Secrets {
 }
 
 /// A server with [files], by path.
-final class FakeFolder implements RemoteFolder {
+base class FakeFolder implements RemoteFolder {
   final files = <String, List<int>>{};
+  final dates = <String, int>{};
 
   /// What goes wrong from now on.
   RemoteProblem? problem;
@@ -266,6 +267,7 @@ final class FakeFolder implements RemoteFolder {
           path: '$start$name',
           isFolder: !files.containsKey('$start$name'),
           size: files['$start$name']?.length ?? 0,
+          modified: dates['$start$name'] ?? 0,
         ),
     ];
   }

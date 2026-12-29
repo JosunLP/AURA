@@ -27,7 +27,8 @@ AURA verbindet sich nur mit Servern, die du selbst einrichtest, etwa mit einer N
 NAS zu Hause. Bei Nextcloud kannst du dich auf deren Seite im Browser anmelden; AURA erhält dann nur ein eigenes Passwort. Deine
 Zugangsdaten liegen verschlüsselt auf dem Gerät, mit einem Schlüssel aus dem sicheren Speicher des Systems. Schaltest du die
 Synchronisation ein, legt AURA auf diesem Server eine Datei mit deinen Playlists, Favoriten, Bewertungen, Lesezeichen,
-Verlauf, Positionen und Einstellungen ab. Für das, was dort liegt, ist verantwortlich, wer den Server betreibt. Ohne
+Verlauf, Positionen und Einstellungen ab. Nimmst du Ordner eines Servers in die Bibliothek auf, sieht
+AURA dort von Zeit zu Zeit nach Änderungen und behält Namen und Cover auf dem Gerät. Für das, was dort liegt, ist verantwortlich, wer den Server betreibt. Ohne
 eigenen Server baut die App keine Verbindungen auf.
 
 ## Weitergabe

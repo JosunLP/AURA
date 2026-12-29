@@ -108,13 +108,26 @@ ungefragt, da Infinite Scale zuerst nach `Bearer` fragt und Darts `HttpClient` n
 Apps im Browser nur über eine eigens registrierte Kennung an, daher dort App-Passwörter.
 
 **Tags vom Server.** Für Titel und Cover holt `readRemoteDetails` nur die Teile einer Datei, in denen Tags stehen, meist
-128 KB und das Cover, und setzt daraus eine kleine gültige Datei zusammen. Das geschieht für den laufenden und den nächsten
-Titel und für Einträge, die die Warteschlange gerade zeigt, nicht für ganze Ordner.
+128 KB und das Cover, und setzt daraus eine kleine gültige Datei zusammen. Für die Bibliothek bleibt
+das Cover weg; das sind je Titel rund 30 KB.
+
+**Server-Ordner in der Bibliothek.** `RemoteLibrary` gleicht jeden aufgenommenen Ordner für sich ab (`applyScan` mit
+`within`), damit sich Gerät und Server nicht gegenseitig die Titel wegnehmen. Neue Dateien stehen sofort mit ihrem
+Dateinamen da und sind als `isUnread` markiert, bis ihre Tags gelesen sind; so geht es nach einem Abbruch dort weiter.
+Lässt sich eine Liste nicht vollständig holen, ändert sich nichts. In der Datenbank steht nur der Ort (`server:<id>/…`),
+nie eine Adresse zum Abspielen: Die vergibt `RemoteStreams` erst bei Bedarf. Tag-Editor, Tresor, Löschen, Klanganalyse und
+die Liste doppelter Titel lassen solche Dateien aus. Cover liegen im Cache der App, höchstens 150 MB, je Album eines.
+
+**Versionen auf dem Server.** Damit kein Gerät ein anderes überschreibt, speichert AURA nur, wenn die Datei noch die
+gelesene Version hat (`If-Match`). Komprimiert ein Webserver die Antwort, ändert er die Kennung und erkennt sie danach nicht
+wieder. AURA holt solche Dateien deshalb unkomprimiert und entfernt den Zusatz, falls es ihn doch gibt.
 
 **Synchronisation.** Alle Geräte teilen sich `AURA/sync.json` auf einem eigenen Server. Jedes merkt sich den letzten
 gemeinsamen Stand und führt damit zusammen, was seitdem hier und dort geschah (`SyncData.merge`): Wiedergaben werden
 addiert, bei Positionen zählt, wer zuletzt gehört hat, Playlists behalten Titel, die es nur auf anderen Geräten gibt.
-Dateien erkennt AURA an Interpret, Album, Titel und Nummer, da die Pfade verschieden sind. Kommt ein anderes Gerät
+Dateien erkennt AURA an Interpret, Album, Titel und Nummer, da die Pfade verschieden sind. Welche davon beim letzten Mal
+auf diesem Gerät fehlten, steht im gemerkten Stand (`absent`): Tauchen sie später auf, bekommen sie die Angaben der
+anderen, statt dass deren Fehlen als Löschen gilt. Kommt ein anderes Gerät
 dazwischen, beginnt der Abgleich neu, statt etwas zu überschreiben. App-Sperre, privater Modus und Klang je Gerät bleiben
 auf dem Gerät.
 

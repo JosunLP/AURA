@@ -25,6 +25,35 @@ void main() {
   Future<MediaStats> stats(LibraryRepository repo, int id) async =>
       (await repo.watchStats().first)[id] ?? MediaStats.none;
 
+  test('files on this device and in folders of servers come and go on their own', () async {
+    final repo = open();
+    ScannedFile there(String path, {int size = 5}) => ScannedFile(path: path, uri: path, title: path, sizeBytes: size);
+    Future<List<String>> paths() async => [for (final item in await repo.watchItems().first) item.file.path]..sort();
+    await repo.applyScan([file('A')]);
+    await repo.applyScan([
+      there('server:x/Rock/1.mp3'),
+      there('server:x/Rock/2.mp3', size: 6),
+    ], within: 'server:x/Rock/');
+    await repo.applyScan([there('server:x/Rock 2/1.mp3')], within: 'server:x/Rock 2/');
+    await repo.applyScan([file('B')]);
+    expect(await paths(), [file('B').path, 'server:x/Rock 2/1.mp3', 'server:x/Rock/1.mp3', 'server:x/Rock/2.mp3']);
+
+    // Its length became known, and then it was moved.
+    final second = (await repo.watchItems().first).firstWhere((item) => item.file.path == 'server:x/Rock/2.mp3');
+    await repo.saveDuration(second.id, const Duration(seconds: 90));
+    await repo.applyScan([there('server:x/Rock/Neu/2.mp3', size: 6)], within: 'server:x/Rock/');
+    final moved = (await repo.watchItems().first).firstWhere((item) => item.id == second.id);
+    expect(moved.file.path, 'server:x/Rock/Neu/2.mp3');
+
+    await repo.updateFiles([
+      ScannedFile(path: moved.file.path, uri: moved.file.uri, title: 'Neu', artist: 'Vela'),
+      there('server:x/Rock/1.mp3'),
+    ]);
+    final items = await repo.watchItems().first;
+    expect(items.firstWhere((item) => item.id == second.id).artist, 'Vela');
+    expect(items.any((item) => item.file.path == 'server:x/Rock/1.mp3'), isFalse);
+  });
+
   test('user data survives disappearing and moved files', () async {
     final repo = open();
     await repo.applyScan([file('A'), file('B')]);

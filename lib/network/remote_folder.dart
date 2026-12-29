@@ -1,7 +1,8 @@
 import 'dart:typed_data';
 
-/// [path] is relative to the folder of the server, with `/` between its parts.
-typedef RemoteEntry = ({String name, String path, bool isFolder, int size});
+/// [path] is relative to the folder of the server, with `/` between its parts. [modified] is in milliseconds since the
+/// epoch, or 0 if the server does not say.
+typedef RemoteEntry = ({String name, String path, bool isFolder, int size, int modified});
 
 /// A folder on a server the user has set up. Whatever a server sends is untrusted.
 abstract interface class RemoteFolder {
@@ -20,7 +21,8 @@ abstract interface class RemoteFolder {
   Future<void> close();
 }
 
-enum RemoteProblem { unreachable, refused, notFound, untrusted, conflict, unexpected }
+/// A server that is [busy] is overloaded, in maintenance or has the file locked, and may do the same later.
+enum RemoteProblem { unreachable, busy, refused, notFound, untrusted, conflict, unexpected }
 
 final class RemoteException implements Exception {
   const RemoteException(this.problem, [this.detail = '']);

@@ -91,7 +91,9 @@ void main() {
         throwsA(isA<RemoteException>().having((e) => e.problem, 'problem', problem));
 
     test('lists and reads', () async {
-      expect(await folder.list(''), [(name: 'Alben', path: 'Alben', isFolder: true, size: 0)]);
+      final album = (await folder.list('')).single;
+      expect((album.name, album.path, album.isFolder), ('Alben', 'Alben', true));
+      expect(DateTime.fromMillisecondsSinceEpoch(album.modified).difference(DateTime.now()).inHours, 0);
       final albums = await folder.list('Alben');
       expect(albums, hasLength(1501));
       final song = (await SmbFolder(address('Musik/Alben'), user: user, password: 'geheim ü').list('Größe & Co'))

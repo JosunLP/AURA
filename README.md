@@ -5,7 +5,7 @@ trackers. It works offline and connects only to servers you set up yourself.
 
 ## Status
 
-The current version is **1.3.0**; [CHANGELOG.md](CHANGELOG.md) lists what is new. Downloads for Android and iOS are on the
+The current version is **1.4.0**; [CHANGELOG.md](CHANGELOG.md) lists what is new. Downloads for Android and iOS are on the
 [releases page](https://github.com/JosunLP/AURA/releases), and [how to install them](.github/installation.md) is described
 with each release.
 
@@ -20,7 +20,7 @@ More detailed documents are in German: [what is implemented and what is still mi
 - **Sound:** equalizer with 10 or 31 bands or parametric, with own settings for each pair of headphones or speaker
 - **Library:** albums in one piece even with incomplete tags, search that forgives typos, smart playlists, tag editor,
   listening statistics
-- **Your own servers:** stream from Nextcloud and ownCloud, from a NAS by WebDAV or SMB 2, and synchronise playlists and
+- **Your own servers:** add folders on Nextcloud, ownCloud or a NAS (WebDAV, SMB 2) to the library and stream them, and synchronise playlists and
   positions through them
 - **Privacy:** app lock, encrypted vault, private mode
 - **Around the app:** Android Auto and home screen widgets; themes, eight player views, and support for screen readers and

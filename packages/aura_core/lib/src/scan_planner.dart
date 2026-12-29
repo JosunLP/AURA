@@ -16,7 +16,8 @@ final class ScanPlan {
 
 typedef _Fingerprint = (String fileName, int size, int durationMs);
 
-_Fingerprint _fingerprint(ScannedFile file) => (file.fileName, file.sizeBytes, file.durationMs);
+/// How long a file on a server is only turns out later.
+_Fingerprint _fingerprint(ScannedFile file) => (file.fileName, file.sizeBytes, file.isRemote ? 0 : file.durationMs);
 
 /// Compares a *complete* listing with the index, so that only differences are written.
 ScanPlan planScan(List<MediaItem> known, List<ScannedFile> found) {

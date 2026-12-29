@@ -8,12 +8,12 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../library/folder_scanner.dart';
-import '../library/local_streams.dart';
 import '../playback/playback_controller.dart';
 import '../providers.dart';
 import '../security/secrets.dart';
 import 'remote_details.dart';
 import 'remote_folder.dart';
+import 'remote_library.dart';
 import 'smb_folder.dart';
 import 'web_connection.dart';
 import 'webdav_folder.dart';
@@ -97,6 +97,13 @@ final serversProvider = StreamProvider<List<Server>>(
   (ref) => ref.watch(repositoryProvider).watchNote('servers').map(_toServers),
 );
 
+/// On which server [file] is, and where.
+(String server, String path) remotePlaceOf(ScannedFile file) {
+  final place = file.path.substring(ScannedFile.remotePrefix.length);
+  final slash = place.indexOf('/');
+  return (place.substring(0, slash), place.substring(slash + 1));
+}
+
 /// Stays connected for as long as the app runs, as music may be playing from there.
 final remoteFolderProvider = FutureProvider.family<RemoteFolder, String>((ref, id) async {
   // Not watched, as a change to one server is no reason to leave the others.
@@ -114,11 +121,11 @@ final remoteListProvider = FutureProvider.autoDispose.family<List<RemoteEntry>, 
   place,
 ) async {
   final (server, path) = place;
-  return _sorted(await (await ref.watch(remoteFolderProvider(server).future)).list(path));
+  return playable(await (await ref.watch(remoteFolderProvider(server).future)).list(path));
 }, retry: (_, _) => null);
 
-/// Folders, and files AURA can play.
-List<RemoteEntry> _sorted(List<RemoteEntry> entries) =>
+/// Folders, and files AURA can play, in order.
+List<RemoteEntry> playable(List<RemoteEntry> entries) =>
     [
       for (final entry in entries)
         if (!entry.name.startsWith('.') && (entry.isFolder || mediaTypeOf(entry.name) != null)) entry,
@@ -166,6 +173,7 @@ final class ServerActions {
   }
 
   Future<void> delete(Server server) async {
+    await _ref.read(remoteLibraryProvider.notifier).excludeServer(server.id);
     await _write([...(await _servers()).where((other) => other.id != server.id)]);
     await _ref.read(secretsProvider).delete(server.secretName);
     _ref.invalidate(remoteFolderProvider(server.id));
@@ -193,7 +201,7 @@ final class ServerActions {
     var files = 0;
     final waiting = [path];
     for (var folders = 0; waiting.isNotEmpty && folders < _mostFolders && files < _mostFiles; folders++) {
-      final entries = _sorted(await folder.list(waiting.removeLast()));
+      final entries = playable(await folder.list(waiting.removeLast()));
       if (!goOn()) return true;
       // Somebody has chosen something else in the meantime.
       if (first != null && !_ref.read(playbackProvider).queue.entries.any((entry) => entry.mediaId == first)) {
@@ -207,7 +215,7 @@ final class ServerActions {
       final found = [...entries.where((entry) => !entry.isFolder).take(_mostFiles - files)];
       if (found.isEmpty) continue;
       files += found.length;
-      final items = await _welcome(server, folder, found);
+      final items = _welcome(server, found);
       if (first == null) {
         first = items.first.id;
         await player.playItems(items);
@@ -223,35 +231,33 @@ final class ServerActions {
   static const _mostFiles = 2000;
 
   Future<void> play(String server, List<RemoteEntry> files, int index) async {
-    final folder = await _ref.read(remoteFolderProvider(server).future);
-    final items = await _welcome(server, folder, files);
-    await _ref.read(playbackProvider.notifier).playItems(items, startIndex: index);
+    // Fails here and not in the player if there is no way to the server.
+    await _ref.read(remoteFolderProvider(server).future);
+    await _ref.read(playbackProvider.notifier).playItems(_welcome(server, files), startIndex: index);
     _ref.read(remoteTagsProvider);
   }
 
-  Future<List<MediaItem>> _welcome(String server, RemoteFolder folder, List<RemoteEntry> files) async {
-    final streams = _ref.read(localStreamsProvider);
-    final scanned = <ScannedFile>[];
-    for (final file in files) {
-      final type = mediaTypeOf(file.name) ?? '';
-      scanned.add(
-        ScannedFile(
-          path: '${ScannedFile.remotePrefix}$server/${file.path}',
-          uri: await streams.publish((
-            size: file.size,
-            mimeType: type,
-            read: (start, end) => folder.read(file.path, start, end),
-          ), name: file.name),
-          title: p.basenameWithoutExtension(file.name),
-          album: p.posix.dirname(file.path) == '.' ? null : p.posix.basename(p.posix.dirname(file.path)),
-          durationMs: 0,
-          sizeBytes: file.size,
-          mimeType: type,
-          kind: mediaKindOf('/${file.path}', type),
-        ),
-      );
-    }
-    return _ref.read(guestProvider.notifier).welcome(scanned);
+  /// Files that belong to the library are taken from there, and others are guests.
+  List<MediaItem> _welcome(String server, List<RemoteEntry> files) {
+    String pathOf(RemoteEntry file) => '${ScannedFile.remotePrefix}$server/${file.path}';
+    final known = {
+      for (final item in _ref.read(itemsProvider).value ?? const <MediaItem>[])
+        if (item.file.isRemote) item.file.path: item,
+    };
+    final guests = _ref.read(guestProvider.notifier).welcome([
+      for (final file in files)
+        if (!known.containsKey(pathOf(file)))
+          ScannedFile(
+            path: pathOf(file),
+            uri: pathOf(file),
+            title: p.basenameWithoutExtension(file.name),
+            album: p.posix.dirname(file.path) == '.' ? null : p.posix.basename(p.posix.dirname(file.path)),
+            sizeBytes: file.size,
+            mimeType: mediaTypeOf(file.name) ?? '',
+            kind: mediaKindOf('/${file.path}', mediaTypeOf(file.name) ?? ''),
+          ),
+    ]).iterator;
+    return [for (final file in files) known[pathOf(file)] ?? (guests..moveNext()).current];
   }
 
   /// Copies [file] into the library on this device.
@@ -274,8 +280,9 @@ final class ServerActions {
   }
 }
 
-/// What is remembered about synchronisation: where to, when last, and what was the same everywhere then.
-typedef SyncSetup = ({String server, DateTime? last, SyncData base});
+/// What is remembered about synchronisation: where to, when last, what was the same everywhere then, and which files it
+/// is about that were not here.
+typedef SyncSetup = ({String server, DateTime? last, SyncData base, Set<String> absent});
 
 SyncSetup? _toSetup(Map<String, Object?>? note) {
   if (note == null) return null;
@@ -284,6 +291,7 @@ SyncSetup? _toSetup(Map<String, Object?>? note) {
     server: note['server']! as String,
     last: last == null ? null : DateTime.fromMillisecondsSinceEpoch(last),
     base: SyncData.fromJson(note['base']! as Map<String, Object?>),
+    absent: {...(note['absent'] as List? ?? const []).cast<String>()},
   );
 }
 
@@ -354,10 +362,11 @@ final class SyncController extends Notifier<SyncState> {
 
   Future<void> _exchange(RemoteFolder folder, SyncSetup setup) async {
     final repository = ref.read(repositoryProvider);
-    final seen = await repository.syncState(setup.base);
+    final (data: seen, :absent) = await repository.syncState(setup.base, absent: setup.absent);
     final there = await folder.load(file);
     // What cannot be read is left alone; it may come from a later version.
-    final theirs = there == null ? null : SyncData.decode(utf8.decode(there.content));
+    // An empty file is what is left when storing went wrong, and holds nothing to lose.
+    final theirs = there == null || there.content.isEmpty ? null : SyncData.decode(utf8.decode(there.content));
     // Without a file somebody has started over, which does not mean that everything here is to go.
     final base = theirs == null ? const SyncData() : setup.base;
     final merged = SyncData.merge(base: base, ours: seen, theirs: theirs ?? const SyncData());
@@ -365,11 +374,12 @@ final class SyncController extends Notifier<SyncState> {
     if (content != theirs?.encode()) {
       await folder.store(file, utf8.encode(content), version: there?.version);
     }
-    await repository.applySync(seen: seen, merged: merged);
+    final stillAbsent = await repository.applySync(seen: seen, merged: merged, absent: absent);
     await repository.writeNote('sync', {
       'server': setup.server,
       'last': ref.read(clockProvider)().millisecondsSinceEpoch,
       'base': merged.toJson(),
+      'absent': [...stillAbsent],
     });
   }
 }

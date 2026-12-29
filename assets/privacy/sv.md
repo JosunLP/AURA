@@ -24,7 +24,8 @@ får bara veta om den lyckades. Uppspelningen fortsätter i bakgrunden med en av
 AURA ansluter bara till servrar som du själv lägger till, till exempel ett Nextcloud, ett ownCloud eller en
 NAS hemma. För Nextcloud kan du logga in på dess sida i webbläsaren; AURA får då bara ett eget lösenord. Dina
 inloggningsuppgifter sparas krypterade på enheten, med en nyckel från systemets säkra lagring. Slår du på synkroniseringen lägger
-AURA en fil på servern med dina spellistor, favoriter, betyg, bokmärken, din historik, positioner och inställningar. Den som
+AURA en fil på servern med dina spellistor, favoriter, betyg, bokmärken, din historik, positioner och inställningar. Lägger du till mappar från en server i biblioteket tittar
+AURA efter ändringar där då och då och sparar namn och omslag på enheten. Den som
 driver servern ansvarar för det som finns där. Utan en egen server gör appen inga anslutningar.
 
 ## Delning

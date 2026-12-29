@@ -68,6 +68,7 @@ final class SmbFolder implements RemoteFolder {
               path: path.isEmpty ? entry.name : '$path/${entry.name}',
               isFolder: entry.isFolder,
               size: entry.size,
+              modified: entry.modified,
             ),
       ];
     } finally {
@@ -539,7 +540,7 @@ final class _Connection {
     await _ask(_Command.setInfo, body);
   }
 
-  Stream<({String name, bool isFolder, int size})> entries(Uint8List folder) async* {
+  Stream<({String name, bool isFolder, int size, int modified})> entries(Uint8List folder) async* {
     while (true) {
       final pattern = _name('*');
       final body = _Body()
@@ -570,6 +571,8 @@ final class _Connection {
             ]),
             isFolder: attributes & 16 != 0,
             size: entry.getInt64(40, Endian.little),
+            // In tenths of a microsecond since 1601.
+            modified: entry.getInt64(24, Endian.little) ~/ 10000 - 11644473600000,
           );
         }
         final next = entry.getUint32(0, Endian.little);

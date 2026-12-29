@@ -25,7 +25,8 @@ AURA only connects to servers that you set up yourself, such as a Nextcloud, an 
 Nextcloud, you can sign in on its page in your browser; AURA then only gets a password of its own. Your sign-in
 data is encrypted and stored on the device, with a key from the secure storage of the system. If you turn on synchronisation, AURA
 puts a file with your playlists, favourites, ratings, bookmarks, history, positions and settings on that server.
-Whoever runs the server is responsible for what is there. Without a server of yours, the app makes no connections.
+If you add folders on a server to the library, AURA looks there for changes from time to time, and keeps names
+and covers on the device. Whoever runs the server is responsible for what is there. Without a server of yours, the app makes no connections.
 
 ## Sharing
 

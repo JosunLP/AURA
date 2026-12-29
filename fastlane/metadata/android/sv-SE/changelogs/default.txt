@@ -1,6 +1,5 @@
-• Musik direkt från Nextcloud och ownCloud: adressen från webbläsaren räcker
-• Logga in på Nextcloud i webbläsaren, även med tvåfaktorsautentisering
-• ownCloud Infinite Scale stöds nu
-• Titel, artist och omslag även vid strömning
-• Spela hela mappar med allt i dem
-• Efter avbrott i nätet fortsätter AURA där det var
+• Mappar på Nextcloud, ownCloud eller din NAS ingår nu i biblioteket: låtar visas i sök, spellistor och mixar och strömmas
+• AURA läser bara en liten del av varje fil för detta
+• Omslag från servrar sparas på enheten
+• Rättat: synkroniseringen med Nextcloud slutade fungera efter ett tag
+• Rättat: synkroniseringen kunde ta bort favoriter och poster i spellistor om filer kom till en enhet senare

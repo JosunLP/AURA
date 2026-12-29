@@ -80,6 +80,7 @@ final class WebConnection {
         401 || 403 => RemoteProblem.refused,
         404 || 409 => RemoteProblem.notFound,
         412 => RemoteProblem.conflict,
+        423 || 429 || 502 || 503 || 504 => RemoteProblem.busy,
         _ => RemoteProblem.unexpected,
       };
       if (problem == null) return response;
@@ -92,6 +93,13 @@ final class WebConnection {
     } on TimeoutException {
       throw const RemoteException(RemoteProblem.unreachable);
     }
+  }
+
+  /// To be called before something is stored: if the server only then asks who is there, [HttpClient] repeats the request
+  /// without its content, which would leave an empty file.
+  Future<void> introduce() async {
+    if (_authorization != null || _user.isEmpty) return;
+    await (await send('PROPFIND', _root, headers: {'Depth': '0'})).drain<void>();
   }
 
   static Future<Uint8List> collect(HttpClientResponse response) async {

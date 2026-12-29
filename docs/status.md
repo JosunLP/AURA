@@ -28,7 +28,7 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 13 | Privater Modus, Verlauf löschen, minimale Berechtigungen; Verbindungen nur zu Servern, die jemand selbst eingerichtet hat |
 | 13 | SBOM, Prüfsummen und Herkunftsnachweis je Release, Datenschutzerklärung in der App |
 | 20 | Fortschritt je Datei, Rücksprung nach Pausen, angefangene Hörbücher auf der Startseite, 15 s zurück / 30 s vor, echte Restzeit |
-| 22 | Eigene Server: Nextcloud (Anmeldung im Browser) und ownCloud, WebDAV und SMB 2 (Windows-Freigaben): durchsuchen, abspielen, auch ganze Ordner und mit Titel und Cover, auf das Gerät laden; Synchronisation von Favoriten, Bewertungen, Playlists, Lesezeichen, Verlauf, Positionen und Einstellungen über eine Datei auf dem eigenen Server |
+| 22 | Eigene Server: Nextcloud (Anmeldung im Browser) und ownCloud, WebDAV und SMB 2 (Windows-Freigaben): durchsuchen, abspielen, auf das Gerät laden und ganze Ordner in die Bibliothek aufnehmen, samt Suche, Playlists und Mixen; Synchronisation von Favoriten, Bewertungen, Playlists, Lesezeichen, Verlauf, Positionen und Einstellungen über eine Datei auf dem eigenen Server |
 | 22 | Export und Import von Playlists, Lesezeichen, Favoriten, Verlauf und Einstellungen |
 
 ## Offen
@@ -44,8 +44,9 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 - **System:** CarPlay und das iOS-Widget sind programmiert und werden in der CI gebaut, aber noch nie benutzt worden.
   CarPlay braucht außerdem eine Freigabe von Apple. Das Cover auf dem Sperrbildschirm ist
   eingebaut, aber noch auf keinem Gerät gesehen worden.
-- **Netzwerk:** SMB 3 und dessen Verschlüsselung; Titel von Servern in Bibliothek, Suche und Playlists aufnehmen; Songtexte
-  und Vorschaubilder von dort; Anmeldung bei ownCloud im Browser. Von Hand getestet gegen Nextcloud 35, ownCloud 10.16 und
+- **Netzwerk:** SMB 3 und dessen Verschlüsselung; Songtexte, CUE-Dateien
+  und einzelne Coverdateien (`cover.jpg`) von dort; derselbe Titel auf Gerät und Server erscheint doppelt; Cover von dort
+  in Android Auto; Anmeldung bei ownCloud im Browser. Von Hand getestet gegen Nextcloud 35, ownCloud 10.16 und
   Infinite Scale 9 in Containern, in der CI gegen Samba und nachgebaute Server, noch nicht gegen echte NAS-Geräte.
 
 ## Performance
