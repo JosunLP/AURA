@@ -72,7 +72,10 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
   gelten nur dort und kommen beim nächsten Verbinden wieder.
 - [ ] Bibliothek → Videos: Android fragt erst hier nach Zugriff. Ein Video läuft flüssig, auch in 4K, falls vorhanden.
 - [ ] Video: Drehen, Bild im Bild, Gesten für Helligkeit und Lautstärke, Ton bei ausgeschaltetem Bildschirm.
-- [ ] Einstellungen → Eigene Server: NAS oder Nextcloud einrichten, Ordner öffnen, abspielen, vorspulen, einen Titel laden.
+- [ ] Einstellungen → Eigene Server: NAS oder ownCloud einrichten, Ordner öffnen, abspielen, vorspulen, einen Titel laden.
+- [ ] Nextcloud im Browser anmelden und danach zu AURA zurückkehren: Der Server ist eingerichtet. Einen Ordner mit
+      Unterordnern abspielen; Titel und Cover erscheinen, auch auf dem Sperrbildschirm.
+- [ ] Beim Streamen kurz den Flugmodus einschalten: Danach geht es an derselben Stelle weiter.
       iOS fragt dabei nach dem lokalen Netzwerk.
 - [ ] Auf zwei Geräten Synchronisation einschalten: Favorit und Playlist kommen auf dem anderen an.
 - [ ] iOS: Einstellungen → Ordner hinzufügen, etwa von einem USB-Stick; nach dem Neustart der App ist er noch da.

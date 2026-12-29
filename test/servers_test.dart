@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aura/library/local_streams.dart';
+import 'package:aura/network/cloud.dart';
 import 'package:aura/network/remote_folder.dart';
 import 'package:aura/network/servers.dart';
 import 'package:aura/playback/playback_controller.dart';
@@ -34,6 +35,27 @@ final class _Offline extends IOOverrides {
   @override
   Future<ConnectionTask<Socket>> socketStartConnect(host, int port, {sourceAddress, int sourcePort = 0}) =>
       _refuse(host as Object);
+}
+
+final class _FakeCloud implements Cloud {
+  _FakeCloud(this.page);
+
+  final Uri page;
+  bool browser = true;
+  CloudAccount? account;
+  bool closed = false;
+
+  @override
+  Future<BrowserSignIn> signIn() async {
+    if (!browser) throw const RemoteException(RemoteProblem.unexpected);
+    return (page: page, account: () async => account);
+  }
+
+  @override
+  Future<Uri> filesOf(CloudAccount account) async => Uri.parse('https://cloud.example.org/remote.php/dav/files/ich');
+
+  @override
+  void close() => closed = true;
 }
 
 void main() {
@@ -121,6 +143,8 @@ void main() {
       await openServers(tester);
       await tester.tap(find.text('Server hinzufügen'));
       await settle(tester);
+      await tester.tap(find.text('NAS oder anderer Server'));
+      await settle(tester);
       Finder field(String label) => find.widgetWithText(TextFormField, label);
       await tester.enterText(field('Adresse'), 'nas');
       await tester.enterText(field('Benutzername'), 'ich');
@@ -160,6 +184,146 @@ void main() {
       await settle(tester);
       expect(app.container.read(serversProvider).value, isEmpty);
       expect(app.secrets.values, isEmpty);
+    });
+
+    group('A cloud', () {
+      final page = Uri.parse('https://cloud.example.org/login/v2/flow/abc');
+      late _FakeCloud cloud;
+      late List<Uri> opened;
+
+      setUp(() {
+        cloud = _FakeCloud(page);
+        opened = [];
+        app.cloud = cloud;
+        app.openPage = (page) async {
+          opened.add(page);
+          return true;
+        };
+      });
+
+      Finder field(String label) => find.widgetWithText(TextFormField, label);
+      Future<void> openForm(WidgetTester tester) async {
+        await start(tester);
+        await openServers(tester);
+        await tester.tap(find.text('Server hinzufügen'));
+        await settle(tester);
+        await tester.tap(find.text('Nextcloud oder ownCloud'));
+        await settle(tester);
+        await tester.enterText(field('Adresse'), 'cloud.example.org');
+      }
+
+      testWidgets('is set up with the address and the browser', (tester) async {
+        await openForm(tester);
+        await tester.tap(find.text('Im Browser anmelden'));
+        await settle(tester);
+        expect(opened, [page]);
+        expect(find.textContaining('Bestätige die Anmeldung'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 2));
+        await settle(tester);
+        expect(app.connections, isEmpty);
+
+        cloud.account = (user: 'ich@example.org', password: 'nur-für-aura');
+        await tester.pump(const Duration(seconds: 2));
+        await settle(tester);
+        final (server, password) = app.connections.last;
+        expect('${server.address}', 'https://cloud.example.org/remote.php/dav/files/ich');
+        expect((server.user, password, server.isCloud), ('ich@example.org', 'nur-für-aura', true));
+        expect(app.secrets.values, {server.secretName: 'nur-für-aura'});
+        expect(find.text('cloud.example.org'), findsOneWidget);
+        expect(cloud.closed, isTrue);
+      });
+
+      testWidgets('can be left alone while the browser is open', (tester) async {
+        await openForm(tester);
+        await tester.tap(find.text('Im Browser anmelden'));
+        await settle(tester);
+        await tester.tap(find.text('Abbrechen'));
+        await settle(tester);
+        cloud.account = (user: 'ich', password: 'zu spät');
+        await tester.pump(const Duration(seconds: 2));
+        await settle(tester);
+        expect(app.secrets.values, isEmpty);
+        expect(find.text('Im Browser anmelden'), findsOneWidget);
+      });
+
+      testWidgets('without such a sign-in takes an app password', (tester) async {
+        cloud.browser = false;
+        await openForm(tester);
+        await tester.tap(find.text('Im Browser anmelden'));
+        await settle(tester);
+        expect(find.textContaining('bietet keine Anmeldung im Browser'), findsOneWidget);
+        await tester.enterText(field('Benutzername'), 'ich');
+        await tester.enterText(field('Passwort'), 'app-passwort');
+        await tester.tap(find.text('Verbinden'));
+        await settle(tester);
+        expect(app.secrets.values.values, ['app-passwort']);
+
+        // The folder can be changed later without anything else.
+        await tester.tap(find.byTooltip('Server bearbeiten'));
+        await settle(tester);
+        await tester.enterText(field('Adresse'), 'https://cloud.example.org/remote.php/dav/files/ich/Musik');
+        await tester.tap(find.text('Verbinden'));
+        await settle(tester);
+        final (server, password) = app.connections.last;
+        expect((server.address.pathSegments.last, password), ('Musik', 'app-passwort'));
+      });
+
+      testWidgets('is not found where there is none', (tester) async {
+        app.cloud = null;
+        await openForm(tester);
+        await tester.tap(find.text('Im Browser anmelden'));
+        await settle(tester);
+        expect(find.textContaining('gibt es keine Nextcloud'), findsOneWidget);
+        expect(opened, isEmpty);
+      });
+
+      testWidgets('fits small screens and large text', (tester) async {
+        await openForm(tester);
+        tester.view.physicalSize = const Size(320, 568);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        await settle(tester);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        expect(tester.takeException(), isNull);
+      });
+    });
+
+    testWidgets('somebody without music here finds the way to a server', (tester) async {
+      app.container.dispose();
+      app = TestApp([]);
+      await start(tester);
+      await tester.tap(find.text('Aus der eigenen Cloud abspielen'));
+      await settle(tester);
+      expect(find.text('Server hinzufügen'), findsOneWidget);
+    });
+
+    testWidgets('a folder is played with everything inside, and tells what it knows', (tester) async {
+      app.folder.files.addAll({
+        'Vela/2 Wald/1 Baum.mp3': utf8.encode('Baum'),
+        'Vela/1 Ozean/2 Tiefe.mp3': utf8.encode('Tiefe'),
+        // An ID3 tag with nothing but a title.
+        'Vela/1 Ozean/1 Welle.mp3': [
+          ...[...'ID3'.codeUnits, 3, 0, 0, 0, 0, 0, 17],
+          ...[...'TIT2'.codeUnits, 0, 0, 0, 7, 0, 0, 0, ...'Brandu'.codeUnits],
+          ...List.filled(64, 0),
+        ],
+        'Vela/liesmich.txt': [1],
+      });
+      await start(tester);
+      unawaited(app.container.read(serverActionsProvider).save(_server, 'geheim'));
+      await settle(tester);
+      await openServers(tester);
+      await tester.tap(find.text('NAS'));
+      await settle(tester);
+      await tester.tap(find.byTooltip('Alles abspielen, auch aus Unterordnern'));
+      await settle(tester);
+      await settle(tester);
+      final library = app.container.read(libraryProvider);
+      expect(
+        [for (final entry in app.container.read(playbackProvider).queue.entries) library[entry.mediaId]!.title],
+        ['Brandu', '2 Tiefe', '1 Baum'],
+      );
+      expect(find.text('Brandu'), findsOneWidget);
+      await tester.runAsync(app.container.read(localStreamsProvider).close);
     });
 
     testWidgets('music is played and downloaded from there', (tester) async {

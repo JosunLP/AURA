@@ -2,6 +2,19 @@
 
 Every release has a section here, which becomes its text on GitHub. Versions follow [semver](https://semver.org).
 
+## 1.3.0
+
+Your music straight from Nextcloud and ownCloud.
+
+- **Setting up** only takes the address the browser shows, such as `cloud.example.org`
+- **Nextcloud:** sign in with the browser, also with two-factor authentication. AURA gets a password of its own, which can be
+  revoked there. ownCloud takes an app password.
+- **ownCloud Infinite Scale** can be used at all; until now it refused every sign-in
+- **Title, artist and cover** of what plays from a server, read from a small part of the file
+- **Whole folders** play with everything inside, beginning as soon as the first song is found
+- **Broken connections:** playback goes on where it was if the network is back within 45 seconds, instead of skipping to
+  the next song
+
 ## 1.2.0
 
 Quicker to what you want to hear.

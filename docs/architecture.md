@@ -100,6 +100,17 @@ verschlüsselt. Abgespielt wird über `LocalStreams`, wie beim Tresor: libmpv se
 Weiterleitungen folgt AURA nicht, damit ein Server das Passwort nicht woandershin lenken kann. Unbekannte Zertifikate
 gelten nur, wenn jemand ihren Fingerabdruck bestätigt hat, und nur genau dieses eine.
 
+**Nextcloud und ownCloud.** `WebCloud` findet zur Adresse aus dem Browser die Cloud (`status.php`) und den Ordner des
+Kontos; danach sind beide ein `WebDavFolder` wie jeder andere. Bei Nextcloud läuft die Anmeldung über Login Flow v2 im
+Browser und endet mit einem App-Passwort. Die Adressen, die der Server dabei nennt, gelten nur mit ihrem Pfad: Hinter einem
+Proxy sind sie oft falsch, und das Passwort bleibt so beim eingegebenen Server. Name und Passwort schickt AURA Clouds
+ungefragt, da Infinite Scale zuerst nach `Bearer` fragt und Darts `HttpClient` nur die erste Frage beachtet. ownCloud meldet
+Apps im Browser nur über eine eigens registrierte Kennung an, daher dort App-Passwörter.
+
+**Tags vom Server.** Für Titel und Cover holt `readRemoteDetails` nur die Teile einer Datei, in denen Tags stehen, meist
+128 KB und das Cover, und setzt daraus eine kleine gültige Datei zusammen. Das geschieht für den laufenden und den nächsten
+Titel und für Einträge, die die Warteschlange gerade zeigt, nicht für ganze Ordner.
+
 **Synchronisation.** Alle Geräte teilen sich `AURA/sync.json` auf einem eigenen Server. Jedes merkt sich den letzten
 gemeinsamen Stand und führt damit zusammen, was seitdem hier und dort geschah (`SyncData.merge`): Wiedergaben werden
 addiert, bei Positionen zählt, wer zuletzt gehört hat, Playlists behalten Titel, die es nur auf anderen Geräten gibt.

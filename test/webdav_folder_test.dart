@@ -12,6 +12,9 @@ final class _Server {
   final folders = {'/dav/Musik/', '/dav/Musik/Größe & Co/'};
   final methods = <String>[];
   bool ranges = true;
+
+  /// After how many bytes the connection breaks, once for each.
+  final breaks = <int>[];
   late final HttpServer _server;
   late final Uri address;
 
@@ -59,6 +62,16 @@ final class _Server {
           final content = files[path]!;
           final range = RegExp(r'bytes=(\d+)-(\d+)').firstMatch(header('range') ?? '');
           response.headers.set('ETag', tag(content));
+          if (range != null && breaks.isNotEmpty) {
+            final socket = await response.detachSocket(writeHeaders: false);
+            final start = int.parse(range[1]!);
+            socket
+              ..write('HTTP/1.1 206 Partial Content\r\nContent-Length: ${int.parse(range[2]!) + 1 - start}\r\n\r\n')
+              ..add(content.sublist(start, start + breaks.removeAt(0)));
+            await socket.flush();
+            socket.destroy();
+            return;
+          }
           if (range == null || !ranges) {
             response.add(content);
           } else {
@@ -112,6 +125,18 @@ void main() {
       final bytes = [await for (final part in folder.read(song.path, 1000, 1300)) ...part];
       expect(bytes, server.files.values.first.sublist(1000, 1300));
     }
+  });
+
+  test('goes on where it was when the connection breaks, but not forever', () async {
+    const song = 'Größe & Co/Lied 1.flac';
+    final content = server.files.values.first;
+    Future<List<int>> read() async => [await for (final part in folder.read(song, 100, 5000)) ...part];
+    server.breaks.addAll([700, 0, 1500]);
+    expect(await read(), content.sublist(100));
+    final hasty = WebDavFolder(server.address, user: 'ich', password: 'geheim', patience: Duration.zero);
+    addTearDown(hasty.close);
+    server.breaks.add(700);
+    await expectLater(hasty.read(song, 100, 5000).drain<void>(), problem(RemoteProblem.unreachable));
   });
 
   test('says what is wrong', () async {

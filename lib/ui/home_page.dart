@@ -16,6 +16,7 @@ import 'groups.dart';
 import 'media_tile.dart';
 import 'mini_player.dart';
 import 'now_playing_page.dart';
+import 'servers_page.dart';
 import 'settings_page.dart';
 import 'statistics_page.dart';
 
@@ -132,6 +133,13 @@ final class _Welcome extends ConsumerWidget {
                       ? l10n.emptyImportHint
                       : '${l10n.emptyLibrary}. ${l10n.emptyLibraryHint}',
                   style: text.bodySmall,
+                ),
+                const SizedBox(height: 12),
+                TextButton.icon(
+                  onPressed: () =>
+                      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ServersPage())),
+                  icon: const Icon(Icons.cloud_outlined),
+                  label: Text(l10n.streamFromServer),
                 ),
               ],
             ],

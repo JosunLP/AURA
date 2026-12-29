@@ -1,1 +1,6 @@
-Neue Startseite mit Alben, Mixen und Zufall auf einen Tipp. Lange Listen lassen sich nach Buchstaben durchziehen, Wischen wechselt den Titel, langes Drücken spielt ganze Alben. Hörbücher behalten ihr Tempo, der Sleep-Timer kennt das Ende des Kapitels, und die Hörstatistik zeigt, was du am meisten spielst.
+• Musik direkt aus Nextcloud und ownCloud: Die Adresse aus dem Browser genügt
+• Anmeldung bei Nextcloud im Browser, auch mit Zwei-Faktor-Anmeldung
+• ownCloud Infinite Scale wird jetzt unterstützt
+• Titel, Interpret und Cover auch beim Streamen
+• Ganze Ordner samt Unterordnern abspielen
+• Nach Aussetzern im Netz spielt AURA dort weiter, wo es war

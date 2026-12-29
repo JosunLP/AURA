@@ -21,7 +21,8 @@ and AURA only learns whether it was successful. Playback continues in the backgr
 
 ## Connections
 
-AURA only connects to servers that you set up yourself, by WebDAV or SMB, such as a NAS at home. Your sign-in
+AURA only connects to servers that you set up yourself, such as a Nextcloud, an ownCloud or a NAS at home. For
+Nextcloud, you can sign in on its page in your browser; AURA then only gets a password of its own. Your sign-in
 data is encrypted and stored on the device, with a key from the secure storage of the system. If you turn on synchronisation, AURA
 puts a file with your playlists, favourites, ratings, bookmarks, history, positions and settings on that server.
 Whoever runs the server is responsible for what is there. Without a server of yours, the app makes no connections.

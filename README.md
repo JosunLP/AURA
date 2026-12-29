@@ -5,7 +5,7 @@ trackers. It works offline and connects only to servers you set up yourself.
 
 ## Status
 
-The current version is **1.2.0**; [CHANGELOG.md](CHANGELOG.md) lists what is new. Downloads for Android and iOS are on the
+The current version is **1.3.0**; [CHANGELOG.md](CHANGELOG.md) lists what is new. Downloads for Android and iOS are on the
 [releases page](https://github.com/JosunLP/AURA/releases), and [how to install them](.github/installation.md) is described
 with each release.
 
@@ -20,7 +20,8 @@ More detailed documents are in German: [what is implemented and what is still mi
 - **Sound:** equalizer with 10 or 31 bands or parametric, with own settings for each pair of headphones or speaker
 - **Library:** albums in one piece even with incomplete tags, search that forgives typos, smart playlists, tag editor,
   listening statistics
-- **Your own servers:** play from WebDAV (Nextcloud, NAS) and SMB 2, and synchronise playlists and positions through them
+- **Your own servers:** stream from Nextcloud and ownCloud, from a NAS by WebDAV or SMB 2, and synchronise playlists and
+  positions through them
 - **Privacy:** app lock, encrypted vault, private mode
 - **Around the app:** Android Auto and home screen widgets; themes, eight player views, and support for screen readers and
   large text
@@ -33,7 +34,7 @@ More detailed documents are in German: [what is implemented and what is still mi
 | `packages/aura_core` | Plain Dart without Flutter: library, scanning, search, playlists, shuffle, queue, equalizer, SQLite |
 | `lib/playback` | Playback control, the connection to libmpv, lock screen and audio focus |
 | `lib/library` | Where media comes from: MediaStore (Android), app folder (iOS, desktop) |
-| `lib/network` | WebDAV, SMB 2 and synchronisation through your own servers |
+| `lib/network` | Nextcloud, ownCloud, WebDAV, SMB 2 and synchronisation through your own servers |
 | `lib/security` | App lock and vault |
 | `lib/ui` | User interface; its texts are in `lib/l10n/*.arb` (English as the default, German, Swedish) |
 | `android/app/src/main/kotlin` | Access to the MediaStore |

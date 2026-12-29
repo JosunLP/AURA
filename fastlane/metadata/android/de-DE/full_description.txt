@@ -29,6 +29,6 @@ DEINE ART
 PRIVAT
 • Nichts verlässt dein Gerät, wenn du es nicht willst
 • App-Sperre und verschlüsselter Tresor
-• Verbindet sich nur mit Servern, die du selbst einrichtest: Medien vom NAS oder aus der Nextcloud über WebDAV oder SMB abspielen, Playlists und Positionen darüber synchronisieren
+• Verbindet sich nur mit Servern, die du selbst einrichtest: Medien aus Nextcloud, ownCloud oder vom NAS (WebDAV, SMB) abspielen, Playlists und Positionen darüber synchronisieren
 
 AURA ist quelloffen: https://github.com/JosunLP/AURA

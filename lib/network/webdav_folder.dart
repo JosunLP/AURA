@@ -3,100 +3,40 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 import 'package:xml/xml.dart';
 
 import 'remote_folder.dart';
+import 'web_connection.dart';
 
 /// A folder on a WebDAV server such as Nextcloud.
 final class WebDavFolder implements RemoteFolder {
   /// A certificate that nobody known vouches for is accepted if the user has confirmed its [fingerprint].
-  WebDavFolder(Uri address, {this._user = '', this._password = '', String? fingerprint})
-    : _root = address.replace(pathSegments: [...address.pathSegments.where((part) => part.isNotEmpty), '']) {
-    _client
-      ..connectionTimeout = const Duration(seconds: 10)
-      ..userAgent = 'AURA'
-      ..badCertificateCallback = (certificate, _, _) {
-        _unknown = sha256.convert(certificate.der).toString();
-        return _unknown == fingerprint;
-      }
-      ..authenticate = (url, scheme, realm) async {
-        // Asking again means that this was wrong.
-        if (_user.isEmpty || !_asked.add('$scheme $realm')) return false;
-        _client.addCredentials(
-          _root,
-          realm ?? '',
-          scheme.toLowerCase() == 'digest'
-              ? HttpClientDigestCredentials(_user, _password)
-              : HttpClientBasicCredentials(_user, _password),
-        );
-        return true;
-      };
-  }
+  ///
+  /// If a connection breaks while reading, it is tried again for as long as [patience].
+  WebDavFolder(
+    Uri address, {
+    String user = '',
+    String password = '',
+    String? fingerprint,
+    this.patience = const Duration(seconds: 45),
+  }) : _web = WebConnection(
+         address,
+         user: user,
+         password: password,
+         fingerprint: fingerprint,
+         basic: isCloudAddress(address),
+       );
 
-  final Uri _root;
-  final String _user;
-  final String _password;
-  final HttpClient _client = HttpClient();
-  final _asked = <String>{};
-  String? _unknown;
+  final Duration patience;
 
-  Uri _url(String path, {bool folder = false}) => _root.replace(
-    pathSegments: [
-      ..._root.pathSegments.where((part) => part.isNotEmpty),
-      ...path.split('/').where((part) => part.isNotEmpty),
-      if (folder) '',
-    ],
-  );
+  final WebConnection _web;
 
-  Future<HttpClientResponse> _send(
-    String method,
-    Uri url, {
-    Map<String, String> headers = const {},
-    List<int>? body,
-  }) async {
-    try {
-      final request = await _client.openUrl(method, url);
-      // Another address might lead anywhere, and take the password along.
-      request.followRedirects = false;
-      headers.forEach(request.headers.set);
-      if (body != null) {
-        request.contentLength = body.length;
-        request.add(body);
-      }
-      final response = await request.close().timeout(const Duration(seconds: 30));
-      final problem = switch (response.statusCode) {
-        >= 200 && < 300 => null,
-        401 || 403 => RemoteProblem.refused,
-        404 || 409 => RemoteProblem.notFound,
-        412 => RemoteProblem.conflict,
-        _ => RemoteProblem.unexpected,
-      };
-      if (problem == null) return response;
-      await response.listen(null).cancel();
-      throw RemoteException(problem, '${response.statusCode}');
-    } on HandshakeException {
-      throw RemoteException(_unknown == null ? RemoteProblem.unreachable : RemoteProblem.untrusted, _unknown ?? '');
-    } on IOException catch (error) {
-      throw RemoteException(RemoteProblem.unreachable, '$error');
-    } on TimeoutException {
-      throw const RemoteException(RemoteProblem.unreachable);
-    }
-  }
-
-  static Future<Uint8List> _collect(HttpClientResponse response) async {
-    final bytes = BytesBuilder(copy: false);
-    await for (final part in response.timeout(const Duration(seconds: 30))) {
-      bytes.add(part);
-      if (bytes.length > maxSmallFile) throw const RemoteException(RemoteProblem.unexpected, 'too long');
-    }
-    return bytes.takeBytes();
-  }
+  Uri _url(String path, {bool folder = false}) => _web.url(path, folder: folder);
 
   @override
   Future<List<RemoteEntry>> list(String path) async {
     final url = _url(path, folder: true);
-    final response = await _send(
+    final response = await _web.send(
       'PROPFIND',
       url,
       headers: {'Depth': '1', 'Content-Type': 'application/xml; charset=utf-8'},
@@ -107,7 +47,7 @@ final class WebDavFolder implements RemoteFolder {
     );
     final XmlDocument document;
     try {
-      document = XmlDocument.parse(utf8.decode(await _collect(response), allowMalformed: true));
+      document = XmlDocument.parse(utf8.decode(await WebConnection.collect(response), allowMalformed: true));
     } on XmlException {
       throw const RemoteException(RemoteProblem.unexpected, 'no WebDAV');
     }
@@ -134,30 +74,58 @@ final class WebDavFolder implements RemoteFolder {
     return entries;
   }
 
+  /// Goes on where it was if the connection breaks, as it does on the way or after a long pause.
   @override
   Stream<List<int>> read(String path, int start, int end) async* {
-    final response = await _send('GET', _url(path), headers: {'Range': 'bytes=$start-${end - 1}'});
+    var position = start;
+    final waiting = Stopwatch()..start();
+    for (var failures = 0; position < end;) {
+      try {
+        await for (final part in _readOnce(path, position, end)) {
+          failures = 0;
+          position += part.length;
+          yield part;
+          // The player may have taken its time.
+          waiting.reset();
+        }
+        if (position < end) throw const RemoteException(RemoteProblem.unreachable, 'incomplete');
+      } on RemoteException catch (error) {
+        if (error.problem != RemoteProblem.unreachable || waiting.elapsed > patience) rethrow;
+        failures++;
+        await Future<void>.delayed(Duration(milliseconds: 300 * failures.clamp(1, 10)));
+      }
+    }
+  }
+
+  Stream<List<int>> _readOnce(String path, int start, int end) async* {
+    final response = await _web.send('GET', _url(path), headers: {'Range': 'bytes=$start-${end - 1}'});
     // Not every server can begin anywhere.
     var skip = response.statusCode == HttpStatus.partialContent ? 0 : start;
     var left = end - start;
-    await for (final part in response) {
-      if (skip >= part.length) {
-        skip -= part.length;
-        continue;
+    try {
+      await for (final part in response.timeout(const Duration(seconds: 30))) {
+        if (skip >= part.length) {
+          skip -= part.length;
+          continue;
+        }
+        final wanted = part.sublist(skip, left < part.length - skip ? skip + left : part.length);
+        skip = 0;
+        left -= wanted.length;
+        yield wanted;
+        if (left == 0) return;
       }
-      final wanted = part.sublist(skip, left < part.length - skip ? skip + left : part.length);
-      skip = 0;
-      left -= wanted.length;
-      yield wanted;
-      if (left == 0) return;
+    } on IOException catch (error) {
+      throw RemoteException(RemoteProblem.unreachable, '$error');
+    } on TimeoutException {
+      throw const RemoteException(RemoteProblem.unreachable);
     }
   }
 
   @override
   Future<({Uint8List content, String version})?> load(String path) async {
     try {
-      final response = await _send('GET', _url(path));
-      final content = await _collect(response);
+      final response = await _web.send('GET', _url(path));
+      final content = await WebConnection.collect(response);
       return (content: content, version: response.headers.value(HttpHeaders.etagHeader) ?? '');
     } on RemoteException catch (error) {
       if (error.problem == RemoteProblem.notFound) return null;
@@ -170,13 +138,13 @@ final class WebDavFolder implements RemoteFolder {
     final slash = path.lastIndexOf('/');
     if (version == null && slash > 0) {
       try {
-        await (await _send('MKCOL', _url(path.substring(0, slash), folder: true))).drain<void>();
+        await (await _web.send('MKCOL', _url(path.substring(0, slash), folder: true))).drain<void>();
       } on RemoteException catch (error) {
         // 405 says that the folder exists.
         if (error.detail != '405') rethrow;
       }
     }
-    final response = await _send(
+    final response = await _web.send(
       'PUT',
       _url(path),
       headers: {
@@ -189,5 +157,5 @@ final class WebDavFolder implements RemoteFolder {
   }
 
   @override
-  Future<void> close() async => _client.close(force: true);
+  Future<void> close() async => _web.close();
 }

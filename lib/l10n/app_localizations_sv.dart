@@ -1094,14 +1094,55 @@ class AppLocalizationsSv extends AppLocalizations {
   String get serverAdd => 'Lägg till server';
 
   @override
+  String get serverCloud => 'Nextcloud eller ownCloud';
+
+  @override
+  String get serverOther => 'NAS eller annan server';
+
+  @override
+  String get serverOtherHint => 'Via WebDAV eller som Windows-resurs';
+
+  @override
+  String get cloudAddressHint => 'Som i webbläsaren, till exempel cloud.example.org';
+
+  @override
+  String get cloudSignIn => 'Logga in i webbläsaren';
+
+  @override
+  String get cloudSignInHint =>
+      'För Nextcloud, även med tvåfaktorsautentisering. AURA får ett eget lösenord som du kan återkalla där när du vill.';
+
+  @override
+  String get cloudPasswordText =>
+      'Eller logga in med ett applösenord, som ownCloud behöver. Du skapar det i säkerhetsinställningarna i ditt moln.';
+
+  @override
+  String get cloudWaiting => 'Bekräfta inloggningen i webbläsaren och kom sedan tillbaka hit.';
+
+  @override
+  String get cloudBrowserAgain => 'Öppna webbläsaren igen';
+
+  @override
+  String get cloudNoBrowser =>
+      'Det här molnet erbjuder ingen inloggning i webbläsaren. Ange användarnamn och ett applösenord i stället.';
+
+  @override
+  String get cloudNotFound => 'Det finns ingen Nextcloud eller ownCloud på den här adressen.';
+
+  @override
+  String get playFolder => 'Spela allt, även från undermappar';
+
+  @override
+  String get streamFromServer => 'Spela från ditt eget moln';
+
+  @override
   String get serverEdit => 'Redigera server';
 
   @override
   String get serverAddress => 'Adress';
 
   @override
-  String get serverAddressHint =>
-      'WebDAV: https://cloud.example.org/remote.php/dav/files/namn – Windows-resurs: \\\\nas\\Musik';
+  String get serverAddressHint => 'WebDAV: https://nas.example.org/dav – Windows-resurs: \\\\nas\\Musik';
 
   @override
   String get serverAddressInvalid => 'Det här är ingen fullständig adress';

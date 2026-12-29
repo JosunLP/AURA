@@ -1,1 +1,6 @@
-A new start page with albums, mixes and one tap to shuffle everything. Drag through long lists by letter, swipe to change songs, long-press to play whole albums. Audiobooks keep their speed, the sleep timer knows the end of a chapter, and your listening shows what you play most.
+• Music straight from Nextcloud and ownCloud: the address from the browser is enough
+• Sign in to Nextcloud with the browser, also with two-factor authentication
+• ownCloud Infinite Scale is now supported
+• Title, artist and cover for streams, too
+• Play whole folders with everything inside
+• After a break in the network, AURA goes on where it was

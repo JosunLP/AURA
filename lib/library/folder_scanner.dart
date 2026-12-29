@@ -108,17 +108,44 @@ ScannedFile _describe(File file, String path, String type, int size, int modifie
       sizeBytes: size,
       modifiedAtMs: modified,
       mimeType: type,
-      kind: switch (path) {
-        _ when isVideo => MediaKind.video,
-        _ when _podcastFolder.hasMatch(path) || genre?.toLowerCase() == 'podcast' => MediaKind.podcast,
-        _
-            when path.toLowerCase().endsWith('.m4b') ||
-                _audiobookFolder.hasMatch(path) ||
-                const {'audiobook', 'hörbuch', 'ljudbok'}.contains(genre?.toLowerCase()) =>
-          MediaKind.audiobook,
-        _ => MediaKind.music,
-      },
+      kind: mediaKindOf(path, type, genre: genre),
     ),
+  );
+}
+
+/// What to expect in a file of this [type] at [path].
+MediaKind mediaKindOf(String path, String type, {String? genre}) => switch (path) {
+  _ when type.startsWith('video/') => MediaKind.video,
+  _ when _podcastFolder.hasMatch(path) || genre?.toLowerCase() == 'podcast' => MediaKind.podcast,
+  _
+      when path.toLowerCase().endsWith('.m4b') ||
+          _audiobookFolder.hasMatch(path) ||
+          const {'audiobook', 'hörbuch', 'ljudbok'}.contains(genre?.toLowerCase()) =>
+    MediaKind.audiobook,
+  _ => MediaKind.music,
+};
+
+/// What the tags in [copy] say about [file], which lies elsewhere. Blocking; run it in an isolate.
+ScannedFile describeRemoteFile(File copy, ScannedFile file) {
+  final described = _describe(copy, file.path, file.mimeType, file.sizeBytes, file.modifiedAtMs);
+  return ScannedFile(
+    path: file.path,
+    uri: file.uri,
+    title: described.title,
+    artist: described.artist,
+    album: described.album ?? file.album,
+    albumArtist: described.albumArtist,
+    genre: described.genre,
+    year: described.year,
+    trackNumber: described.trackNumber,
+    discNumber: described.discNumber,
+    // The copy has holes, so the player knows better how long it is.
+    durationMs: file.durationMs,
+    sizeBytes: file.sizeBytes,
+    modifiedAtMs: file.modifiedAtMs,
+    mimeType: file.mimeType,
+    // It is playing as this already.
+    kind: file.kind,
   );
 }
 
