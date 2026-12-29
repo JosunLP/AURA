@@ -376,6 +376,7 @@
   "serverRefused": "Der Server lehnt Benutzername und Passwort ab oder erlaubt das nicht.",
   "serverNotFound": "Diesen Ordner gibt es auf dem Server nicht.",
   "serverBusy": "Der Server ist beschäftigt oder hält die Datei gerade gesperrt. Versuch es später noch einmal.",
+  "serverStorage": "AURA kann auf diesem Gerät nichts speichern. Vielleicht ist kein Platz mehr frei.",
   "serverUnexpected": "Der Server hat etwas geantwortet, das AURA nicht versteht.",
   "serverDeleteText": "AURA vergisst Adresse und Passwort. Auf dem Server ändert sich nichts.",
   "serverFolderEmpty": "Hier gibt es keine Musik und keine Videos",

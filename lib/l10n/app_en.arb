@@ -613,6 +613,7 @@
   "serverRefused": "The server does not accept user name and password, or does not allow this.",
   "serverNotFound": "This folder does not exist on the server.",
   "serverBusy": "The server is busy or has the file locked. Try again later.",
+  "serverStorage": "AURA cannot store anything on this device. There may be no space left.",
   "serverUnexpected": "The server answered in a way AURA does not understand.",
   "serverDeleteText": "AURA forgets the address and the password. Nothing changes on the server.",
   "serverFolderEmpty": "No music or videos here",

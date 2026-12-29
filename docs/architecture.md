@@ -117,9 +117,11 @@ Dateinamen da und sind als `isUnread` markiert, bis ihre Tags gelesen sind; so g
 Eine Nextcloud nennt alle Dateien auf eine Anfrage (`find`, WebDAV `SEARCH`); nur eingebundene externe Speicher sieht
 AURA selbst durch, da die Cloud dort nicht alles kennen muss. Bei allen anderen Servern geht es Ordner für Ordner, und
 beim ersten Mal erscheinen die Titel schon währenddessen. Was in einem Ordner war, der sich nicht öffnen lässt, bleibt;
-ist der Server ganz weg, ändert sich nichts. In der Datenbank steht nur der Ort (`server:<id>/…`), nie eine Adresse zum
-Abspielen: Die vergibt `RemoteStreams` erst bei Bedarf. Tag-Editor, Tresor, Löschen, Klanganalyse und die Liste
-doppelter Titel lassen solche Dateien aus. Cover liegen im Cache der App, höchstens 150 MB, je Album eines.
+fällt der Server ganz aus, bleibt ein schon einmal vollständig gelesener Ordner, wie er war, und bei anderen bleibt
+stehen, was bis dahin gefunden ist. Kann das Gerät nichts speichern (`RemoteProblem.storage`), bleiben die übrigen
+Dateien `isUnread`. In der Datenbank steht nur der Ort (`server:<id>/…`), nie eine Adresse zum Abspielen: Die vergibt
+`RemoteStreams` erst bei Bedarf. Tag-Editor, Tresor, Löschen, Klanganalyse und die Liste doppelter Titel lassen solche
+Dateien aus. Cover liegen im Cache der App, höchstens 150 MB, je Album eines.
 
 **Versionen auf dem Server.** Damit kein Gerät ein anderes überschreibt, speichert AURA nur, wenn die Datei noch die
 gelesene Version hat (`If-Match`). Komprimiert ein Webserver die Antwort, ändert er die Kennung und erkennt sie danach nicht

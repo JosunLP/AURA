@@ -20,6 +20,7 @@ String remoteProblemText(AppLocalizations l10n, RemoteProblem problem) => switch
   RemoteProblem.notFound => l10n.serverNotFound,
   RemoteProblem.untrusted => l10n.serverUntrusted,
   RemoteProblem.conflict || RemoteProblem.busy => l10n.serverBusy,
+  RemoteProblem.storage => l10n.serverStorage,
   RemoteProblem.unexpected => l10n.serverUnexpected,
 };
 

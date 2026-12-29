@@ -279,6 +279,28 @@ void main() {
     expect(state().problems, {rock: RemoteProblem.unexpected});
   });
 
+  test('without space on this device, tags are read later', () async {
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const paths = MethodChannel('plugins.flutter.io/path_provider');
+    for (final method in ['getTemporaryDirectory', 'getApplicationCacheDirectory']) {
+      messenger.setMockMethodCallHandler(
+        paths,
+        (call) async => call.method == method ? '/dev/null/full' : temporary.path,
+      );
+      app.container.invalidate(remoteCoversProvider);
+      await library().include(rock);
+      expect(state().problems, {rock: RemoteProblem.storage}, reason: method);
+      expect(await titles(), {'Hier', '1', '2', '3'});
+      expect(app.container.read(remoteShelvesProvider).value, {rock: null});
+    }
+
+    // Not only after a restart.
+    messenger.setMockMethodCallHandler(paths, (_) async => temporary.path);
+    await library().refresh();
+    expect(await titles(), {'Hier', 'Welle', 'Tiefe', 'Brandung'});
+    expect(state().problems, isEmpty);
+  });
+
   test('reading ends when somebody changes their mind', () async {
     folder.beforeRead = (_) => Future<void>.delayed(const Duration(milliseconds: 5));
     final including = library().include(all);

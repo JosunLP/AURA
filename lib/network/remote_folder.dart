@@ -26,7 +26,8 @@ abstract interface class RemoteFolder {
 }
 
 /// A server that is [busy] is overloaded, in maintenance or has the file locked, and may do the same later.
-enum RemoteProblem { unreachable, busy, refused, notFound, untrusted, conflict, unexpected }
+/// With [storage] it is this device that cannot keep what it needs to.
+enum RemoteProblem { unreachable, busy, storage, refused, notFound, untrusted, conflict, unexpected }
 
 final class RemoteException implements Exception {
   const RemoteException(this.problem, [this.detail = '']);

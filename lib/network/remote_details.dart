@@ -109,13 +109,20 @@ Future<RemoteDetails?> readRemoteDetails(
   final parts = _Parts(size, (start, end) => folder.read(path, start, end), least: withCover ? 64 * 1024 : 16 * 1024);
   final excerpt = await _excerpt(parts, withCover: withCover);
   if (excerpt == null) return null;
-  final temporary = await (await getTemporaryDirectory()).createTemp('tags');
+  Directory? temporary;
   try {
-    final copy = File(p.join(temporary.path, 'file${p.extension(path).toLowerCase()}'));
-    await copy.writeAsBytes(excerpt.bytes);
+    final File copy;
+    try {
+      temporary = await (await getTemporaryDirectory()).createTemp('tags');
+      copy = File(p.join(temporary.path, 'file${p.extension(path).toLowerCase()}'));
+      await copy.writeAsBytes(excerpt.bytes);
+    } on FileSystemException catch (error) {
+      // This says nothing about the file on the server.
+      throw RemoteException(RemoteProblem.storage, '$error');
+    }
     return await _describe(copy, file, excerpt.left);
   } finally {
-    await temporary.delete(recursive: true);
+    await temporary?.delete(recursive: true);
   }
 }
 

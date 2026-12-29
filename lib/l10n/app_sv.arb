@@ -376,6 +376,7 @@
   "serverRefused": "Servern godtar inte användarnamn och lösenord, eller tillåter inte detta.",
   "serverNotFound": "Mappen finns inte på servern.",
   "serverBusy": "Servern är upptagen eller har låst filen. Försök igen senare.",
+  "serverStorage": "AURA kan inte spara något på den här enheten. Det kan vara slut på utrymme.",
   "serverUnexpected": "Servern svarade på ett sätt som AURA inte förstår.",
   "serverDeleteText": "AURA glömmer adressen och lösenordet. Inget ändras på servern.",
   "serverFolderEmpty": "Ingen musik eller video här",

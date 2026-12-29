@@ -1240,6 +1240,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get serverBusy => 'Servern är upptagen eller har låst filen. Försök igen senare.';
 
   @override
+  String get serverStorage => 'AURA kan inte spara något på den här enheten. Det kan vara slut på utrymme.';
+
+  @override
   String get serverUnexpected => 'Servern svarade på ett sätt som AURA inte förstår.';
 
   @override

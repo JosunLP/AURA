@@ -2346,6 +2346,12 @@ abstract class AppLocalizations {
   /// **'The server is busy or has the file locked. Try again later.'**
   String get serverBusy;
 
+  /// No description provided for @serverStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'AURA cannot store anything on this device. There may be no space left.'**
+  String get serverStorage;
+
   /// No description provided for @serverUnexpected.
   ///
   /// In en, this message translates to:
