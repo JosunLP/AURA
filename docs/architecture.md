@@ -114,12 +114,14 @@ das Cover weg; das sind je Titel rund 30 KB.
 **Server-Ordner in der Bibliothek.** `RemoteLibrary` gleicht jeden aufgenommenen Ordner für sich ab (`applyScan` mit
 `within`), damit sich Gerät und Server nicht gegenseitig die Titel wegnehmen. Neue Dateien stehen sofort mit ihrem
 Dateinamen da und sind als `isUnread` markiert, bis ihre Tags gelesen sind; so geht es nach einem Abbruch dort weiter.
-Eine Nextcloud nennt alle Dateien auf eine Anfrage (`find`, WebDAV `SEARCH`); nur eingebundene externe Speicher sieht
-AURA selbst durch, da die Cloud dort nicht alles kennen muss. Bei allen anderen Servern geht es Ordner für Ordner, und
-beim ersten Mal erscheinen die Titel schon währenddessen. Was in einem Ordner war, der sich nicht öffnen lässt, bleibt;
-fällt der Server ganz aus, bleibt ein schon einmal vollständig gelesener Ordner, wie er war, und bei anderen bleibt
-stehen, was bis dahin gefunden ist. Kann das Gerät nichts speichern (`RemoteProblem.storage`), bleiben die übrigen
-Dateien `isUnread`. In der Datenbank steht nur der Ort (`server:<id>/…`), nie eine Adresse zum Abspielen: Die vergibt
+Eine Nextcloud nennt alle Dateien auf eine Anfrage (`find`, WebDAV `SEARCH`); nur externe Speicher, die direkt in dem
+Ordner eingebunden sind oder in denen er liegt, sieht AURA selbst durch, da die Cloud dort nicht alles kennen muss.
+Tiefer eingebundene erkennt es nicht; von dort kommt nur, was die Cloud schon kennt. Bei allen anderen Servern geht es
+Ordner für Ordner, und beim ersten Mal erscheinen die Titel schon währenddessen. Was in einem Ordner war, der sich nicht
+öffnen lässt, bleibt; fällt der Server beim Auflisten ganz aus, bleibt ein schon einmal vollständig gelesener Ordner,
+wie er war, und bei anderen bleibt stehen, was bis dahin gefunden ist. Eine vollständige Liste gilt, auch wenn danach
+das Lesen der Tags scheitert. Kann das Gerät nichts speichern (`RemoteProblem.storage`), bleiben die übrigen Dateien
+`isUnread`. In der Datenbank steht nur der Ort (`server:<id>/…`), nie eine Adresse zum Abspielen: Die vergibt
 `RemoteStreams` erst bei Bedarf. Tag-Editor, Tresor, Löschen, Klanganalyse und die Liste doppelter Titel lassen solche
 Dateien aus. Cover liegen im Cache der App, höchstens 150 MB, je Album eines.
 

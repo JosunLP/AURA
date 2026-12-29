@@ -122,7 +122,11 @@ Future<RemoteDetails?> readRemoteDetails(
     }
     return await _describe(copy, file, excerpt.left);
   } finally {
-    await temporary?.delete(recursive: true);
+    try {
+      await temporary?.delete(recursive: true);
+    } on FileSystemException {
+      // What is left there does not change what is known, or what went wrong.
+    }
   }
 }
 
