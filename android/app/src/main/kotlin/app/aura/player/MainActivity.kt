@@ -19,6 +19,7 @@ class MainActivity : AudioServiceFragmentActivity() {
     private var openedFiles: OpenedFiles? = null
     private var privacy: MethodChannel? = null
     private var screen: MethodChannel? = null
+    private var support: Support? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // An activity that is restored or comes back from the list of recent apps still carries the file or shortcut
@@ -40,6 +41,7 @@ class MainActivity : AudioServiceFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.addMediaLibrary()
         openedFiles = OpenedFiles(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        support = Support(this, flutterEngine.dartExecutor.binaryMessenger)
         screen = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.aura/screen").apply {
             setMethodCallHandler(::onScreenCall)
         }
@@ -59,6 +61,8 @@ class MainActivity : AudioServiceFragmentActivity() {
         privacy = null
         screen?.setMethodCallHandler(null)
         screen = null
+        support?.close()
+        support = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

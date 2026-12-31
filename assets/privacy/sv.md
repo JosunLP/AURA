@@ -1,6 +1,6 @@
 # Integritetspolicy för AURA
 
-Senast ändrad i december 2026, för version 1.0
+Senast ändrad i december 2026, för version 1.5
 
 ## I korthet
 
@@ -26,11 +26,24 @@ NAS hemma. För Nextcloud kan du logga in på dess sida i webbläsaren; AURA få
 inloggningsuppgifter sparas krypterade på enheten, med en nyckel från systemets säkra lagring. Slår du på synkroniseringen lägger
 AURA en fil på servern med dina spellistor, favoriter, betyg, bokmärken, din historik, positioner och inställningar. Lägger du till mappar från en server i biblioteket tittar
 AURA efter ändringar där då och då och sparar namn och omslag på enheten. Den som
-driver servern ansvarar för det som finns där. Utan en egen server gör appen inga anslutningar.
+driver servern ansvarar för det som finns där. Utan en egen server gör appen inga anslutningar, om du inte väljer att stödja AURA.
 
 ## Delning
 
 Filer och säkerhetskopior lämnar bara appen när du exporterar eller delar dem.
+
+## Frivilligt stöd
+
+Du kan stödja AURA med pengar. Det är frivilligt och ändrar inget i appen. AURA sparar inte att du har gjort det och
+skickar inget om dig.
+
+I versionen från Google Play sköter Google betalningen enligt sina egna regler. AURA kontaktar Google Play när du öppnar
+sidan för det, och därefter bara tills en påbörjad betalning är klar; så länge kommer appen ihåg det. Google visar oss
+betalningarna med ordernummer, land och belopp.
+
+Alla andra versioner öppnar en sida i din webbläsare när du trycker på knappen för det. Där gäller reglerna för den som
+driver sidan och för den betaltjänst du väljer. Vi ser det du anger till oss där, till exempel ditt namn och ett
+meddelande.
 
 ## Appbutiker
 

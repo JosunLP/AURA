@@ -425,5 +425,15 @@
   "statisticsEmpty": "Lyssna på något först. Sedan visas här vad du spelar mest.",
   "statisticsHint": "Bara AURA räknar, och siffrorna skickas aldrig till någon annan än dina egna servrar.",
   "playedTimes": "{count, plural, =1{Spelad en gång} other{Spelad {count} gånger}}",
-  "hoursMinutes": "{hours} tim {minutes} min"
+  "hoursMinutes": "{hours} tim {minutes} min",
+  "support": "Stöd AURA",
+  "supportHint": "Frivilligt, och det låser inte upp något",
+  "supportText": "AURA är gratis, med alla funktioner och för alla, och så förblir det. Om du gillar appen och vill hjälpa den framåt kan du ge något här, en gång eller så ofta du vill. Du får inget för det utom ett tack: inga extra funktioner och inga andra fördelar.",
+  "supportPlayPayment": "Google Play sköter betalningen och behåller en del av den. AURA får varken veta ditt namn eller hur du betalar, och sparar inte att du har gett något.",
+  "supportThanks": "Tack! Det hjälper AURA framåt.",
+  "supportPending": "Tack! Google Play väntar fortfarande på din betalning.",
+  "supportFailed": "Det fungerade inte. Försök igen senare.",
+  "supportUnavailable": "Google Play är inte tillgängligt just nu.",
+  "supportWeb": "Öppna {site} i webbläsaren",
+  "supportWebPayment": "Du betalar på {site}, vars ägare behandlar dina uppgifter enligt sina egna regler. AURA får inte veta om du har gett något."
 }

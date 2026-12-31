@@ -15,11 +15,13 @@ import '../version.dart';
 import 'about_page.dart';
 import '../providers.dart';
 import '../security/device_lock.dart';
+import '../support.dart';
 import 'dialogs.dart';
 import 'duplicates_page.dart';
 import 'now_playing_page.dart';
 import 'servers_page.dart';
 import 'share.dart';
+import 'support_page.dart';
 import 'theme.dart';
 import 'vault_page.dart';
 
@@ -199,6 +201,13 @@ final class SettingsPage extends ConsumerWidget {
             onTap: () => _import(context, ref),
           ),
           const Divider(),
+          if (ref.watch(supportProvider).value case final support?)
+            ListTile(
+              leading: const Icon(Icons.favorite_border),
+              title: Text(l10n.support),
+              subtitle: Text(l10n.supportHint),
+              onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SupportPage(support))),
+            ),
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(l10n.about),

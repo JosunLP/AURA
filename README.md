@@ -5,7 +5,7 @@ trackers. It works offline and connects only to servers you set up yourself.
 
 ## Status
 
-The current version is **1.4.1**; [CHANGELOG.md](CHANGELOG.md) lists what is new. Downloads for Android and iOS are on the
+The current version is **1.5.0**; [CHANGELOG.md](CHANGELOG.md) lists what is new. Downloads for Android and iOS are on the
 [releases page](https://github.com/JosunLP/AURA/releases), and [how to install them](.github/installation.md) is described
 with each release.
 
@@ -25,6 +25,7 @@ More detailed documents are in German: [what is implemented and what is still mi
 - **Privacy:** app lock, encrypted vault, private mode
 - **Around the app:** Android Auto and home screen widgets; themes, eight player views, and support for screen readers and
   large text
+- **Free for everyone:** whoever wants to can support AURA from the settings; it unlocks nothing
 - **Languages:** English, German and Swedish
 
 ## Structure

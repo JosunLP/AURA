@@ -1,4 +1,1 @@
-• Nextcloud: låtar till biblioteket hittas på några sekunder, även i moln med tusentals mappar (utom på extern lagring)
-• Andra servrar: låtar i nya mappar visas medan AURA fortfarande letar efter fler
-• Korta avbrott i anslutningen gör inte längre att sökningen börjar om
-• Rättat: sökningen efter låtar kunde verka pågå för evigt
+• Nytt i inställningarna: stöd AURA om du vill. Det är frivilligt och låser inte upp något; alla funktioner förblir gratis för alla.

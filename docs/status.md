@@ -29,12 +29,13 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 13 | SBOM, Prüfsummen und Herkunftsnachweis je Release, Datenschutzerklärung in der App |
 | 20 | Fortschritt je Datei, Rücksprung nach Pausen, angefangene Hörbücher auf der Startseite, 15 s zurück / 30 s vor, echte Restzeit |
 | 22 | Eigene Server: Nextcloud (Anmeldung im Browser) und ownCloud, WebDAV und SMB 2 (Windows-Freigaben): durchsuchen, abspielen, auf das Gerät laden und ganze Ordner in die Bibliothek aufnehmen, samt Suche, Playlists und Mixen; Synchronisation von Favoriten, Bewertungen, Playlists, Lesezeichen, Verlauf, Positionen und Einstellungen über eine Datei auf dem eigenen Server |
+| – | Freiwillige Unterstützung ohne Gegenleistung: über Google Play in der Version von dort, sonst über Ko-fi im Browser |
 | 22 | Export und Import von Playlists, Lesezeichen, Favoriten, Verlauf und Einstellungen |
 
 ## Offen
 
-- **Release:** Test auf echten Geräten (Akku, Bluetooth, Unterbrechungen, Speicher), eigener Signaturschlüssel;
-  siehe [release.md](release.md).
+- **Release:** Test auf echten Geräten (Akku, Bluetooth, Unterbrechungen, Speicher), eigener Signaturschlüssel,
+  Einrichtung bei Google Play; siehe [release.md](release.md).
 - **Wiedergabe:** CUE-Dateien neben der Musik ab Android 10; das System zeigt sie Apps nicht, dort wirken nur eingebettete Cuesheets (FLAC, Ogg). Stille zu überspringen ist mit den fertigen Bibliotheken von media_kit nicht möglich: Sie enthalten
   für Android und iOS von den Klangfiltern aus FFmpeg nur `equalizer`. Nötig wäre ein eigener Build von libmpv.
 - **Audio:** Sind unter Android mehrere Geräte zugleich verbunden, rät AURA, welches spielt (Bluetooth vor Kabel vor

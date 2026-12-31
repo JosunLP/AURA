@@ -746,5 +746,29 @@
         "type": "int"
       }
     }
+  },
+  "support": "Support AURA",
+  "supportHint": "Voluntary, and it unlocks nothing",
+  "supportText": "AURA is free, with every feature and for everyone, and it stays that way. If you like the app and want to help it along, you can give something here, once or as often as you like. You get nothing for it but thanks: no extra features and no other advantage.",
+  "supportPlayPayment": "Google Play handles the payment and keeps a part of it. AURA learns neither your name nor how you pay, and does not record that you gave something.",
+  "supportThanks": "Thank you! That helps AURA along.",
+  "supportPending": "Thank you! Google Play is still waiting for your payment.",
+  "supportFailed": "That did not work. Please try again later.",
+  "supportUnavailable": "Google Play is not available right now.",
+  "supportWeb": "Open {site} in the browser",
+  "@supportWeb": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "supportWebPayment": "You pay on {site}, whose operator processes your data under its own policy. AURA does not learn whether you gave something.",
+  "@supportWebPayment": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
   }
 }

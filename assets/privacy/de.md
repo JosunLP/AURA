@@ -1,6 +1,6 @@
 # Datenschutzerklärung von AURA
 
-Stand: Dezember 2026, für Version 1.0
+Stand: Dezember 2026, für Version 1.5
 
 ## Kurz gesagt
 
@@ -29,11 +29,24 @@ Zugangsdaten liegen verschlüsselt auf dem Gerät, mit einem Schlüssel aus dem 
 Synchronisation ein, legt AURA auf diesem Server eine Datei mit deinen Playlists, Favoriten, Bewertungen, Lesezeichen,
 Verlauf, Positionen und Einstellungen ab. Nimmst du Ordner eines Servers in die Bibliothek auf, sieht
 AURA dort von Zeit zu Zeit nach Änderungen und behält Namen und Cover auf dem Gerät. Für das, was dort liegt, ist verantwortlich, wer den Server betreibt. Ohne
-eigenen Server baut die App keine Verbindungen auf.
+eigenen Server baut die App keine Verbindungen auf, es sei denn, du möchtest AURA unterstützen.
 
 ## Weitergabe
 
 Dateien und Sicherungen verlassen die App nur, wenn du sie exportierst oder teilst.
+
+## Freiwillige Unterstützung
+
+Du kannst AURA mit Geld unterstützen. Das ist freiwillig und ändert nichts an der App. AURA speichert nicht, dass du es
+getan hast, und sendet nichts über dich.
+
+In der Version aus Google Play wickelt Google die Zahlung nach seinen eigenen Regeln ab. AURA verbindet sich mit Google
+Play, wenn du die Seite dafür öffnest, und danach nur noch, bis eine begonnene Zahlung abgeschlossen ist; so lange merkt
+sich die App das. Google zeigt uns die Zahlungen mit Bestellnummer, Land und Betrag.
+
+Alle anderen Versionen öffnen eine Seite in deinem Browser, sobald du auf die Schaltfläche dafür tippst. Dort gelten die
+Regeln des Betreibers dieser Seite und des Zahlungsdienstes, den du wählst. Wir sehen, was du dort für uns angibst, etwa
+deinen Namen und eine Nachricht.
 
 ## App-Stores
 

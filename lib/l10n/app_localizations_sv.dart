@@ -1428,4 +1428,40 @@ class AppLocalizationsSv extends AppLocalizations {
   String hoursMinutes(int hours, int minutes) {
     return '$hours tim $minutes min';
   }
+
+  @override
+  String get support => 'Stöd AURA';
+
+  @override
+  String get supportHint => 'Frivilligt, och det låser inte upp något';
+
+  @override
+  String get supportText =>
+      'AURA är gratis, med alla funktioner och för alla, och så förblir det. Om du gillar appen och vill hjälpa den framåt kan du ge något här, en gång eller så ofta du vill. Du får inget för det utom ett tack: inga extra funktioner och inga andra fördelar.';
+
+  @override
+  String get supportPlayPayment =>
+      'Google Play sköter betalningen och behåller en del av den. AURA får varken veta ditt namn eller hur du betalar, och sparar inte att du har gett något.';
+
+  @override
+  String get supportThanks => 'Tack! Det hjälper AURA framåt.';
+
+  @override
+  String get supportPending => 'Tack! Google Play väntar fortfarande på din betalning.';
+
+  @override
+  String get supportFailed => 'Det fungerade inte. Försök igen senare.';
+
+  @override
+  String get supportUnavailable => 'Google Play är inte tillgängligt just nu.';
+
+  @override
+  String supportWeb(String site) {
+    return 'Öppna $site i webbläsaren';
+  }
+
+  @override
+  String supportWebPayment(String site) {
+    return 'Du betalar på $site, vars ägare behandlar dina uppgifter enligt sina egna regler. AURA får inte veta om du har gett något.';
+  }
 }

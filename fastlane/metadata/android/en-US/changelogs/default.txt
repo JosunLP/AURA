@@ -1,4 +1,1 @@
-• Nextcloud: songs for the library are found within seconds, even in clouds with thousands of folders (except on external storages)
-• Other servers: songs of new folders appear while AURA is still looking for more
-• A connection that breaks for a moment no longer makes the search start over
-• Fixed: looking for songs could seem to go on forever
+• New in the settings: support AURA if you like. It is voluntary and unlocks nothing; every feature stays free for everyone.

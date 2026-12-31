@@ -31,4 +31,6 @@ PRIVAT
 • App-Sperre und verschlüsselter Tresor
 • Verbindet sich nur mit Servern, die du selbst einrichtest: Medien aus Nextcloud, ownCloud oder vom NAS (WebDAV, SMB) abspielen, Playlists und Positionen darüber synchronisieren
 
+AURA ist kostenlos, mit allen Funktionen und für alle. Wer mag, kann die App freiwillig unterstützen; das schaltet nichts frei.
+
 AURA ist quelloffen: https://github.com/JosunLP/AURA

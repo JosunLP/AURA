@@ -2645,6 +2645,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{hours} h {minutes} min'**
   String hoursMinutes(int hours, int minutes);
+
+  /// No description provided for @support.
+  ///
+  /// In en, this message translates to:
+  /// **'Support AURA'**
+  String get support;
+
+  /// No description provided for @supportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Voluntary, and it unlocks nothing'**
+  String get supportHint;
+
+  /// No description provided for @supportText.
+  ///
+  /// In en, this message translates to:
+  /// **'AURA is free, with every feature and for everyone, and it stays that way. If you like the app and want to help it along, you can give something here, once or as often as you like. You get nothing for it but thanks: no extra features and no other advantage.'**
+  String get supportText;
+
+  /// No description provided for @supportPlayPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play handles the payment and keeps a part of it. AURA learns neither your name nor how you pay, and does not record that you gave something.'**
+  String get supportPlayPayment;
+
+  /// No description provided for @supportThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! That helps AURA along.'**
+  String get supportThanks;
+
+  /// No description provided for @supportPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Google Play is still waiting for your payment.'**
+  String get supportPending;
+
+  /// No description provided for @supportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Please try again later.'**
+  String get supportFailed;
+
+  /// No description provided for @supportUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play is not available right now.'**
+  String get supportUnavailable;
+
+  /// No description provided for @supportWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {site} in the browser'**
+  String supportWeb(String site);
+
+  /// No description provided for @supportWebPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay on {site}, whose operator processes your data under its own policy. AURA does not learn whether you gave something.'**
+  String supportWebPayment(String site);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -12,6 +12,10 @@ val signing = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// `-P store=play` builds the version for Google Play, which can take voluntary payments. All others stay free of
+// Google's library for that and show a page in the browser instead.
+val forPlay = providers.gradleProperty("store").orNull == "play"
+
 android {
     namespace = "app.aura.player"
     compileSdk = flutter.compileSdkVersion
@@ -34,6 +38,8 @@ android {
         versionName = flutter.versionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+
+    sourceSets["main"].java.srcDir(if (forPlay) "src/play/kotlin" else "src/other/kotlin")
 
     signingConfigs {
         if (!signing.isEmpty) {
@@ -70,6 +76,7 @@ dependencies {
     implementation("androidx.media:media:1.7.0")
     // The question for a fingerprint crashes with other themes on Android 8 and before.
     implementation("androidx.appcompat:appcompat:1.7.0")
+    if (forPlay) implementation("com.android.billingclient:billing:9.2.1")
     // Flutter's integration_test puts old versions of these into debug builds, which tests may not exceed.
     for (library in listOf("androidx.test:runner:1.6.2", "androidx.test:rules:1.6.1", "androidx.test.ext:junit:1.2.1")) {
         debugImplementation(library)

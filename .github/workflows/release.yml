@@ -12,6 +12,7 @@ on:
       - tool/**
       - assets/licenses/**
       - android/app/build.gradle.kts
+      - android/app/src/play/**
       - ios/Runner.xcodeproj/**
 
 permissions:
@@ -108,6 +109,23 @@ jobs:
               exit 1
             fi
           done
+      # Not part of the release, but for uploading to the Play Console by hand. See docs/release.md.
+      - name: Build the version for Google Play
+        run: |
+          flutter build appbundle --release --build-number "$GITHUB_RUN_NUMBER" -P store=play
+          bundle=build/app/outputs/bundle/release/app-release.aab
+          keytool -printcert -jarfile "$bundle" | tee certificate-play.txt
+          if [ -e android/key.properties ] && grep -q 'CN=Android Debug' certificate-play.txt; then
+            echo "::error::Signed with the key for testing in spite of the secrets"
+            exit 1
+          fi
+          mkdir play
+          cp "$bundle" "play/aura-$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)-play.aab"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-bundle
+          path: play
+          if-no-files-found: error
       - name: List what the app is made of
         run: |
           (cd android && ./gradlew --quiet app:dependencies --configuration releaseRuntimeClasspath) > dependencies.txt

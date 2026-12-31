@@ -24,6 +24,7 @@ import 'playback/mpv_engine.dart';
 import 'playback/playback_controller.dart';
 import 'playback/system_integration.dart';
 import 'providers.dart';
+import 'support.dart';
 import 'ui/about_page.dart';
 import 'ui/app.dart';
 import 'ui/vault_page.dart';
@@ -47,6 +48,7 @@ Future<void> main() async {
       ),
       mediaSourceProvider.overrideWithValue(WithStreams(await _mediaSource(folders))),
       musicFoldersProvider.overrideWithValue(folders),
+      if (isMobile) supportProvider.overrideWith((ref) => findSupport()),
       if (Platform.isAndroid) openedFilesProvider.overrideWithValue(androidOpenedFiles()),
       if (Platform.isIOS)
         openedFilesProvider.overrideWithValue(iosOpenedFiles(await getApplicationDocumentsDirectory())),

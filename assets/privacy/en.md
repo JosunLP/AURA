@@ -1,6 +1,6 @@
 # Privacy policy of AURA
 
-As of December 2026, for version 1.0
+As of December 2026, for version 1.5
 
 ## In short
 
@@ -26,11 +26,24 @@ Nextcloud, you can sign in on its page in your browser; AURA then only gets a pa
 data is encrypted and stored on the device, with a key from the secure storage of the system. If you turn on synchronisation, AURA
 puts a file with your playlists, favourites, ratings, bookmarks, history, positions and settings on that server.
 If you add folders on a server to the library, AURA looks there for changes from time to time, and keeps names
-and covers on the device. Whoever runs the server is responsible for what is there. Without a server of yours, the app makes no connections.
+and covers on the device. Whoever runs the server is responsible for what is there. Without a server of yours, and unless you choose to support AURA, the app makes no connections.
 
 ## Sharing
 
 Files and backups only leave the app when you export or share them.
+
+## Voluntary support
+
+You can support AURA with money. That is voluntary and changes nothing in the app. AURA does not store that you did, and
+sends nothing about you.
+
+In the version from Google Play, Google handles the payment under its own policy. AURA contacts Google Play when you open
+the page for it, and after that only until a payment you have started is complete; it keeps a note of that for as long.
+Google shows us the payments with an order number, country and amount.
+
+All other versions open a page in your browser once you tap the button for it. What happens there is subject to the
+policy of the operator of that page and of the payment service you choose. We see what you enter there for us, such as your
+name and a message.
 
 ## App stores
 
