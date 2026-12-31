@@ -71,9 +71,10 @@ nicht beim Release. Von den APKs unterscheidet es sich allein darin, wie man AUR
    dieses gibt es keine Produkte.
 3. App anlegen: kostenlos, Paketname `app.aura.player`. Texte, Symbol und Banner liegen in `fastlane/metadata/android`.
    Es fehlen mindestens zwei Screenshots.
-4. Bei der App-Signatur entscheiden: Übernimmt Google den eigenen Schlüssel, lassen sich Versionen von GitHub und Google
-   Play gegenseitig als Update installieren. Erzeugt Google einen neuen, geht der Wechsel nur mit Neuinstallation, dafür
-   verlässt der eigene das Haus nicht. Das lässt sich später kaum ändern.
+4. Bei der App-Signatur entscheiden: Übernimmt Google den eigenen Schlüssel, lässt sich ein APK von GitHub als
+   Update über die Version aus Google Play installieren. Umgekehrt geht es nur mit Neuinstallation, weil die APKs höhere
+   Versionscodes tragen (1000 je Architektur dazu). Erzeugt Google einen neuen Schlüssel, ist beides nur mit
+   Neuinstallation möglich, dafür verlässt der eigene das Haus nicht. Das lässt sich später kaum ändern.
 5. Paket in den internen Test hochladen. Erst danach lassen sich unter „Produkte“ die Beträge anlegen: einmalige
    Produkte mit genau diesen Kennungen, je einer Kaufoption und den Preisen nach Wunsch. Fehlende blendet AURA aus.
 

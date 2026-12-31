@@ -150,7 +150,7 @@ senden. Das Manifest entfernt den Eintrag, über den sie ihren Empfänger findet
 ## Datenschutz
 
 - AURA verbindet sich **nur mit Servern, die jemand selbst eingerichtet hat**, und in der Play-Version mit
-  Google Play, wenn jemand die Seite zum Unterstützen öffnet. Ein Test startet die App ohne Server und
+  Google Play, wenn jemand die Seite zum Unterstützen öffnet oder eine Zahlung noch offen sein kann. Ein Test startet die App ohne Server und
   scheitert, sobald sie irgendeine Verbindung versucht. Seit es diese Funktionen gibt, braucht die App unter Android die
   Internetberechtigung; die CI vergleicht alle Berechtigungen des fertigen Pakets mit `.github/permissions.txt`.
 - Mediendateien können sich als Playlist tarnen und auf Internetadressen verweisen, denen libmpv folgen würde. AURA

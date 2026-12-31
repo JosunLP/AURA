@@ -41,8 +41,8 @@ Du kannst AURA mit Geld unterstützen. Das ist freiwillig und ändert nichts an 
 getan hast, und sendet nichts über dich.
 
 In der Version aus Google Play wickelt Google die Zahlung nach seinen eigenen Regeln ab. AURA verbindet sich mit Google
-Play, wenn du die Seite dafür öffnest, und danach nur noch, bis eine begonnene Zahlung abgeschlossen ist; so lange merkt
-sich die App das. Google zeigt uns die Zahlungen mit Bestellnummer, Land und Betrag.
+Play, wenn du die Seite dafür öffnest, und nach einer begonnenen Zahlung auch beim Start der App, bis feststeht, dass
+keine mehr offen ist; so lange merkt sich die App das. Google zeigt uns die Zahlungen mit Bestellnummer, Land und Betrag.
 
 Alle anderen Versionen öffnen eine Seite in deinem Browser, sobald du auf die Schaltfläche dafür tippst. Dort gelten die
 Regeln des Betreibers dieser Seite und des Zahlungsdienstes, den du wählst. Wir sehen, was du dort für uns angibst, etwa

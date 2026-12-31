@@ -38,7 +38,8 @@ Du kan stödja AURA med pengar. Det är frivilligt och ändrar inget i appen. AU
 skickar inget om dig.
 
 I versionen från Google Play sköter Google betalningen enligt sina egna regler. AURA kontaktar Google Play när du öppnar
-sidan för det, och därefter bara tills en påbörjad betalning är klar; så länge kommer appen ihåg det. Google visar oss
+sidan för det, och efter en påbörjad betalning även när appen startar, tills det är säkert att ingen är
+oavslutad; så länge kommer appen ihåg det. Google visar oss
 betalningarna med ordernummer, land och belopp.
 
 Alla andra versioner öppnar en sida i din webbläsare när du trycker på knappen för det. Där gäller reglerna för den som

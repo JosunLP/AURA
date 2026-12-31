@@ -11,6 +11,7 @@ import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ConsumeParams
 import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
+import com.android.billingclient.api.ProductDetails.OneTimePurchaseOfferDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
@@ -29,6 +30,11 @@ class Support(private val activity: Activity, messenger: BinaryMessenger) {
     private val memory = activity.getSharedPreferences("support", Context.MODE_PRIVATE)
     private var products = emptyMap<String, ProductDetails>()
     private var giving: MethodChannel.Result? = null
+    private var givingId: String? = null
+    private val asking = mutableSetOf<MethodChannel.Result>()
+
+    /** Counts how often payments were looked up. Only the latest time knows whether any is left. */
+    private var lookups = 0
     private var closed = false
 
     private val client = lazy {
@@ -50,6 +56,8 @@ class Support(private val activity: Activity, messenger: BinaryMessenger) {
         closed = true
         channel.setMethodCallHandler(null)
         answer(null)
+        asking.forEach { it.error("unavailable", null, null) }
+        asking.clear()
         if (client.isInitialized()) client.value.endConnection()
     }
 
@@ -62,33 +70,48 @@ class Support(private val activity: Activity, messenger: BinaryMessenger) {
         }
     }
 
-    private fun offers(result: MethodChannel.Result) = connect { connected ->
-        if (!connected) return@connect result.error("unavailable", null, null)
-        finishPayments()
-        val wanted = PRODUCTS.map {
-            QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(ProductType.INAPP).build()
-        }
-        val question = QueryProductDetailsParams.newBuilder().setProductList(wanted).build()
-        client.value.queryProductDetailsAsync(question) { answer, found ->
-            onMain {
-                if (answer.responseCode != BillingResponseCode.OK) {
-                    return@onMain result.error("unavailable", answer.debugMessage, null)
-                }
-                val offers = found.productDetailsList
-                    .mapNotNull { product -> product.oneTimePurchaseOfferDetails?.let { product to it } }
-                    .sortedBy { (_, price) -> price.priceAmountMicros }
-                products = offers.associate { (product, _) -> product.productId to product }
-                result.success(offers.map { (product, price) ->
-                    mapOf("id" to product.productId, "price" to price.formattedPrice)
-                })
-            }
+    private fun offers(result: MethodChannel.Result) {
+        asking += result
+        load { offers, problem ->
+            asking -= result
+            if (offers == null) return@load result.error("unavailable", problem, null)
+            result.success(offers.map { (product, price) ->
+                mapOf("id" to product.productId, "price" to price.formattedPrice)
+            })
         }
     }
 
+    /** Asks Google Play for the amounts, smallest first. Null if it cannot be reached. */
+    private fun load(then: (List<Pair<ProductDetails, OneTimePurchaseOfferDetails>>?, String?) -> Unit) =
+        connect { connected ->
+            if (!connected) return@connect then(null, null)
+            finishPayments()
+            val wanted = PRODUCTS.map {
+                QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(ProductType.INAPP).build()
+            }
+            val question = QueryProductDetailsParams.newBuilder().setProductList(wanted).build()
+            client.value.queryProductDetailsAsync(question) { answer, found ->
+                onMain {
+                    if (answer.responseCode != BillingResponseCode.OK) return@onMain then(null, answer.debugMessage)
+                    val offers = found.productDetailsList
+                        .mapNotNull { product -> product.oneTimePurchaseOfferDetails?.let { product to it } }
+                        .sortedBy { (_, price) -> price.priceAmountMicros }
+                    products = offers.associate { (product, _) -> product.productId to product }
+                    then(offers, null)
+                }
+            }
+        }
+
     private fun give(id: String, result: MethodChannel.Result) {
-        val product = products[id]
-        if (product == null || giving != null) return result.success("failed")
+        if (giving != null) return result.success("failed")
         giving = result
+        givingId = id
+        products[id]?.let { return pay(it) }
+        // The page can outlive the activity, and with it what was loaded for it.
+        load { _, _ -> products[id]?.let(::pay) ?: answer("failed") }
+    }
+
+    private fun pay(product: ProductDetails) {
         // The app may be gone by the time the payment is complete.
         memory.edit().putBoolean(UNFINISHED, true).apply()
         val item = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product).build()
@@ -99,11 +122,13 @@ class Support(private val activity: Activity, messenger: BinaryMessenger) {
     }
 
     private fun onPurchases(result: BillingResult, purchases: List<Purchase>) {
-        answer(
+        // An earlier payment that was still pending can complete while another one is being made.
+        val own = purchases.filter { givingId in it.products }
+        if (purchases.isEmpty() || own.isNotEmpty()) answer(
             when {
                 result.responseCode == BillingResponseCode.USER_CANCELED -> "cancelled"
                 result.responseCode != BillingResponseCode.OK -> "failed"
-                purchases.any { it.purchaseState == Purchase.PurchaseState.PURCHASED } -> "given"
+                own.any { it.purchaseState == Purchase.PurchaseState.PURCHASED } -> "given"
                 else -> "pending"
             },
         )
@@ -113,21 +138,24 @@ class Support(private val activity: Activity, messenger: BinaryMessenger) {
     private fun answer(outcome: String?) {
         giving?.success(outcome)
         giving = null
+        givingId = null
     }
 
     /** Uses payments up, which confirms them and allows the next one. Those still pending have to wait. */
     private fun finishPayments() {
+        val lookup = ++lookups
         val question = QueryPurchasesParams.newBuilder().setProductType(ProductType.INAPP).build()
         client.value.queryPurchasesAsync(question) { answer, purchases ->
             onMain {
-                if (answer.responseCode != BillingResponseCode.OK) return@onMain
+                if (answer.responseCode != BillingResponseCode.OK || lookup != lookups) return@onMain
                 memory.edit().putBoolean(UNFINISHED, purchases.isNotEmpty() || giving != null).apply()
                 var open = purchases.size
                 for (purchase in purchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }) {
                     val payment = ConsumeParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()
                     client.value.consumeAsync(payment) { consumed, _ ->
                         onMain {
-                            if (consumed.responseCode == BillingResponseCode.OK && --open == 0 && giving == null) {
+                            val done = consumed.responseCode == BillingResponseCode.OK && --open == 0
+                            if (done && giving == null && lookup == lookups) {
                                 memory.edit().putBoolean(UNFINISHED, false).apply()
                             }
                         }

@@ -38,7 +38,8 @@ You can support AURA with money. That is voluntary and changes nothing in the ap
 sends nothing about you.
 
 In the version from Google Play, Google handles the payment under its own policy. AURA contacts Google Play when you open
-the page for it, and after that only until a payment you have started is complete; it keeps a note of that for as long.
+the page for it, and once you have started a payment also when the app starts, until it is certain that none is
+unfinished; it keeps a note of that for as long.
 Google shows us the payments with an order number, country and amount.
 
 All other versions open a page in your browser once you tap the button for it. What happens there is subject to the

@@ -89,7 +89,7 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Zwei aufeinanderfolgende Albumtitel gehen ohne Pause und ohne Blende ineinander über.
 - [ ] Ein Album in einer einzigen FLAC-Datei mit eingebettetem Cuesheet erscheint als einzelne Titel, die lückenlos
   ineinander übergehen.
-- [ ] Einstellungen → AURA unterstützen: Der Knopf öffnet die Seite auf Ko-fi im Browser.
+- [ ] Einstellungen → AURA unterstützen (nicht in der Version aus Google Play): Der Knopf öffnet die Seite auf Ko-fi im Browser.
 - [ ] Nur Version aus Google Play, mit einem Konto für Lizenztests: Die Beträge erscheinen mit Preis und Währung, und es gibt
   keinen Verweis auf Ko-fi. Zahlen, Abbrechen und eine Karte, die abgelehnt wird, melden sich richtig; derselbe Betrag
   geht zweimal nacheinander. Mit der langsamen Testkarte die App vor der Bestätigung beenden und danach neu öffnen: In der

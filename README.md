@@ -1,7 +1,8 @@
 # AURA
 
 *Your media. Your way.* A player for music, audiobooks, podcasts and videos on Android and iOS: no ads, no account, no
-trackers. It works offline and connects only to servers you set up yourself.
+trackers. It works offline and connects only to servers you set up yourself, and to Google Play if you want to
+support AURA in the version from there.
 
 ## Status
 
