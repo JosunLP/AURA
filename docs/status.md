@@ -29,6 +29,7 @@ Bezug: Projektplan „AURA“, Kapitel 1 bis 22.
 | 13 | SBOM, Prüfsummen und Herkunftsnachweis je Release, Datenschutzerklärung in der App |
 | 20 | Fortschritt je Datei, Rücksprung nach Pausen, angefangene Hörbücher auf der Startseite, 15 s zurück / 30 s vor, echte Restzeit |
 | 22 | Eigene Server: Nextcloud (Anmeldung im Browser) und ownCloud, WebDAV und SMB 2 (Windows-Freigaben): durchsuchen, abspielen, auf das Gerät laden und ganze Ordner in die Bibliothek aufnehmen, samt Suche, Playlists und Mixen; Synchronisation von Favoriten, Bewertungen, Playlists, Lesezeichen, Verlauf, Positionen und Einstellungen über eine Datei auf dem eigenen Server |
+| – | Freiwillige Unterstützung ohne Gegenleistung: ein Eintrag in den Einstellungen öffnet Ko-fi im Browser |
 | 22 | Export und Import von Playlists, Lesezeichen, Favoriten, Verlauf und Einstellungen |
 
 ## Offen

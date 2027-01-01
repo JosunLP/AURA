@@ -1,6 +1,6 @@
 # Datenschutzerklärung von AURA
 
-Stand: Dezember 2026, für Version 1.0
+Stand: Dezember 2026, für Version 1.5
 
 ## Kurz gesagt
 
@@ -34,6 +34,12 @@ eigenen Server baut die App keine Verbindungen auf.
 ## Weitergabe
 
 Dateien und Sicherungen verlassen die App nur, wenn du sie exportierst oder teilst.
+
+## Freiwillige Unterstützung
+
+In den Einstellungen kannst du unsere Seite auf Ko-fi in deinem Browser öffnen. AURA sendet dabei nichts über dich und
+erfährt nicht, ob du etwas gegeben hast. Auf der Seite gelten die Regeln von Ko-fi und des Zahlungsdienstes, den du
+wählst. Wir sehen, was du dort für uns angibst, etwa deinen Namen und eine Nachricht.
 
 ## App-Stores
 

@@ -3,10 +3,12 @@ import 'dart:io';
 
 import 'package:aura_core/aura_core.dart';
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 import '../library/analysis.dart';
@@ -22,6 +24,12 @@ import 'servers_page.dart';
 import 'share.dart';
 import 'theme.dart';
 import 'vault_page.dart';
+
+/// Leaves the app, unlike [browserProvider], whose window belongs to it and which it can close. Replaced in tests.
+final externalBrowserProvider = Provider<Future<bool> Function(Uri page)>(
+  (ref) =>
+      (page) => launchUrl(page, mode: LaunchMode.externalApplication),
+);
 
 final class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -199,6 +207,13 @@ final class SettingsPage extends ConsumerWidget {
             onTap: () => _import(context, ref),
           ),
           const Divider(),
+          // Voluntary and without any effect. Nothing else in the app may ask for money.
+          ListTile(
+            leading: const Icon(Icons.favorite_border),
+            title: Text(l10n.support),
+            subtitle: Text(l10n.supportHint),
+            onTap: () => _support(context, ref),
+          ),
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(l10n.about),
@@ -208,6 +223,16 @@ final class SettingsPage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _support(BuildContext context, WidgetRef ref) async {
+    var opened = false;
+    try {
+      opened = await ref.read(externalBrowserProvider)(Uri.parse('https://ko-fi.com/JosunLP'));
+    } on PlatformException {
+      // There is no browser.
+    }
+    if (!opened && context.mounted) showMessage(context, AppLocalizations.of(context).supportFailed);
   }
 
   Future<void> _export(BuildContext context, WidgetRef ref) async {

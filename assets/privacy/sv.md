@@ -1,6 +1,6 @@
 # Integritetspolicy för AURA
 
-Senast ändrad i december 2026, för version 1.0
+Senast ändrad i december 2026, för version 1.5
 
 ## I korthet
 
@@ -31,6 +31,12 @@ driver servern ansvarar för det som finns där. Utan en egen server gör appen 
 ## Delning
 
 Filer och säkerhetskopior lämnar bara appen när du exporterar eller delar dem.
+
+## Frivilligt stöd
+
+I inställningarna kan du öppna vår sida på Ko-fi i din webbläsare. AURA skickar inget om dig dit och får inte veta om du
+har gett något. På sidan gäller reglerna för Ko-fi och för den betaltjänst du väljer. Vi ser det du anger till oss där,
+till exempel ditt namn och ett meddelande.
 
 ## Appbutiker
 

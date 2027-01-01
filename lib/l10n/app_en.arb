@@ -746,5 +746,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "support": "Support AURA",
+  "supportHint": "Voluntary, on ko-fi.com in the browser. It unlocks nothing; every feature is free for everyone.",
+  "supportFailed": "The browser could not be opened. The page is ko-fi.com/JosunLP."
 }

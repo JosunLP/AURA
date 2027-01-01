@@ -1,6 +1,6 @@
 # Privacy policy of AURA
 
-As of December 2026, for version 1.0
+As of December 2026, for version 1.5
 
 ## In short
 
@@ -31,6 +31,12 @@ and covers on the device. Whoever runs the server is responsible for what is the
 ## Sharing
 
 Files and backups only leave the app when you export or share them.
+
+## Voluntary support
+
+In the settings, you can open our page on Ko-fi in your browser. AURA neither sends anything about you there nor learns
+whether you gave something. On that page, the policies of Ko-fi and of the payment service you choose apply. We see what
+you enter there for us, such as your name and a message.
 
 ## App stores
 

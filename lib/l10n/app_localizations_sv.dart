@@ -1428,4 +1428,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String hoursMinutes(int hours, int minutes) {
     return '$hours tim $minutes min';
   }
+
+  @override
+  String get support => 'Stöd AURA';
+
+  @override
+  String get supportHint =>
+      'Frivilligt, på ko-fi.com i webbläsaren. Det låser inte upp något; alla funktioner är gratis för alla.';
+
+  @override
+  String get supportFailed => 'Webbläsaren kunde inte öppnas. Sidan är ko-fi.com/JosunLP.';
 }

@@ -2645,6 +2645,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{hours} h {minutes} min'**
   String hoursMinutes(int hours, int minutes);
+
+  /// No description provided for @support.
+  ///
+  /// In en, this message translates to:
+  /// **'Support AURA'**
+  String get support;
+
+  /// No description provided for @supportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Voluntary, on ko-fi.com in the browser. It unlocks nothing; every feature is free for everyone.'**
+  String get supportHint;
+
+  /// No description provided for @supportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser could not be opened. The page is ko-fi.com/JosunLP.'**
+  String get supportFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

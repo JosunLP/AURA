@@ -89,6 +89,7 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Zwei aufeinanderfolgende Albumtitel gehen ohne Pause und ohne Blende ineinander über.
 - [ ] Ein Album in einer einzigen FLAC-Datei mit eingebettetem Cuesheet erscheint als einzelne Titel, die lückenlos
   ineinander übergehen.
+- [ ] Einstellungen → AURA unterstützen: Ko-fi öffnet sich im Browser.
 - [ ] Der Songtext eines Titels mit eingebettetem Text wird angezeigt.
 
 ## Melden

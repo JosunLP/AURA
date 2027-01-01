@@ -1,4 +1,1 @@
-• Nextcloud: Titel für die Bibliothek sind in Sekunden gefunden, auch in Clouds mit Tausenden Ordnern (außer auf externen Speichern)
-• Andere Server: Titel neuer Ordner erscheinen schon, während AURA weitere sucht
-• Kurze Verbindungsabbrüche lassen die Suche nicht mehr von vorn beginnen
-• Behoben: Die Suche nach Titeln konnte scheinbar endlos laufen
+• Neu in den Einstellungen: AURA auf Ko-fi unterstützen, wenn du magst. Das ist freiwillig und schaltet nichts frei; alle Funktionen bleiben für alle kostenlos.

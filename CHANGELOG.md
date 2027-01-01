@@ -2,6 +2,11 @@
 
 Every release has a section here, which becomes its text on GitHub. Versions follow [semver](https://semver.org).
 
+## 1.5.0
+
+- **Support AURA**, if you like: the settings now lead to [Ko-fi](https://ko-fi.com/JosunLP). It is voluntary and unlocks
+  nothing. Every feature stays free for everyone, and AURA never asks for money anywhere else.
+
 ## 1.4.1
 
 - **Nextcloud:** AURA asks for all songs at once instead of looking into every folder, of which there may be thousands.

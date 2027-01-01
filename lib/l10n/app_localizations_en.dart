@@ -1433,4 +1433,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String hoursMinutes(int hours, int minutes) {
     return '$hours h $minutes min';
   }
+
+  @override
+  String get support => 'Support AURA';
+
+  @override
+  String get supportHint =>
+      'Voluntary, on ko-fi.com in the browser. It unlocks nothing; every feature is free for everyone.';
+
+  @override
+  String get supportFailed => 'The browser could not be opened. The page is ko-fi.com/JosunLP.';
 }

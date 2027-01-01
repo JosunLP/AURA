@@ -425,5 +425,8 @@
   "statisticsEmpty": "Lyssna på något först. Sedan visas här vad du spelar mest.",
   "statisticsHint": "Bara AURA räknar, och siffrorna skickas aldrig till någon annan än dina egna servrar.",
   "playedTimes": "{count, plural, =1{Spelad en gång} other{Spelad {count} gånger}}",
-  "hoursMinutes": "{hours} tim {minutes} min"
+  "hoursMinutes": "{hours} tim {minutes} min",
+  "support": "Stöd AURA",
+  "supportHint": "Frivilligt, på ko-fi.com i webbläsaren. Det låser inte upp något; alla funktioner är gratis för alla.",
+  "supportFailed": "Webbläsaren kunde inte öppnas. Sidan är ko-fi.com/JosunLP."
 }

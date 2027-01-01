@@ -425,5 +425,8 @@
   "statisticsEmpty": "Hör erst einmal etwas. Dann steht hier, was du am meisten spielst.",
   "statisticsHint": "Nur AURA zählt mit. Die Zahlen gehen höchstens an deine eigenen Server.",
   "playedTimes": "{count, plural, =1{1-mal gespielt} other{{count}-mal gespielt}}",
-  "hoursMinutes": "{hours} Std. {minutes} Min."
+  "hoursMinutes": "{hours} Std. {minutes} Min.",
+  "support": "AURA unterstützen",
+  "supportHint": "Freiwillig, auf ko-fi.com im Browser. Das schaltet nichts frei; alle Funktionen sind für alle kostenlos.",
+  "supportFailed": "Der Browser ließ sich nicht öffnen. Die Seite ist ko-fi.com/JosunLP."
 }
