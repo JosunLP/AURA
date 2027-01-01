@@ -4,10 +4,8 @@ Every release has a section here, which becomes its text on GitHub. Versions fol
 
 ## 1.5.0
 
-- **Support AURA**, if you like: the settings now lead to a page for that. It is voluntary and unlocks nothing. Every feature
-  stays free for everyone, and AURA never asks for money anywhere else.
-- AURA is being prepared for Google Play. There, Google handles these payments; the versions on GitHub open a page in the
-  browser instead and contain nothing of Google's library for payments.
+- **Support AURA**, if you like: the settings now lead to [Ko-fi](https://ko-fi.com/JosunLP). It is voluntary and unlocks
+  nothing. Every feature stays free for everyone, and AURA never asks for money anywhere else.
 
 ## 1.4.1
 

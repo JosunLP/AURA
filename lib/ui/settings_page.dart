@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:aura_core/aura_core.dart';
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -15,13 +16,11 @@ import '../version.dart';
 import 'about_page.dart';
 import '../providers.dart';
 import '../security/device_lock.dart';
-import '../support.dart';
 import 'dialogs.dart';
 import 'duplicates_page.dart';
 import 'now_playing_page.dart';
 import 'servers_page.dart';
 import 'share.dart';
-import 'support_page.dart';
 import 'theme.dart';
 import 'vault_page.dart';
 
@@ -201,13 +200,13 @@ final class SettingsPage extends ConsumerWidget {
             onTap: () => _import(context, ref),
           ),
           const Divider(),
-          if (ref.watch(supportProvider).value case final support?)
-            ListTile(
-              leading: const Icon(Icons.favorite_border),
-              title: Text(l10n.support),
-              subtitle: Text(l10n.supportHint),
-              onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SupportPage(support))),
-            ),
+          // Voluntary and without any effect. Nothing else in the app may ask for money.
+          ListTile(
+            leading: const Icon(Icons.favorite_border),
+            title: Text(l10n.support),
+            subtitle: Text(l10n.supportHint),
+            onTap: () => _support(context, ref),
+          ),
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(l10n.about),
@@ -217,6 +216,16 @@ final class SettingsPage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _support(BuildContext context, WidgetRef ref) async {
+    var opened = false;
+    try {
+      opened = await ref.read(browserProvider).open(Uri.parse('https://ko-fi.com/JosunLP'));
+    } on PlatformException {
+      // There is no browser.
+    }
+    if (!opened && context.mounted) showMessage(context, AppLocalizations.of(context).supportFailed);
   }
 
   Future<void> _export(BuildContext context, WidgetRef ref) async {

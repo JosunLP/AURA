@@ -138,19 +138,9 @@ anderen, statt dass deren Fehlen als Löschen gilt. Kommt ein anderes Gerät
 dazwischen, beginnt der Abgleich neu, statt etwas zu überschreiben. App-Sperre, privater Modus und Klang je Gerät bleiben
 auf dem Gerät.
 
-**Freiwillige Unterstützung ohne Gegenleistung.** `Support` kennt zwei Wege, und der Build legt fest, welcher gilt: Mit
-`-P store=play` übernimmt `src/play` mit Googles Abrechnung, sonst nennt `src/other` eine Seite für den Browser. Googles
-Regeln verbieten in der Play-Version den Verweis auf andere Zahlungswege; umgekehrt sollen die freien Versionen nichts
-Unfreies von Google enthalten. Deshalb erkennt die App das nicht erst zur Laufzeit. Käufe verbraucht AURA sofort, damit sie
-sich wiederholen lassen, und merkt sich nicht, wer etwas gegeben hat. Ein Test achtet darauf, dass außer den Einstellungen
-nichts davon weiß. Unbestätigte Zahlungen erstattet Google nach drei Tagen; darum steht auf dem Gerät, solange eine offen
-ist, und nur dann meldet sich AURA beim Start bei Google Play. Googles Bibliothek würde außerdem Berichte über ihre Nutzung
-senden. Das Manifest entfernt den Eintrag, über den sie ihren Empfänger findet.
-
 ## Datenschutz
 
-- AURA verbindet sich **nur mit Servern, die jemand selbst eingerichtet hat**, und in der Play-Version mit
-  Google Play, wenn jemand die Seite zum Unterstützen öffnet oder eine Zahlung noch offen sein kann. Ein Test startet die App ohne Server und
+- AURA verbindet sich **nur mit Servern, die jemand selbst eingerichtet hat**. Ein Test startet die App ohne Server und
   scheitert, sobald sie irgendeine Verbindung versucht. Seit es diese Funktionen gibt, braucht die App unter Android die
   Internetberechtigung; die CI vergleicht alle Berechtigungen des fertigen Pakets mit `.github/permissions.txt`.
 - Mediendateien können sich als Playlist tarnen und auf Internetadressen verweisen, denen libmpv folgen würde. AURA

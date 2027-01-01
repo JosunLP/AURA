@@ -427,13 +427,6 @@
   "playedTimes": "{count, plural, =1{1-mal gespielt} other{{count}-mal gespielt}}",
   "hoursMinutes": "{hours} Std. {minutes} Min.",
   "support": "AURA unterstützen",
-  "supportHint": "Freiwillig, und es schaltet nichts frei",
-  "supportText": "AURA ist kostenlos, mit allen Funktionen und für alle, und das bleibt so. Wenn dir die App gefällt und du sie voranbringen möchtest, kannst du hier etwas geben, einmal oder so oft du willst. Dafür bekommst du nichts als ein Dankeschön: keine Zusatzfunktionen und keine anderen Vorteile.",
-  "supportPlayPayment": "Google Play wickelt die Zahlung ab und behält einen Teil davon. AURA erfährt weder deinen Namen noch, womit du bezahlst, und speichert nicht, dass du etwas gegeben hast.",
-  "supportThanks": "Danke! Das hilft AURA weiter.",
-  "supportPending": "Danke! Google Play wartet noch auf deine Zahlung.",
-  "supportFailed": "Das hat nicht geklappt. Bitte versuche es später noch einmal.",
-  "supportUnavailable": "Google Play ist gerade nicht erreichbar.",
-  "supportWeb": "{site} im Browser öffnen",
-  "supportWebPayment": "Du bezahlst auf {site}; deine Daten verarbeitet der Betreiber der Seite nach seinen eigenen Regeln. AURA erfährt nicht, ob du etwas gegeben hast."
+  "supportHint": "Freiwillig, auf ko-fi.com im Browser. Das schaltet nichts frei; alle Funktionen sind für alle kostenlos.",
+  "supportFailed": "Der Browser ließ sich nicht öffnen. Die Seite ist ko-fi.com/JosunLP."
 }

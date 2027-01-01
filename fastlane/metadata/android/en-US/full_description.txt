@@ -29,8 +29,6 @@ YOUR WAY
 PRIVATE
 • Nothing leaves your device unless you want it to
 • App lock and an encrypted vault
-• Connects only to servers you set up yourself (and to Google Play if you want to support AURA there): stream from Nextcloud, ownCloud or your NAS (WebDAV, SMB), and synchronise playlists and positions through it
-
-AURA is free, with every feature and for everyone. Whoever likes can support it voluntarily; that unlocks nothing.
+• Connects only to servers you set up yourself: stream from Nextcloud, ownCloud or your NAS (WebDAV, SMB), and synchronise playlists and positions through it
 
 AURA is open source: https://github.com/JosunLP/AURA

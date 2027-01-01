@@ -29,8 +29,6 @@ DITT SÄTT
 PRIVAT
 • Inget lämnar din enhet om du inte vill det
 • Applås och ett krypterat valv
-• Ansluter bara till servrar som du själv lägger till (och till Google Play om du vill stödja AURA där): spela från Nextcloud, ownCloud eller din NAS (WebDAV, SMB), och synkronisera spellistor och positioner genom den
-
-AURA är gratis, med alla funktioner och för alla. Den som vill kan stödja appen frivilligt; det låser inte upp något.
+• Ansluter bara till servrar som du själv lägger till: spela från Nextcloud, ownCloud eller din NAS (WebDAV, SMB), och synkronisera spellistor och positioner genom den
 
 AURA har öppen källkod: https://github.com/JosunLP/AURA

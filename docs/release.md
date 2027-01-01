@@ -1,11 +1,11 @@
 # Veröffentlichen
 
 AURA erscheint als Release auf GitHub. Freie Stores wie [Komi Store](https://github.com/komi-store/komi-store) oder
-[Obtainium](https://github.com/ImranR98/Obtainium) installieren und aktualisieren die App von dort. Dazu
-kommt eine eigene Version für [Google Play](#google-play). Der App Store ist nicht das Ziel.
+[Obtainium](https://github.com/ImranR98/Obtainium) installieren und aktualisieren die App von dort. Google Play und der App
+Store sind nicht das Ziel.
 
-Ein Tag wie `v1.0.0` oder `v1.0.0-beta.1` löst [release.yml](../.github/workflows/release.yml) aus. Das braucht für GitHub
-weder Konten noch Geheimnisse. Nach allen Tests entsteht ein Release mit:
+Ein Tag wie `v1.0.0` oder `v1.0.0-beta.1` löst [release.yml](../.github/workflows/release.yml) aus. Das braucht weder
+Konten noch Geheimnisse. Nach allen Tests entsteht ein Release mit:
 
 - APKs für `arm64-v8a`, `armeabi-v7a` und `x86_64`
 - einer unsignierten IPA zum Nachsignieren mit AltStore, SideStore und Ähnlichem
@@ -21,7 +21,6 @@ Pull Requests, die daran etwas ändern, probieren denselben Weg ohne Veröffentl
 2. Mergen, dann als Beta markieren: `git tag v1.5.0-beta.1 && git push origin v1.5.0-beta.1`.
 3. [geraetetest.md](geraetetest.md) mit den Paketen aus diesem Release durchgehen.
 4. `git tag v1.5.0 && git push origin v1.5.0`.
-5. Das Paket für Google Play aus demselben Lauf hochladen, siehe unten.
 
 ## Signatur unter Android
 
@@ -51,55 +50,6 @@ gh secret set ANDROID_KEYSTORE_PASSWORD --repo JosunLP/AURA
 Ohne `gh` geht es unter GitHub → Settings → Secrets and variables → Actions. `aura.jks` und Passwort sicher aufbewahren;
 sie gehören nie in das Repository oder in einen Chat. Weicht Alias oder Schlüsselpasswort ab, gibt es dafür
 `ANDROID_KEY_ALIAS` und `ANDROID_KEY_PASSWORD`.
-
-## Google Play
-
-Jeder Lauf von release.yml baut auch `aura-<Version>-play.aab`. Es liegt nur bei den Artefakten des Laufs (`play-bundle`),
-nicht beim Release. Von den APKs unterscheidet es sich allein darin, wie man AURA unterstützen kann:
-
-| | GitHub | Google Play |
-|---|---|---|
-| Unterstützen | Ko-fi im Browser | Abrechnung von Google Play |
-| Bauen | `flutter build apk --release` | `flutter build appbundle --release -P store=play` |
-
-**Das Paket aus Google Play darf nie auf Ko-fi verweisen**, auch nicht im Text für den Store. Die CI prüft beide Pakete.
-
-### Einmal einrichten
-
-1. Eigenen Schlüssel anlegen (oben). Mit dem Testschlüssel signierte Pakete lehnt Google ab.
-2. Konto in der [Play Console](https://play.google.com/console) anlegen und bestätigen, dazu ein Zahlungsprofil; ohne
-   dieses gibt es keine Produkte.
-3. App anlegen: kostenlos, Paketname `app.aura.player`. Texte, Symbol und Banner liegen in `fastlane/metadata/android`.
-   Es fehlen mindestens zwei Screenshots.
-4. Bei der App-Signatur entscheiden: Übernimmt Google den eigenen Schlüssel, lässt sich ein APK von GitHub als
-   Update über die Version aus Google Play installieren. Umgekehrt geht es nur mit Neuinstallation, weil die APKs höhere
-   Versionscodes tragen (1000 je Architektur dazu). Erzeugt Google einen neuen Schlüssel, ist beides nur mit
-   Neuinstallation möglich, dafür verlässt der eigene das Haus nicht. Das lässt sich später kaum ändern.
-5. Paket in den internen Test hochladen. Erst danach lassen sich unter „Produkte“ die Beträge anlegen: einmalige
-   Produkte mit genau diesen Kennungen, je einer Kaufoption und den Preisen nach Wunsch. Fehlende blendet AURA aus.
-
-   | Kennung | Name |
-   |---|---|
-   | `support_small` | Kleine Unterstützung |
-   | `support_medium` | Mittlere Unterstützung |
-   | `support_large` | Große Unterstützung |
-
-   Beschreibung: „Freiwillig. Schaltet keine Funktionen frei.“ Nicht „Spende“ schreiben: So nennt Google steuerbegünstigte
-   Spenden an gemeinnützige Organisationen, und für die gelten andere Regeln.
-6. Unter „Lizenztests“ das eigene Konto eintragen und [geraetetest.md](geraetetest.md) durchgehen. Testkäufe kosten nichts.
-7. Neue private Konten müssen vor der Veröffentlichung einen geschlossenen Test mit mindestens 12 Personen über 14 Tage
-   am Stück führen.
-
-### Angaben in der Play Console
-
-- **Datenschutzerklärung:** `https://github.com/JosunLP/AURA/blob/main/assets/privacy/en.md`
-- **Datensicherheit:** AURA selbst erhebt und teilt keine Daten.
-- **Werbung:** keine. **In-App-Käufe:** ja.
-- **Dienst im Vordergrund (`mediaPlayback`):** spielt Musik bei ausgeschaltetem Bildschirm weiter; Google möchte dazu ein
-  kurzes Video.
-- **Zugriff auf Videos (`READ_MEDIA_VIDEO`):** AURA ist ein Player und listet alle Videos des Geräts auf.
-- **Händlerstatus (EU):** Wer Einnahmen hat, gilt dort in der Regel als Händler; Google zeigt dann Name und Anschrift
-  öffentlich. Einnahmen über Google Play und Ko-fi sind außerdem steuerlich zu klären. Das hier ist keine Rechtsberatung.
 
 ## iOS
 

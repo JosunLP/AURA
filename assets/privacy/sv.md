@@ -26,7 +26,7 @@ NAS hemma. För Nextcloud kan du logga in på dess sida i webbläsaren; AURA få
 inloggningsuppgifter sparas krypterade på enheten, med en nyckel från systemets säkra lagring. Slår du på synkroniseringen lägger
 AURA en fil på servern med dina spellistor, favoriter, betyg, bokmärken, din historik, positioner och inställningar. Lägger du till mappar från en server i biblioteket tittar
 AURA efter ändringar där då och då och sparar namn och omslag på enheten. Den som
-driver servern ansvarar för det som finns där. Utan en egen server gör appen inga anslutningar, om du inte väljer att stödja AURA.
+driver servern ansvarar för det som finns där. Utan en egen server gör appen inga anslutningar.
 
 ## Delning
 
@@ -34,17 +34,9 @@ Filer och säkerhetskopior lämnar bara appen när du exporterar eller delar dem
 
 ## Frivilligt stöd
 
-Du kan stödja AURA med pengar. Det är frivilligt och ändrar inget i appen. AURA sparar inte att du har gjort det och
-skickar inget om dig.
-
-I versionen från Google Play sköter Google betalningen enligt sina egna regler. AURA kontaktar Google Play när du öppnar
-sidan för det, och efter en påbörjad betalning även när appen startar, tills det är säkert att ingen är
-oavslutad; så länge kommer appen ihåg det. Google visar oss
-betalningarna med ordernummer, land och belopp.
-
-Alla andra versioner öppnar en sida i din webbläsare när du trycker på knappen för det. Där gäller reglerna för den som
-driver sidan och för den betaltjänst du väljer. Vi ser det du anger till oss där, till exempel ditt namn och ett
-meddelande.
+I inställningarna kan du öppna vår sida på Ko-fi i din webbläsare. AURA skickar inget om dig dit och får inte veta om du
+har gett något. På sidan gäller reglerna för Ko-fi och för den betaltjänst du väljer. Vi ser det du anger till oss där,
+till exempel ditt namn och ett meddelande.
 
 ## Appbutiker
 

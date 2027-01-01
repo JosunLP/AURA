@@ -1,8 +1,7 @@
 # AURA
 
 *Your media. Your way.* A player for music, audiobooks, podcasts and videos on Android and iOS: no ads, no account, no
-trackers. It works offline and connects only to servers you set up yourself, and to Google Play if you want to
-support AURA in the version from there.
+trackers. It works offline and connects only to servers you set up yourself.
 
 ## Status
 
@@ -26,7 +25,7 @@ More detailed documents are in German: [what is implemented and what is still mi
 - **Privacy:** app lock, encrypted vault, private mode
 - **Around the app:** Android Auto and home screen widgets; themes, eight player views, and support for screen readers and
   large text
-- **Free for everyone:** whoever wants to can support AURA from the settings; it unlocks nothing
+- **Free for everyone:** whoever wants to can [support AURA on Ko-fi](https://ko-fi.com/JosunLP); it unlocks nothing
 - **Languages:** English, German and Swedish
 
 ## Structure

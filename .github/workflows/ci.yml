@@ -70,23 +70,6 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
-      # The version for Google Play may lead to no other way to pay, and the others get none of Google's library.
-      - name: Verify that each version has its own way to support AURA
-        run: |
-          # Dex and Dart code are compressed inside a package.
-          contains() { rm -rf unpacked && unzip -q "$1" -d unpacked && grep -raiq "$2" unpacked; }
-          apk=build/app/outputs/flutter-apk/app-release.apk
-          contains "$apk" ko-fi.com
-          ! contains "$apk" billingclient || exit 1
-          ! grep -i billing permissions.txt || exit 1
-          flutter build appbundle --release --target-platform android-arm64 -P store=play
-          bundle=build/app/outputs/bundle/release/app-release.aab
-          contains "$bundle" billingclient
-          ! contains "$bundle" ko-fi || exit 1
-          manifest="$(find build/app/intermediates/merged_manifests/release -name AndroidManifest.xml)"
-          grep -o '<uses-permission android:name="[^"]*' "$manifest" | cut -d'"' -f2 | grep -v '^app\.aura' | sort > play.txt
-          { sed "s/'.*//" .github/permissions.txt; echo com.android.vending.BILLING; } | sort | diff - play.txt
-          ! grep TransportBackendDiscovery "$manifest" || exit 1
 
   # The libraries for Android and iOS contain fewer filters than the one the other tests run with.
   android-sound:

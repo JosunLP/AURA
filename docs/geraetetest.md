@@ -61,7 +61,7 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Equalizer einschalten, Preset „Bassanhebung“: Der Bass wird deutlich hörbar stärker.
 - [ ] Balance ganz nach links, dann nach rechts: Es klingt jeweils nur eine Seite.
 - [ ] Android Auto: In den Einstellungen von Android Auto die Version mehrfach antippen und in den
-  Entwicklereinstellungen „Unbekannte Quellen“ erlauben, falls AURA nicht aus dem Play Store kommt. Dann erscheint AURA
+  Entwicklereinstellungen „Unbekannte Quellen“ erlauben, weil AURA nicht aus dem Play Store kommt. Dann erscheint AURA
   im Auto; Listen mit Covern, Suche und „Spiele … auf AURA“ funktionieren, auch wenn die App vorher nicht offen war.
 - [ ] Android-Widget hinzufügen: Es zeigt Cover und Titel, die Tasten wirken auch, wenn die App beendet ist, und der Text
   bleibt im hellen wie im dunklen Design lesbar.
@@ -89,11 +89,7 @@ M4A-, WAV- und Opus- oder Ogg-Datei. Bitte nicht mit Originalen testen: Das Schr
 - [ ] Zwei aufeinanderfolgende Albumtitel gehen ohne Pause und ohne Blende ineinander über.
 - [ ] Ein Album in einer einzigen FLAC-Datei mit eingebettetem Cuesheet erscheint als einzelne Titel, die lückenlos
   ineinander übergehen.
-- [ ] Einstellungen → AURA unterstützen (nicht in der Version aus Google Play): Der Knopf öffnet die Seite auf Ko-fi im Browser.
-- [ ] Nur Version aus Google Play, mit einem Konto für Lizenztests: Die Beträge erscheinen mit Preis und Währung, und es gibt
-  keinen Verweis auf Ko-fi. Zahlen, Abbrechen und eine Karte, die abgelehnt wird, melden sich richtig; derselbe Betrag
-  geht zweimal nacheinander. Mit der langsamen Testkarte die App vor der Bestätigung beenden und danach neu öffnen: In der
-  Play Console ist die Zahlung einige Minuten später nicht erstattet.
+- [ ] Einstellungen → AURA unterstützen: Ko-fi öffnet sich im Browser.
 - [ ] Der Songtext eines Titels mit eingebettetem Text wird angezeigt.
 
 ## Melden

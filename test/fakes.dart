@@ -9,9 +9,7 @@ import 'package:aura/library/tag_edit.dart';
 import 'package:aura/network/cloud.dart';
 import 'package:aura/network/remote_folder.dart';
 import 'package:aura/network/servers.dart';
-import 'package:aura/support.dart';
 import 'package:aura/ui/servers_page.dart';
-import 'package:aura/ui/support_page.dart';
 import 'package:aura/playback/audio_output.dart';
 import 'package:aura/playback/player_engine.dart';
 import 'package:aura/providers.dart';
@@ -310,11 +308,6 @@ final class TestApp {
         engineProvider.overrideWithValue(engine),
         openedFilesProvider.overrideWithValue(opened.stream),
         shortcutsProvider.overrideWithValue((used: shortcuts.stream, show: (titles) => shortcutTitles = titles)),
-        supportProvider.overrideWith((ref) async => support),
-        supportBrowserProvider.overrideWithValue((page) async {
-          supportPages.add(page);
-          return true;
-        }),
         outputProvider.overrideWith((ref) => outputs.stream),
         listenProvider.overrideWithValue((uri) async {
           listened.add(uri);
@@ -356,7 +349,5 @@ final class TestApp {
   final opened = StreamController<OpenedFile>.broadcast();
   final FakeSource source;
   late final LibraryRepository repository;
-  Support? support;
-  final supportPages = <Uri>[];
   late final ProviderContainer container;
 }

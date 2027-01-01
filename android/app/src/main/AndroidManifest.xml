@@ -97,11 +97,6 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_player" />
         </receiver>
-        <!-- Google's library for payments would report on its use through this. Without it, it has nowhere to send that. -->
-        <service
-            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
-            tools:ignore="MissingClass"
-            tools:node="remove" />
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
