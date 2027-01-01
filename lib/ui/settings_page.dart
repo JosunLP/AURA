@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 import '../library/analysis.dart';
@@ -23,6 +24,12 @@ import 'servers_page.dart';
 import 'share.dart';
 import 'theme.dart';
 import 'vault_page.dart';
+
+/// Leaves the app, unlike [browserProvider], whose window belongs to it and which it can close. Replaced in tests.
+final externalBrowserProvider = Provider<Future<bool> Function(Uri page)>(
+  (ref) =>
+      (page) => launchUrl(page, mode: LaunchMode.externalApplication),
+);
 
 final class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -221,7 +228,7 @@ final class SettingsPage extends ConsumerWidget {
   Future<void> _support(BuildContext context, WidgetRef ref) async {
     var opened = false;
     try {
-      opened = await ref.read(browserProvider).open(Uri.parse('https://ko-fi.com/JosunLP'));
+      opened = await ref.read(externalBrowserProvider)(Uri.parse('https://ko-fi.com/JosunLP'));
     } on PlatformException {
       // There is no browser.
     }

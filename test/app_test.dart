@@ -100,7 +100,7 @@ void main() {
     await tester.ensureVisible(entry);
     await tester.pump();
     final pages = <Uri>[];
-    app.openPage = (page) async {
+    app.openExternally = (page) async {
       pages.add(page);
       return true;
     };
@@ -109,10 +109,25 @@ void main() {
     expect(pages, [Uri.parse('https://ko-fi.com/JosunLP')]);
     expect(find.textContaining('ließ sich nicht öffnen'), findsNothing);
 
-    app.openPage = (_) => throw PlatformException(code: 'ACTIVITY_NOT_FOUND');
+    app.openExternally = (_) => throw PlatformException(code: 'ACTIVITY_NOT_FOUND');
     await tester.tap(entry);
     await settle(tester);
     expect(find.textContaining('ließ sich nicht öffnen'), findsOneWidget);
+  });
+
+  testWidgets('the page for support opens outside the app', (tester) async {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return true;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(await container.read(externalBrowserProvider)(Uri.parse('https://example.org')), isTrue);
+    final arguments = calls.singleWhere((call) => call.method == 'launch').arguments as Map<Object?, Object?>;
+    expect((arguments['useWebView'], arguments['useSafariVC']), (false, false));
   });
 
   testWidgets('search finds umlauts and plays the hit', (tester) async {
